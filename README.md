@@ -84,14 +84,6 @@ deployment/certification consumer-fixture family (deployment-intent,
 deployment-observation, deployment-receipt, public-generation-marker, and
 adapter-capability rows for `local-directory`, `github-pages`, and `do-spaces`)
 alongside the existing `fixtures/s2/` family, each with its own manifest.
-LOCAL-21 admits a 21st App route, `/invitations/accept` (`routeId`
-`invitations.accept`), an ordinary `SESSION_REQUIRED` `APP` route (not
-`TRANSACTIONAL_LINK`: it is served by the App origin after sign-in, unlike the
-deferred `/t/**` template family) that calls
-`postMembershipInvitationsByTokenAccept`; its non-enumerating failure states
-collapse onto that operation's single declared `INVALID_SOURCE_STATE` problem,
-which covers an expired, already-used or unknown token alike.
-
 SCHEMA-2.17.0 (design `scrap/20260928_write-preview-publish.md` section 9) is
 media in articles: a cover image, and images, sound and video referenced from an
 article's body, both pass-through -- copied unchanged into the built site, no
@@ -229,15 +221,10 @@ either way. `DeploymentSummary` gains the optional `defaultBranchUpdate` block
 (`state` PENDING/UPDATED/BLOCKED_BY_PROTECTION/DIVERGED/FAILED, optional
 `updatedAt`), and repository creation's `startFrom` (`USER_TEMPLATE`, the
 default, or `EMPTY`) chooses whether the created repository generates from the
-`rathnasgala2/user-template` GitHub template. `docs/catalogs/app-routes.json`'s
-Content route gains the new operation ids and its `screenJob` no longer says the
-screen is unavailable; the Source route gains the two set-up operations and
-Releases gains the default-branch retry. The 15-component App semantic catalog
-and its shared closed state vocabulary already cover every state this journey
-needs, so `catalog-sources/app-components.json` is unchanged. The 80-domain
-digest inventory, every existing operation id, schema, enum member and required
-field are unchanged; a consumer pinned to 2.13.0 changes nothing but the package
-version to move to 2.14.0.
+`rathnasgala2/user-template` GitHub template. The 80-domain digest inventory,
+every existing operation id, schema, enum member and required field are
+unchanged; a consumer pinned to 2.13.0 changes nothing but the package version
+to move to 2.14.0.
 
 SCHEMA-2.7.1 (LOCAL-50) adds the optional operation-level vendor extension
 `x-gala-conditional-capability-keys`: an array of `{capabilityKey, condition}`
@@ -360,9 +347,7 @@ frozen profiles the validators use; the `ManagedDeploymentOperationResponse` arm
 of the operation read admits the optional `kind`/`subject` members exactly as
 `OperationDetailResponse` does (a strict validator no longer rejects, and a
 generated parser no longer drops, a 2.8.0 api's managed-deployment operation
-body); and the single deployment read `getDeploymentsByGenerationId` is bound to
-the Releases route in `docs/catalogs/app-routes.json`. No root schema, digest
-domain or golden vector changes.
+body). No root schema, digest domain or golden vector changes.
 
 SCHEMA-2.8.0 (LOCAL-51, LOCAL-52, LOCAL-54 through LOCAL-57) is additive. The
 workload receipt-exchange intent request no longer _requires_
