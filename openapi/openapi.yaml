@@ -20479,6 +20479,28 @@ components:
         expectedHead:
           pattern: ^(?:sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$
           type: string
+        openChangeWarnings:
+          description: "SCHEMA-3.58.0: each entry names a document this plan writes that another person's waiting change also writes. The plan was still accepted; the warning only tells the author whose change they now sit beside. Absent or empty counts as none."
+          items:
+            additionalProperties: false
+            properties:
+              author:
+                $ref: "#/components/schemas/SiteActor"
+              changeId:
+                format: uuid
+                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+                type: string
+              path:
+                maxLength: 512
+                minLength: 1
+                type: string
+            required:
+              - changeId
+              - author
+              - path
+            type: object
+          maxItems: 20
+          type: array
         state:
           $ref: "#/components/schemas/RepositoryChangeState"
         version:
