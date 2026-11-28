@@ -2456,6 +2456,9 @@ components:
       type: object
     ManagedDeploymentOperationResponse:
       additionalProperties: false
+      description:
+        'SCHEMA-3.58.0: `actor` is the person who started the operation; absent
+        for an operation no person started.'
       allOf:
         - oneOf:
             - not:
@@ -2528,6 +2531,8 @@ components:
               managedReceiptSnapshots:
                 minItems: 1
       properties:
+        actor:
+          $ref: '#/components/schemas/SiteActor'
         activationBasis:
           $ref: ../schemas/deployment-receipt.schema.json#/$defs/activationBasis
         activationDetectionLastEvidenceDigest:
@@ -3211,7 +3216,12 @@ components:
       type: object
     OperationSummary:
       additionalProperties: false
+      description:
+        'SCHEMA-3.58.0: `actor` is the person who started the operation; absent
+        for an operation no person started.'
       properties:
+        actor:
+          $ref: '#/components/schemas/SiteActor'
         commandId:
           format: uuid
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
@@ -3916,6 +3926,13 @@ components:
       properties:
         authorLogin:
           maxLength: 39
+          minLength: 1
+          type: string
+        authorDisplayName:
+          description:
+            "SCHEMA-3.58.0: the author's display name, present when the commit
+            was made through Galascribe by a person whose name is known."
+          maxLength: 200
           minLength: 1
           type: string
         committedAt:
