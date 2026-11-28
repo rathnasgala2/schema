@@ -26633,7 +26633,7 @@ components:
                 pattern: ^CHANGE$
                 type: string
                 x-gala-const: CHANGE
-      description: 'One unpublished change in words. Exactly one entry exists per path (and one for the look): when several unpublished changes touch the same path only the newest is listed and older ones are superseded and omitted. `SETTINGS` (SCHEMA-3.3.0) is a change to a typed site configuration file such as `gala/publication.json` or `gala/modules/interactions.json`; its `action` is `CHANGE`, as for `LOOK`, and its `title` is a short label such as "Site address" or "Readers". `EDITION` (SCHEMA-3.3.0) is a Prism edition document beside its article.'
+      description: 'One unpublished change in words. Exactly one entry exists per path (and one for the look): when several unpublished changes touch the same path only the newest is listed and older ones are superseded and omitted. `SETTINGS` (SCHEMA-3.3.0) is a change to a typed site configuration file such as `gala/publication.json` or `gala/modules/interactions.json`; its `action` is `CHANGE`, as for `LOOK`, and its `title` is a short label such as "Site address" or "Readers". `EDITION` (SCHEMA-3.3.0) is a Prism edition document beside its article. SCHEMA-3.58.0: `status` is the status the document will have after this change; present only for `POST` and `PAGE` entries whose document header could be read.'
       properties:
         action:
           description: "`CHANGE` is used for `LOOK` and `SETTINGS` and only for them; `POST`, `PAGE` and `EDITION` use `CREATE`, `EDIT` or `DELETE`."
@@ -26690,6 +26690,8 @@ components:
           format: uuid
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
           type: string
+        status:
+          $ref: "#/components/schemas/ContentItemStatus"
         theme:
           $ref: "#/components/schemas/SiteThemeChange"
         title:

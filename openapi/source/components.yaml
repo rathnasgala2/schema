@@ -8314,7 +8314,9 @@ components:
         such as `gala/publication.json` or `gala/modules/interactions.json`; its
         `action` is `CHANGE`, as for `LOOK`, and its `title` is a short label
         such as "Site address" or "Readers". `EDITION` (SCHEMA-3.3.0) is a Prism
-        edition document beside its article.'
+        edition document beside its article. SCHEMA-3.58.0: `status` is the
+        status the document will have after this change; present only for `POST`
+        and `PAGE` entries whose document header could be read.'
       properties:
         action:
           enum:
@@ -8392,6 +8394,8 @@ components:
           description:
             The review a reviewer decides through `POST
             .../reviews/{reviewId}:decide`. Present when a review exists.
+        status:
+          $ref: '#/components/schemas/ContentItemStatus'
         updatedAt:
           $ref: ../schemas/problem.schema.json#/$defs/rfc3339
       required:
