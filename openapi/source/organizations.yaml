@@ -12680,6 +12680,11 @@ paths:
         client links to it instead of planning a second one. The browser
         never reads or edits `gala/appearance.json` or `gala.lock.json` as
         text; `GET .../content/documents` still refuses both paths.
+        SCHEMA-3.58.0: `revision` omitted reads the linked repository's
+        current main head; a supplied `revision` is checked exactly as
+        `GET .../content/preview-context` checks it, and any other value is
+        `404 RESOURCE_NOT_FOUND`. `built`, `catalog` and `openChange` do not
+        depend on `revision`.
       operationId: getOrganizationsByOrganizationIdPublicationsByPublicationIdAppearance
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -12698,6 +12703,13 @@ paths:
           schema:
             format: uuid
             pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: sha1:0000000000000000000000000000000000000000
+          in: query
+          name: revision
+          required: false
+          schema:
+            pattern: ^(?:sha1:[0-9a-f]{40}|sha256:[0-9a-f]{64})$
             type: string
       responses:
         '200':
