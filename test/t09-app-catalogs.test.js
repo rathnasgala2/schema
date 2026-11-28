@@ -520,6 +520,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdDomainRegistrationsCheck',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdDomainsCheckGalascribeAddress',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdDomainsClaimGalascribeAddress',
+    'postOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterIssuesSendTest',
+    'postOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterSubscribersBySubscriberIdResendConfirmation',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdOverviewRefresh',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdPublishes',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdRepositoryChangesByChangeIdBringUpToDate',

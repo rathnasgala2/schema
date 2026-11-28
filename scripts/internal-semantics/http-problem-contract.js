@@ -173,6 +173,7 @@ export const HTTP_PROBLEM_EXAMPLE_RULES =
       // SCHEMA-3.41.0: Connect X through OAuth 2.0.
       SYNDICATION_X_NOT_CONFIGURED: { statuses: [503], retryable: false },
       // SCHEMA-3.53.0: subscriber tags, sequences, referrals and webhooks.
+      NEWSLETTER_SUBSCRIBER_NOT_PENDING: { statuses: [409], retryable: false },
       NEWSLETTER_TAG_EXISTS: { statuses: [409], retryable: false },
       NEWSLETTER_TAG_LIMIT: { statuses: [409], retryable: false },
       NEWSLETTER_TAG_NOT_FOUND: { statuses: [404], retryable: false },

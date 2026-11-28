@@ -3837,6 +3837,30 @@ components:
       required:
         - accepted
       type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterIssuesSendTestRequest:
+      additionalProperties: false
+      description:
+        'SCHEMA-3.58.0: the post whose issue email is sent to the caller as a
+        test. `contentId` is the post, as in a `newsletter-issues` row.'
+      properties:
+        contentId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+      required:
+        - contentId
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterIssuesSendTestResponse:
+      additionalProperties: false
+      description:
+        'SCHEMA-3.58.0: the test email is queued for the caller, not yet
+        delivered.'
+      properties:
+        state:
+          const: QUEUED
+      required:
+        - state
+      type: object
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterSubscribersImportRequest:
       additionalProperties: false
       description:
