@@ -3256,6 +3256,23 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
     ).follows = follows;
     return input;
   };
+  /**
+   * SCHEMA-3.58.0: the interactions module with one `savedPosts` value.
+   *
+   * @type {(savedPosts: unknown) => Record<string, unknown>}
+   */
+  const savedPostsModule = (savedPosts) => {
+    const input = clone(interactionsModules);
+    const interactions = requireS2Record(
+      requireS2Record(input.modules, 'S2_BUILD_MODULES_ABSENT').interactions,
+      'S2_BUILD_INTERACTIONS_ABSENT',
+    );
+    requireS2Record(
+      interactions.config,
+      'S2_BUILD_INTERACTIONS_CONFIG_ABSENT',
+    ).savedPosts = savedPosts;
+    return input;
+  };
   const analyticsModules = canonical('build-input');
   analyticsModules.modules = {
     analytics: {
@@ -3328,6 +3345,17 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
         {
           code: 'SCHEMA_TYPE_INVALID',
           instancePointer: '/modules/interactions/config/follows/publicCount',
+        },
+      ],
+    ),
+    s2Case('build-input-valid-saved-posts-on', savedPostsModule(true)),
+    s2Case(
+      'build-input-rejects-saved-posts-not-boolean',
+      savedPostsModule('no'),
+      [
+        {
+          code: 'SCHEMA_TYPE_INVALID',
+          instancePointer: '/modules/interactions/config/savedPosts',
         },
       ],
     ),

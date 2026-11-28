@@ -130,6 +130,12 @@ export function interactionsConfigParts(language) {
             'SCHEMA-3.22.0: reader follows. `enabled: true` shows the Follow control, with which a signed-in reader follows an author of the site; an absent `follows` member means off. The user template seeds it on for new sites.',
         },
       ),
+      savedPosts: {
+        type: 'boolean',
+        default: false,
+        description:
+          'SCHEMA-3.58.0: true shows the "Save for later" control on posts; false or an absent member leaves it out. The platform writes true once it has a page that lists a reader\'s saved posts; until then a site without the member no longer gets the control.',
+      },
     },
     required: ['reactions', 'comments', 'publicCounts'],
     definitions: { reactionKey, reactionVisual, reactionDefinition },

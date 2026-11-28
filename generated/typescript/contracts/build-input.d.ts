@@ -255,6 +255,7 @@ export type BuildInputInteractionsConfig = Readonly<{
     readonly definitions: ReadonlyArray<BuildInputReactionDefinition>;
     readonly enabled: boolean;
   }>;
+  readonly savedPosts?: boolean;
   readonly schemaId: 'urn:gala:schema:interactions-config:2.0.0';
   readonly schemaVersion: '2.0.0';
 }>;

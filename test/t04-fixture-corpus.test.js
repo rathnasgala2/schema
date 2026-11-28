@@ -138,7 +138,9 @@ const T03_SCHEMA_HASHES = {
     // 3.56.0 (reviewed 2026-11-26): the normalized publication's optional postAction (new $defs/postAction, $defs/postActionUrl) and the content record's optional article-only action (new $defs/contentAction), and the interactions config's follows.publicCount. Additive.
     //
     // 3.56.1 (reviewed 2026-11-26): the post action union is flattened into named definitions (postActionFollow, postActionNewsletter, postActionLink, postActionNone). No instance changes.
-    '79cd9fe35267a989194d0cb41750b0e5088c36cf7df56ef16e729ce15c24f2fa',
+    //
+    // 3.58.0 (reviewed 2026-11-28): the optional `savedPosts` member of interactionsConfig (absent counts as false). Additive.
+    '4db658023a4398dc998f9c71649ce2a47312b3e4f584003dd47b38ab084e1375',
   'content-frontmatter':
     // SCHEMA-3.3.0: kind admits edition, with the closed edition block
     // required exactly when kind is edition (new $defs/contentEdition).

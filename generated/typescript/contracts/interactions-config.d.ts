@@ -91,6 +91,7 @@ export type InteractionsConfigDocument = Readonly<{
     readonly definitions: ReadonlyArray<InteractionsConfigReactionDefinition>;
     readonly enabled: boolean;
   }>;
+  readonly savedPosts?: boolean;
   readonly schemaId: 'urn:gala:schema:interactions-config:2.0.0';
   readonly schemaVersion: '2.0.0';
 }>;

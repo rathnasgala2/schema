@@ -26,6 +26,8 @@ const S2_FAMILIES = [
       'build-input-rejects-follows-unknown-member',
       'build-input-valid-follows-public-count',
       'build-input-rejects-follows-public-count-not-boolean',
+      'build-input-valid-saved-posts-on',
+      'build-input-rejects-saved-posts-not-boolean',
       'build-input-rejects-follows-without-enabled',
       'build-input-rejects-follows-enabled-not-boolean',
       'build-input-rejects-nonempty-placements',
@@ -431,7 +433,11 @@ test('legacy generated fixtures remain byte-exact outside the S2 subtree', async
     // and added content-frontmatter/SCHEMA_UNION_INVALID (912 files).
     //
     // 3.56.1 (reviewed 2026-11-26): the flattened post action union regenerated the schema-rule fixtures and the manifest; no file added or removed (912).
-    '1cd425cb6bc1b1b9cea6bbe17a66c569fc17ad97cca04740aeacacd158ae700e',
+    //
+    // 3.58.0 (reviewed 2026-11-28): the optional `savedPosts` member of the
+    // interactions config regenerated the build-input and interactions-config
+    // fixtures and the manifest; no file added or removed (912).
+    'a7b940914543fb2d5fdd0f53b29b4f84e5262b913e6597ae7ac3699b637d4270',
   );
 });
 
