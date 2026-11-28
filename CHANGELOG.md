@@ -8,6 +8,48 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.58.0] - 2026-11-28
+
+Contract additions for the persona-smoke fixes. Every change is additive and
+optional, so every 3.57 payload and configuration still validates.
+
+- The content-changes plan response gains optional `openChangeWarnings` (at most
+  20 of `{changeId, author: SiteActor, path}`): another person's waiting change
+  also writes that document. The plan was still accepted. Absent or empty counts
+  as none.
+- New operation `POST .../newsletter-issues:send-test`
+  (`postOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterIssuesSendTest`,
+  capability `publication.audience.manage`, Idempotency-Key and CSRF token),
+  request `{contentId}`, `202` `{state: QUEUED}`. It sends the issue email of
+  that post only to the caller's own contact email. Refusals:
+  `409 NEWSLETTER_UNAVAILABLE`, `409 CONTACT_EMAIL_ABSENT` (existing codes),
+  `404 RESOURCE_NOT_FOUND`, `429 RATE_LIMITED`.
+- New operation
+  `POST .../newsletter-subscribers/{subscriberId}:resend-confirmation`
+  (`postOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterSubscribersBySubscriberIdResendConfirmation`,
+  capability `publication.audience.manage`, Idempotency-Key and CSRF token),
+  `204`. Refusals: `404 RESOURCE_NOT_FOUND`, new code
+  `409 NEWSLETTER_SUBSCRIBER_NOT_PENDING`, `429 RATE_LIMITED` when three
+  confirmation emails already went to the address within a day.
+- `CommentView` and `CommentViewLevel1` to `3` gain optional `byTeam`: the
+  commenter is a member of the site's team. Absent counts as false; never
+  present on a removed or deleted comment.
+- `GET .../appearance` gains the optional `revision` query parameter, with the
+  schema and meaning of the one on `GET .../content/preview-context`.
+- `OperationSummary` and `ManagedDeploymentOperationResponse` gain optional
+  `actor: SiteActor` (absent for operations no person started). The content
+  document history entry gains optional `authorDisplayName` beside
+  `authorLogin`.
+- `SitePendingChange` gains optional `status: ContentItemStatus`, present only
+  for `POST` and `PAGE` entries whose document header could be read: the status
+  the document will have after the change.
+- `interactions-config` (and so `build-input`'s `interactionsConfig`) gains
+  optional boolean `savedPosts`, default false: the "Save for later" control is
+  shown only when the member is `true`. A site without the member no longer gets
+  the control, because the platform has no page that lists saved posts yet; the
+  platform will write `true` when it has one. No `$id` or schema version
+  changes.
+
 ## [3.57.0] - 2026-11-27
 
 IndexNow settings for a site. Two operations on
@@ -4753,7 +4795,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.57.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.58.0...HEAD
+[3.58.0]: https://github.com/rathnasgala2/schema/compare/v3.57.0...v3.58.0
 [3.57.0]: https://github.com/rathnasgala2/schema/compare/v3.56.2...v3.57.0
 [3.56.2]: https://github.com/rathnasgala2/schema/compare/v3.56.1...v3.56.2
 [3.56.1]: https://github.com/rathnasgala2/schema/compare/v3.56.0...v3.56.1
