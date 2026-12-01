@@ -3270,6 +3270,36 @@ test('3.19.0 OpenAPI additions: staggered release setting, listing and home memb
     false,
   );
 
+  // SCHEMA-3.59.0: releaseHold is optional and nullable.
+  const hold = {
+    reasonCode: 'WAITING_REVIEW',
+    since: '2026-11-30T10:00:00.000Z',
+    owedPosts: 2,
+  };
+  assert.equal(site({ ...home, releaseHold: null }), true);
+  assert.equal(site({ ...home, releaseHold: hold }), true);
+  assert.equal(
+    site({ ...home, releaseHold: { ...hold, reasonCode: 'SOMETHING_NEW' } }),
+    true,
+  );
+  assert.equal(
+    site({ ...home, releaseHold: { ...hold, reasonCode: 'waiting' } }),
+    false,
+  );
+  assert.equal(
+    site({ ...home, releaseHold: { ...hold, reasonCode: '' } }),
+    false,
+  );
+  assert.equal(
+    site({ ...home, releaseHold: { ...hold, owedPosts: 0 } }),
+    false,
+  );
+  assert.equal(
+    site({ ...home, releaseHold: { reasonCode: 'GAVE_UP', owedPosts: 1 } }),
+    false,
+  );
+  assert.equal(site({ ...home, releaseHold: { ...hold, extra: 1 } }), false);
+
   assert.deepEqual(HTTP_PROBLEM_EXAMPLE_RULES.STAGGERED_RELEASE_DISABLED, {
     statuses: [409],
     retryable: false,

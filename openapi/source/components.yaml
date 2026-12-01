@@ -8687,10 +8687,13 @@ components:
         without it until the schedule starts. `nextRelease` (SCHEMA-3.19.0,
         optional and nullable) is the scheduled draft that the staggered release
         will publish next, the one with the earliest `publishAfter` date; `null`
-        or absent when there is none. `liveUpdate` (SCHEMA-3.24.0, required)
-        says whether the live version has fallen behind the repository's default
-        branch and what publishing the update would put live; see
-        `SiteLiveUpdate` and `POST .../site:publish-update`.
+        or absent when there is none. `releaseHold` (SCHEMA-3.59.0, optional and
+        nullable) is present only while dated posts or dated removals are due
+        and Galascribe has not carried them out; `null` or absent otherwise; see
+        `SiteReleaseHold`. `liveUpdate` (SCHEMA-3.24.0, required) says whether
+        the live version has fallen behind the repository's default branch and
+        what publishing the update would put live; see `SiteLiveUpdate` and
+        `POST .../site:publish-update`.
       properties:
         attention:
           items:
@@ -8704,6 +8707,10 @@ components:
         nextRelease:
           oneOf:
             - $ref: '#/components/schemas/SiteNextRelease'
+            - type: 'null'
+        releaseHold:
+          oneOf:
+            - $ref: '#/components/schemas/SiteReleaseHold'
             - type: 'null'
         pendingChanges:
           items:
@@ -10143,6 +10150,37 @@ components:
       required:
         - slug
         - publishAfter
+      type: object
+    SiteReleaseHold:
+      additionalProperties: false
+      description:
+        'Why dated posts are held (SCHEMA-3.59.0): `reasonCode` says why the
+        staggered release could not carry them out, `since` is when the hold
+        began and `owedPosts` how many dated posts or dated removals are due and
+        not carried out. `reasonCode` is an open set; today it is
+        `WAITING_REVIEW` (Require review is on, so the dated posts wait to be
+        published through review), `PUBLISH_IN_FLIGHT` (another publish is
+        running), `ROLLED_BACK` (the site was rolled back to an earlier
+        version), `SCHEDULE_PENDING` (a scheduled publish is pending),
+        `OPEN_CHANGE` (a change to the same post is waiting), `RETRY_BACKOFF`
+        (an attempt failed and the next one is waiting its turn) or `GAVE_UP`
+        (every attempt failed and Galascribe stopped trying). A client shows a
+        general sentence for a `reasonCode` it does not know.'
+      properties:
+        owedPosts:
+          minimum: 1
+          type: integer
+        reasonCode:
+          maxLength: 120
+          minLength: 1
+          pattern: ^[A-Z][A-Z0-9_]*$
+          type: string
+        since:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+      required:
+        - reasonCode
+        - since
+        - owedPosts
       type: object
     SiteSchedule:
       additionalProperties: false
@@ -17596,10 +17634,11 @@ components:
         `comment-held`, `report-filed`, `contact-message-received`,
         `publish-failed`, `release-live`, `review-requested`, `review-approved`,
         `audience-summary`, `following-post`, and from SCHEMA-3.51.0
-        `video-ready` and `video-failed`, in the `publishing` category) as a
-        lowercase slug; a client treats a `kind` it does not know as its
-        `category`. `publication` is null for a row that belongs to no site (a
-        reply to a comment on a deleted site, for instance).'
+        `video-ready` and `video-failed`, and from SCHEMA-3.59.0
+        `release-overdue` and `release-waiting-review`, in the `publishing`
+        category) as a lowercase slug; a client treats a `kind` it does not know
+        as its `category`. `publication` is null for a row that belongs to no
+        site (a reply to a comment on a deleted site, for instance).'
       properties:
         category:
           $ref: '#/components/schemas/NotificationCategory'

@@ -8,6 +8,23 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.59.0] - 2026-12-01
+
+Contract additions so the App can say why dated posts are held. Every change is
+additive and optional, so every 3.58 payload and configuration still validates.
+
+- The site read (`GET .../site`) gains optional, nullable `releaseHold`
+  (`SiteReleaseHold`): present only while dated posts or dated removals are due
+  and Galascribe has not carried them out; `null` or absent otherwise.
+  `reasonCode` is an open set (1 to 120 characters, `^[A-Z][A-Z0-9_]*$`; a
+  client shows a general sentence for one it does not know). Known today:
+  `WAITING_REVIEW`, `PUBLISH_IN_FLIGHT`, `ROLLED_BACK`, `SCHEDULE_PENDING`,
+  `OPEN_CHANGE`, `RETRY_BACKOFF` and `GAVE_UP`. `since` is when the hold began
+  and `owedPosts` (at least 1) how many dated posts or removals are owed.
+- `NotificationItem` names two more kinds, `release-overdue` and
+  `release-waiting-review`, in the `publishing` category. `kind` stays an open
+  slug.
+
 ## [3.58.0] - 2026-11-28
 
 Contract additions for the persona-smoke fixes. Every change is additive and
@@ -4795,7 +4812,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.58.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.59.0...HEAD
+[3.59.0]: https://github.com/rathnasgala2/schema/compare/v3.58.0...v3.59.0
 [3.58.0]: https://github.com/rathnasgala2/schema/compare/v3.57.0...v3.58.0
 [3.57.0]: https://github.com/rathnasgala2/schema/compare/v3.56.2...v3.57.0
 [3.56.2]: https://github.com/rathnasgala2/schema/compare/v3.56.1...v3.56.2
