@@ -8,6 +8,29 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.60.0] - 2026-12-05
+
+Contract additions for the author settings page. Every change is additive, so
+every 3.59 payload and configuration still validates.
+
+- New `GET .../publications/{publicationId}/author-settings` lists the site's
+  authors (`SiteAuthor`: `id`, `displayName`, `biography` and, when the file has
+  one, `avatarRef`) in the order `gala/publication.json` lists them, with
+  `setUp` and `openChange`, the not-yet-published change that writes an author
+  file, or null.
+- New `PUT .../publications/{publicationId}/author-settings/{authorId}` saves
+  one author's `displayName` (1 to 120 graphemes) and `biography` (0 to 2000) as
+  one repository change and returns that `change`. Every other member of the
+  author file is kept as it is, and a second author is never created. An
+  `authorId` may name an author path that `gala/publication.json` lists whose
+  file is missing: the file is created at that path. A site that lists no author
+  path is refused `422 VALIDATION_FAILED` at `/authorId`.
+
+### Security
+
+- Development dependency `tar` is pinned to 8.1.3 or newer through an npm
+  override, past the node-tar advisories that `npm audit` reports for 7.x.
+
 ## [3.59.0] - 2026-12-01
 
 Contract additions so the App can say why dated posts are held. Every change is
@@ -4812,7 +4835,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.59.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.60.0...HEAD
+[3.60.0]: https://github.com/rathnasgala2/schema/compare/v3.59.0...v3.60.0
 [3.59.0]: https://github.com/rathnasgala2/schema/compare/v3.58.0...v3.59.0
 [3.58.0]: https://github.com/rathnasgala2/schema/compare/v3.57.0...v3.58.0
 [3.57.0]: https://github.com/rathnasgala2/schema/compare/v3.56.2...v3.57.0

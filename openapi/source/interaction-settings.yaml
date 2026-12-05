@@ -4287,17 +4287,18 @@ paths:
         every other member of the file (`avatarRef`, `pronouns`, `links`,
         `localized`, `extensions`) is kept as it is. `authorId` names the
         author; it must be the `id` of a file the site already has, or, when the
-        site has no author file at all, the id the new file is created with (the
-        file set-up writes, `gala/authors/placeholder-author.json`, with
-        `links`, `localized` and `extensions` empty). A second author is never
-        created, so an `authorId` the site does not have, on a site that already
-        has an author, is `422 VALIDATION_FAILED` at `/authorId`. `displayName`
-        is 1 to 120 graphemes and `biography` 0 to 2000, each plain text as the
-        author schema defines it; a value over a limit or breaking the text
-        rules is `422 VALIDATION_FAILED` at `/displayName` or `/biography`, and
-        a save that changes nothing is `422` at `/settings`. Publishing the
-        change uses the normal publish flow. `change` has the shape the
-        theme-selection write returns.
+        `gala/publication.json` lists an author path whose file is missing, the
+        id the new file is created with, at that path (`links`, `localized` and
+        `extensions` empty). A site that lists no author path is refused `422
+        VALIDATION_FAILED` at `/authorId`. A second author is never created, so
+        an `authorId` the site does not have, on a site that already has an
+        author, is `422 VALIDATION_FAILED` at `/authorId`. `displayName` is 1 to
+        120 graphemes and `biography` 0 to 2000, each plain text as the author
+        schema defines it; a value over a limit or breaking the text rules is
+        `422 VALIDATION_FAILED` at `/displayName` or `/biography`, and a save
+        that changes nothing is `422` at `/settings`. Publishing the change uses
+        the normal publish flow. `change` has the shape the theme-selection
+        write returns.
       operationId: putOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorId
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
