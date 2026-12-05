@@ -744,6 +744,7 @@ function validateContractClosure(records, components) {
       [
         'getCallbacksGithubOauth',
         'getOrganizationsByOrganizationIdPublicationsByPublicationIdAnalyticsSettings',
+        'getOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettings',
         'getOrganizationsByOrganizationIdPublicationsByPublicationIdAppearance',
         'getOrganizationsByOrganizationIdPublicationsByPublicationIdContactFormSettings',
         'getOrganizationsByOrganizationIdPublicationsByPublicationIdContent',

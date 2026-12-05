@@ -1376,6 +1376,25 @@ components:
         - version
         - state
       type: object
+    GetOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsResponse:
+      additionalProperties: false
+      properties:
+        authors:
+          items:
+            $ref: '#/components/schemas/SiteAuthor'
+          maxItems: 32
+          type: array
+        openChange:
+          oneOf:
+            - $ref: '#/components/schemas/PublicationAppearanceOpenChange'
+            - type: 'null'
+        setUp:
+          type: boolean
+      required:
+        - authors
+        - openChange
+        - setUp
+      type: object
     GetOrganizationsByOrganizationIdPublicationsByPublicationIdPolicySettingsResponse:
       additionalProperties: false
       properties:
@@ -5268,6 +5287,31 @@ components:
       required:
         - change
       type: object
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorIdRequest:
+      additionalProperties: false
+      properties:
+        biography:
+          $ref: ../schemas/author.schema.json#/$defs/plainText
+          x-gala-graphemeLength:
+            maximum: 2000
+            minimum: 0
+        displayName:
+          $ref: ../schemas/author.schema.json#/$defs/plainText
+          x-gala-graphemeLength:
+            maximum: 120
+            minimum: 1
+      required:
+        - displayName
+        - biography
+      type: object
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorIdResponse:
+      additionalProperties: false
+      properties:
+        change:
+          $ref: '#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdContentChangesPlanResponse'
+      required:
+        - change
+      type: object
     PutOrganizationsByOrganizationIdPublicationsByPublicationIdPolicySettingsRequest:
       additionalProperties: false
       properties:
@@ -8142,6 +8186,26 @@ components:
       required:
         - enabled
         - timezone
+      type: object
+    SiteAuthor:
+      additionalProperties: false
+      description:
+        One author file of the site as the author settings show it. `avatarRef`
+        is the file's own value, passed through untouched, and is absent when
+        the file has none.
+      properties:
+        avatarRef:
+          $ref: ../schemas/author.schema.json#/$defs/repoRelativePath
+        biography:
+          $ref: ../schemas/author.schema.json#/$defs/plainText
+        displayName:
+          $ref: ../schemas/author.schema.json#/$defs/plainText
+        id:
+          $ref: ../schemas/author.schema.json#/$defs/stableId
+      required:
+        - id
+        - displayName
+        - biography
       type: object
     SitePolicyPage:
       additionalProperties: false
