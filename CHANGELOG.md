@@ -10,6 +10,10 @@ and this project adheres to
 
 ### Added
 
+- The site read's `nextRelease` (`SiteNextRelease`) gains an optional `title`,
+  the scheduled draft's own title (1 to 200 characters), so a client no longer
+  rebuilds it from the slug. It is absent when the server cannot read it; every
+  earlier response still validates.
 - The build input's normalized author gains an optional `formerNames`: the
   author's earlier display names, newest last (at most 20, each bounded like
   `displayName`, no duplicates). The server records them in the author file

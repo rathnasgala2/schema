@@ -3270,6 +3270,15 @@ test('3.19.0 OpenAPI additions: staggered release setting, listing and home memb
     false,
   );
 
+  // SCHEMA-3.61.0: nextRelease.title is optional and a string.
+  const next = { slug: 'a-draft', publishAfter: '2026-12-11' };
+  assert.equal(site({ ...home, nextRelease: next }), true);
+  assert.equal(
+    site({ ...home, nextRelease: { ...next, title: 'A draft title' } }),
+    true,
+  );
+  assert.equal(site({ ...home, nextRelease: { ...next, title: 7 } }), false);
+
   // SCHEMA-3.59.0: releaseHold is optional and nullable.
   const hold = {
     reasonCode: 'WAITING_REVIEW',

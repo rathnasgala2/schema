@@ -10205,12 +10205,20 @@ components:
       description:
         "The next draft the staggered release will publish (SCHEMA-3.19.0):
         `slug` is the draft's slug and `publishAfter` its `YYYY-MM-DD` date,
-        read in the publication's staggered-release timezone."
+        read in the publication's staggered-release timezone. `title`
+        (SCHEMA-3.61.0, optional) is the draft's own title, 1 to 200 characters;
+        absent when the server could not read it, and a client then shows a
+        title made from the slug."
       properties:
         publishAfter:
           $ref: ../schemas/content-frontmatter.schema.json#/$defs/publishAfterDate
         slug:
           $ref: ../schemas/content-frontmatter.schema.json#/$defs/slug
+        title:
+          $ref: ../schemas/content-frontmatter.schema.json#/$defs/plainText
+          x-gala-graphemeLength:
+            maximum: 200
+            minimum: 1
       required:
         - slug
         - publishAfter
