@@ -28,6 +28,10 @@ const S2_FAMILIES = [
       'build-input-rejects-follows-public-count-not-boolean',
       'build-input-valid-saved-posts-on',
       'build-input-rejects-saved-posts-not-boolean',
+      'build-input-valid-author-former-names',
+      'build-input-rejects-author-former-names-duplicate',
+      'build-input-rejects-author-former-names-too-many',
+      'build-input-rejects-author-former-names-not-string',
       'build-input-rejects-follows-without-enabled',
       'build-input-rejects-follows-enabled-not-boolean',
       'build-input-rejects-nonempty-placements',
@@ -437,7 +441,11 @@ test('legacy generated fixtures remain byte-exact outside the S2 subtree', async
     // 3.58.0 (reviewed 2026-11-28): the optional `savedPosts` member of the
     // interactions config regenerated the build-input and interactions-config
     // fixtures and the manifest; no file added or removed (912).
-    'a7b940914543fb2d5fdd0f53b29b4f84e5262b913e6597ae7ac3699b637d4270',
+    //
+    // Unreleased (reviewed 2026-12-06): the build input's optional
+    // `formerNames` of a normalized author regenerated the build-input
+    // fixtures and the manifest; no file added or removed (912).
+    'f490b4fc2c94c4f7fb6e0462545e660a88702896ce63873d1ccb309b8dd91deb',
   );
 });
 

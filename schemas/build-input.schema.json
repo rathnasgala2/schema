@@ -960,6 +960,17 @@
           "x-gala-graphemeLength": { "minimum": 1, "maximum": 80 }
         },
         "avatar": { "$ref": "#/$defs/resolvedFile" },
+        "formerNames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plainText",
+            "x-gala-graphemeLength": { "minimum": 1, "maximum": 120 }
+          },
+          "minItems": 0,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "description": "SCHEMA-3.61.0: the author's earlier display names, newest last, each as displayName is bounded. The server records them in the author file under `extensions[\"com.galascribe.former-names\"]`; an absent member means none. The renderer turns each into a redirect from the old author address."
+        },
         "links": {
           "type": "array",
           "items": { "$ref": "#/$defs/socialLink" },

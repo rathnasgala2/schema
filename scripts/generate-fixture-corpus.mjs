@@ -3273,6 +3273,22 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
     ).savedPosts = savedPosts;
     return input;
   };
+  /**
+   * SCHEMA-3.61.0: the canonical build input whose first author carries one
+   * `formerNames` value.
+   *
+   * @type {(formerNames: unknown) => Record<string, unknown>}
+   */
+  const authorFormerNames = (formerNames) => {
+    const input = canonical('build-input');
+    const authors = input.authors;
+    if (!Array.isArray(authors)) {
+      throw new TypeError('S2_BUILD_AUTHORS_ABSENT');
+    }
+    requireS2Record(authors[0], 'S2_BUILD_AUTHOR_ABSENT').formerNames =
+      formerNames;
+    return input;
+  };
   const analyticsModules = canonical('build-input');
   analyticsModules.modules = {
     analytics: {
@@ -3356,6 +3372,40 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
         {
           code: 'SCHEMA_TYPE_INVALID',
           instancePointer: '/modules/interactions/config/savedPosts',
+        },
+      ],
+    ),
+    s2Case(
+      'build-input-valid-author-former-names',
+      authorFormerNames(['Ada W.', 'Ada Writer']),
+    ),
+    s2Case(
+      'build-input-rejects-author-former-names-duplicate',
+      authorFormerNames(['Ada W.', 'Ada W.']),
+      [
+        {
+          code: 'SCHEMA_ARRAY_DUPLICATE',
+          instancePointer: '/authors/0/formerNames',
+        },
+      ],
+    ),
+    s2Case(
+      'build-input-rejects-author-former-names-too-many',
+      authorFormerNames(Array.from({ length: 21 }, (_, n) => `Name ${n}`)),
+      [
+        {
+          code: 'SCHEMA_ARRAY_TOO_LONG',
+          instancePointer: '/authors/0/formerNames',
+        },
+      ],
+    ),
+    s2Case(
+      'build-input-rejects-author-former-names-not-string',
+      authorFormerNames([7]),
+      [
+        {
+          code: 'PLAIN_TEXT_INVALID',
+          instancePointer: '/authors/0/formerNames/0',
         },
       ],
     ),

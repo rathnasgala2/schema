@@ -140,7 +140,9 @@ const T03_SCHEMA_HASHES = {
     // 3.56.1 (reviewed 2026-11-26): the post action union is flattened into named definitions (postActionFollow, postActionNewsletter, postActionLink, postActionNone). No instance changes.
     //
     // 3.58.0 (reviewed 2026-11-28): the optional `savedPosts` member of interactionsConfig (absent counts as false). Additive.
-    '4db658023a4398dc998f9c71649ce2a47312b3e4f584003dd47b38ab084e1375',
+    //
+    // Unreleased (reviewed 2026-12-06): the normalized author's optional `formerNames` (an author's earlier display names, newest last). Additive.
+    '0418f9ee147e7875f49dbb28881dfbaa5bd5b2912d386b88b3a6d8811d617c63',
   'content-frontmatter':
     // SCHEMA-3.3.0: kind admits edition, with the closed edition block
     // required exactly when kind is edition (new $defs/contentEdition).

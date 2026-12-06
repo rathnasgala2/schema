@@ -1669,6 +1669,11 @@ export function createCompositionBuildSchemas(language) {
       biography: graphemeBound(ref('plainText'), 0, 2000),
       pronouns: graphemeBound(ref('plainText'), 1, 80),
       avatar: ref('resolvedFile'),
+      formerNames: {
+        ...arrayOf(graphemeBound(ref('plainText'), 1, 120), 0, 20, true),
+        description:
+          'SCHEMA-3.61.0: the author\'s earlier display names, newest last, each as displayName is bounded. The server records them in the author file under `extensions["com.galascribe.former-names"]`; an absent member means none. The renderer turns each into a redirect from the old author address.',
+      },
       links: arrayOf(ref('socialLink'), 0, 32),
       localized: arrayOf(ref('localizedAuthor'), 0, 32),
       sourcePath: ref('repoRelativePath'),

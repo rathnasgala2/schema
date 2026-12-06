@@ -41,6 +41,7 @@ export type BuildInputAuthorNormalized = Readonly<{
   readonly avatar?: BuildInputResolvedFile;
   readonly biography: BuildInputPlainText;
   readonly displayName: BuildInputPlainText;
+  readonly formerNames?: ReadonlyArray<BuildInputPlainText>;
   readonly id: BuildInputStableId;
   readonly links: ReadonlyArray<BuildInputSocialLink>;
   readonly localized: ReadonlyArray<BuildInputLocalizedAuthor>;

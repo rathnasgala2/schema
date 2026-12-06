@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- The build input's normalized author gains an optional `formerNames`: the
+  author's earlier display names, newest last (at most 20, each bounded like
+  `displayName`, no duplicates). The server records them in the author file
+  under `extensions["com.galascribe.former-names"]`; an absent member means
+  none, so every earlier build input still validates.
+
 ## [3.60.0] - 2026-12-05
 
 Contract additions for the author settings page. Every change is additive, so
