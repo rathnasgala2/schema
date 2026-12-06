@@ -15717,6 +15717,14 @@ components:
             - 'null'
         kind:
           $ref: '#/components/schemas/PlatformPersonEventKind'
+        organizationId:
+          description:
+            The organization the event belongs to; null for `SIGN_IN`.
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: 'null'
         outcome:
           $ref: '#/components/schemas/PlatformPersonEventOutcome'
         publicationId:
@@ -15725,10 +15733,22 @@ components:
               pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
               type: string
             - type: 'null'
+        subjectId:
+          description: >-
+            The id of the thing the event is about: the operation id for
+            `OPERATION`, the import id for `IMPORT`, the interview, video,
+            assistance request or domain id for the others; null for `SIGN_IN`.
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: 'null'
       required:
         - at
         - kind
+        - organizationId
         - publicationId
+        - subjectId
         - outcome
         - code
       type: object
@@ -15979,6 +15999,82 @@ components:
         - adoption
         - failures
       type: object
+    PostPlatformOrganizationsByOrganizationIdOperationsByOperationIdCancelRequest:
+      additionalProperties: false
+      description:
+        'SCHEMA-3.62.0: the operator reason for cancelling an operation.'
+      properties:
+        reason:
+          $ref: '#/components/schemas/PlatformOperatorReasonCode'
+      required:
+        - reason
+      type: object
+    PostPlatformOrganizationsByOrganizationIdPublicationImportsByImportIdRetryRequest:
+      additionalProperties: false
+      description:
+        'SCHEMA-3.62.0: the operator reason for retrying a failed import.'
+      properties:
+        reason:
+          $ref: '#/components/schemas/PlatformOperatorReasonCode'
+      required:
+        - reason
+      type: object
+    PutPlatformOrganizationsByOrganizationIdPublicationsByPublicationIdStateRequest:
+      additionalProperties: false
+      description:
+        'SCHEMA-3.62.0: an operator moves a publication between ACTIVE and
+        PAUSED.'
+      properties:
+        desiredState:
+          enum:
+            - ACTIVE
+            - PAUSED
+          type: string
+        reason:
+          $ref: '#/components/schemas/PlatformOperatorReasonCode'
+      required:
+        - desiredState
+        - reason
+      type: object
+    PutPlatformUsersByPersonIdStateRequest:
+      additionalProperties: false
+      description:
+        'SCHEMA-3.62.0: an operator moves a person between ACTIVE and SUSPENDED.'
+      properties:
+        desiredState:
+          enum:
+            - ACTIVE
+            - SUSPENDED
+          type: string
+        reason:
+          $ref: '#/components/schemas/PlatformOperatorReasonCode'
+      required:
+        - desiredState
+        - reason
+      type: object
+    PutPlatformUsersByPersonIdStateResponse:
+      additionalProperties: false
+      description: 'SCHEMA-3.62.0: the person and the state they are now in.'
+      properties:
+        personId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        state:
+          $ref: '#/components/schemas/PlatformPersonState'
+      required:
+        - personId
+        - state
+      type: object
+    PostPlatformOrganizationsByOrganizationIdOperationsByOperationIdCancelResponse:
+      allOf:
+        - $ref: '#/components/schemas/PostOrganizationsByOrganizationIdOperationsByOperationIdCancelResponse'
+    PostPlatformOrganizationsByOrganizationIdPublicationImportsByImportIdRetryResponse:
+      allOf:
+        - $ref: '#/components/schemas/PostOrganizationsByOrganizationIdPublicationImportsByImportIdRetryResponse'
+    PutPlatformOrganizationsByOrganizationIdPublicationsByPublicationIdStateResponse:
+      allOf:
+        - $ref: '#/components/schemas/PatchOrganizationsByOrganizationIdPublicationsByPublicationIdResponse'
     GetPlatformWebhookEventsResponse:
       additionalProperties: false
       allOf:

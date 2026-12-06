@@ -2590,6 +2590,19 @@ test('SCHEMA-3.7.0: platform console exposes only implemented projections', asyn
     ['getPlatformAttention', 'platform.users.view'],
     ['getPlatformUsersByPersonId', 'platform.users.view'],
     ['getPlatformUsage', 'platform.users.view'],
+    [
+      'postPlatformOrganizationsByOrganizationIdOperationsByOperationIdCancel',
+      'platform.users.manage',
+    ],
+    [
+      'postPlatformOrganizationsByOrganizationIdPublicationImportsByImportIdRetry',
+      'platform.users.manage',
+    ],
+    [
+      'putPlatformOrganizationsByOrganizationIdPublicationsByPublicationIdState',
+      'platform.users.manage',
+    ],
+    ['putPlatformUsersByPersonIdState', 'platform.users.manage'],
     ['getPlatformOauthClients', 'platform.oauth.clients.manage'],
     ['postPlatformOauthClients', 'platform.oauth.clients.manage'],
     [

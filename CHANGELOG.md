@@ -10,10 +10,11 @@ and this project adheres to
 
 ## [3.62.0] - 2026-12-05
 
-Three operator reads for launch support and usage.
+Three operator reads for launch support and usage, and four operator actions.
 `schemas/publication.schema.json` is untouched, so no template or publish
-toolchain pin moves. Additive: three new operations, no new capability (all use
-`platform.users.view`), no new problem codes.
+toolchain pin moves. Additive: seven new operations, no new problem codes. The
+three reads use `platform.users.view`; the four writes use the new workforce
+capability `platform.users.manage`.
 
 ### Added
 
@@ -30,6 +31,26 @@ toolchain pin moves. Additive: three new operations, no new capability (all use
   `PlatformUsageFeature`, `PlatformFailureStep`): sign-up cohorts per day in a
   zone, feature adoption and failures; query `days` (1 to 90, default 14) and
   `zone` (IANA name, default `America/Los_Angeles`; unknown is `400`).
+- `PlatformPersonEvent` gains `organizationId` and `subjectId`, both required
+  and nullable (null for `SIGN_IN`): the organization the event belongs to and
+  the id of the thing it is about (operation, import, interview, video,
+  assistance request or domain).
+- Four operator writes under the new capability `platform.users.manage` (recent
+  authentication, CSRF, `Idempotency-Key`, a required `reason`, one audit event
+  each: `platform_operation.cancel`, `platform_publication_import.retry`,
+  `platform_publication.state`, `platform_person.state`). Each changes database
+  rows only and reuses the owner-facing rule, with the operator as the actor:
+  - `POST /v2/platform/organizations/{organizationId}/operations/{operationId}:cancel`
+    (`postPlatformOrganizationsByOrganizationIdOperationsByOperationIdCancel`).
+  - `POST /v2/platform/organizations/{organizationId}/publication-imports/{importId}:retry`
+    (`postPlatformOrganizationsByOrganizationIdPublicationImportsByImportIdRetry`).
+  - `PUT /v2/platform/organizations/{organizationId}/publications/{publicationId}/state`
+    (`putPlatformOrganizationsByOrganizationIdPublicationsByPublicationIdState`),
+    `desiredState` `ACTIVE` or `PAUSED`.
+  - `PUT /v2/platform/users/{personId}/state`
+    (`putPlatformUsersByPersonIdState`,
+    `PutPlatformUsersByPersonIdStateResponse`), `desiredState` `ACTIVE` or
+    `SUSPENDED`.
 
 ## [3.61.0] - 2026-12-05
 
