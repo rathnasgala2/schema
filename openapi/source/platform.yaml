@@ -3045,6 +3045,416 @@ paths:
         - NONE
       x-gala-success-category: query
       x-gala-tenant-scope: NONE
+  /v2/platform/attention:
+    get:
+      description: >
+        Operators only (`ADMIN` or `ROOT`). Read-only; no audit event. What
+        needs attention now, newest condition first, at most 200 rows
+        (`truncated` is true when more matched): a failed or stuck publish, a
+        failed or stuck set-up, a custom domain with a problem, a failed import,
+        an open assistance request, a person with no site after sign-up and a
+        site with no publish after it became ready. A row is listed only while
+        its condition holds. `hours` is the look-back window for failures,
+        problems and sign-ups; open assistance requests and ready sites with no
+        publish ignore it.
+      operationId: getPlatformAttention
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - description: Look-back window in hours.
+          example: 24
+          in: query
+          name: hours
+          required: false
+          schema:
+            default: 24
+            format: int32
+            maximum: 168
+            minimum: 1
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    generatedAt: 2026-12-05T20:00:00.000Z
+                    hours: 24
+                    items:
+                      - code: DEPLOYMENT_NOT_VERIFIED
+                        displayName: Ada Reader
+                        kind: PUBLISH_FAILED
+                        login: ada-reader
+                        organizationId: 018f0000-0000-7000-8000-000000000003
+                        personId: 018f0000-0000-7000-8000-000000000001
+                        publicationId: 018f0000-0000-7000-8000-000000000002
+                        since: 2026-12-05T19:40:00.000Z
+                        siteName: Ada Reader
+                      - code: null
+                        displayName: Grace Writer
+                        kind: NO_SITE_AFTER_SIGNUP
+                        login: grace-writer
+                        organizationId: null
+                        personId: 018f0000-0000-7000-8000-000000000004
+                        publicationId: null
+                        since: 2026-12-05T17:10:00.000Z
+                        siteName: null
+                    truncated: false
+              schema:
+                $ref: '#/components/schemas/GetPlatformAttentionResponse'
+          description: read platform attention succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+      security:
+        - browserSession: []
+      summary: read platform attention
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.users.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read platform attention
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/platform/users/{personId}:
+    get:
+      description: >
+        Operators only (`ADMIN` or `ROOT`). Read-only; no audit event. One
+        person end to end: the same person row as the user list (`contactEmail`
+        under the same capability rule), the furthest journey step and when each
+        step was reached, the organizations the person owns with plan and
+        subscription, their sites with address, repository, domain and publish
+        counts, and their latest 50 events, newest first. `404
+        RESOURCE_NOT_FOUND` for an unknown person.
+      operationId: getPlatformUsersByPersonId
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: personId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    events:
+                      - at: 2026-12-05T19:40:00.000Z
+                        code: publish:DEPLOYMENT_NOT_VERIFIED
+                        kind: OPERATION
+                        outcome: FAILED
+                        publicationId: 018f0000-0000-7000-8000-000000000002
+                      - at: 2026-12-05T19:00:00.000Z
+                        code: null
+                        kind: SIGN_IN
+                        outcome: SUCCEEDED
+                        publicationId: null
+                    furthestStep: SITE_READY
+                    organizations:
+                      - appInstalled: true
+                        createdAt: 2026-12-01T12:00:00.000Z
+                        name: Ada Reader
+                        organizationId: 018f0000-0000-7000-8000-000000000003
+                        planSource: NONE
+                        planTier: FREE
+                        state: ACTIVE
+                        subscription: null
+                    person:
+                      contactEmail: ada@example.com
+                      contactEmailOnFile: true
+                      createdAt: 2026-12-01T12:00:00.000Z
+                      displayName: Ada Reader
+                      lastSignInAt: 2026-12-05T19:00:00.000Z
+                      login: ada-reader
+                      organizations:
+                        - grant: null
+                          name: Ada Reader
+                          organizationId: 018f0000-0000-7000-8000-000000000003
+                          planSource: NONE
+                          planTier: FREE
+                      personId: 018f0000-0000-7000-8000-000000000001
+                      planTiers:
+                        - FREE
+                      publicationCount: 1
+                      state: ACTIVE
+                    sites:
+                      - address: ada-reader.example.com
+                        createdAt: 2026-12-01T12:30:00.000Z
+                        domain: null
+                        name: Ada Reader
+                        organizationId: 018f0000-0000-7000-8000-000000000003
+                        publicationId: 018f0000-0000-7000-8000-000000000002
+                        publishes:
+                          failed: 1
+                          firstLiveAt: null
+                          lastAt: 2026-12-05T19:40:00.000Z
+                          lastPhase: FAILED
+                          lastReasonCode: DEPLOYMENT_NOT_VERIFIED
+                          live: 0
+                        readyAt: 2026-12-01T12:45:00.000Z
+                        repository:
+                          bindingState: ACTIVE
+                          fullName: ada-reader/site
+                        state: ACTIVE
+                    steps:
+                      - reachedAt: 2026-12-01T12:00:00.000Z
+                        step: SIGNED_UP
+                      - reachedAt: 2026-12-01T12:20:00.000Z
+                        step: APP_INSTALLED
+                      - reachedAt: 2026-12-01T12:30:00.000Z
+                        step: SITE_STARTED
+                      - reachedAt: 2026-12-01T12:45:00.000Z
+                        step: SITE_READY
+                      - reachedAt: null
+                        step: FIRST_PUBLISH_LIVE
+                      - reachedAt: null
+                        step: PUBLISHED_AGAIN
+                      - reachedAt: null
+                        step: PAYING
+              schema:
+                $ref: '#/components/schemas/GetPlatformUsersByPersonIdResponse'
+          description: read platform user succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+      security:
+        - browserSession: []
+      summary: read platform user
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.users.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read platform user
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/platform/usage:
+    get:
+      description: >
+        Operators only (`ADMIN` or `ROOT`). Read-only; no audit event. Sign-up
+        cohorts for the last `days` days, cut in `zone`: one entry per sign-up
+        day, newest first, days with no sign-up included with zeros, each with
+        how many people reached each journey step, how many came back on a later
+        day and the median minutes from sign-up to the first live publish.
+        `totals` is the same shape over the whole period. `adoption` counts
+        people and sites per feature over all time; `failures` counts attempts
+        and failures per step within the period with the three most frequent
+        codes. An unknown `zone` is `400 VALIDATION_FAILED`.
+      operationId: getPlatformUsage
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - description: Length of the period in days.
+          example: 14
+          in: query
+          name: days
+          required: false
+          schema:
+            default: 14
+            format: int32
+            maximum: 90
+            minimum: 1
+            type: integer
+        - description:
+            An IANA time zone name. A name the server's time-zone database does
+            not know is `400 VALIDATION_FAILED`.
+          example: America/Los_Angeles
+          in: query
+          name: zone
+          required: false
+          schema:
+            default: America/Los_Angeles
+            maxLength: 64
+            pattern: ^(?:[A-Za-z_]+(?:/[A-Za-z0-9_+-]+)+|UTC)$
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    adoption:
+                      - feature: CUSTOM_DOMAIN
+                        people: 3
+                        sites: 3
+                      - feature: NEWSLETTER
+                        people: 5
+                        sites: 6
+                      - feature: INTERVIEW
+                        people: 9
+                        sites: 10
+                      - feature: VIDEO
+                        people: 2
+                        sites: 2
+                      - feature: IMPORT
+                        people: 4
+                        sites: 4
+                      - feature: AI_EDIT
+                        people: 7
+                        sites: 8
+                      - feature: SYNDICATION
+                        people: 1
+                        sites: 1
+                    cohorts:
+                      - day: 2026-12-05
+                        medianMinutesToFirstLive: 42
+                        returnedLater: 0
+                        steps:
+                          - people: 4
+                            step: SIGNED_UP
+                          - people: 3
+                            step: APP_INSTALLED
+                          - people: 3
+                            step: SITE_STARTED
+                          - people: 2
+                            step: SITE_READY
+                          - people: 1
+                            step: FIRST_PUBLISH_LIVE
+                          - people: 0
+                            step: PUBLISHED_AGAIN
+                          - people: 0
+                            step: PAYING
+                      - day: 2026-12-04
+                        medianMinutesToFirstLive: null
+                        returnedLater: 0
+                        steps:
+                          - people: 0
+                            step: SIGNED_UP
+                          - people: 0
+                            step: APP_INSTALLED
+                          - people: 0
+                            step: SITE_STARTED
+                          - people: 0
+                            step: SITE_READY
+                          - people: 0
+                            step: FIRST_PUBLISH_LIVE
+                          - people: 0
+                            step: PUBLISHED_AGAIN
+                          - people: 0
+                            step: PAYING
+                    days: 2
+                    failures:
+                      - attempts: 12
+                        failed: 3
+                        step: PUBLISH
+                        topCodes:
+                          - code: DEPLOYMENT_NOT_VERIFIED
+                            count: 2
+                          - code: BUILD_FAILED
+                            count: 1
+                    generatedAt: 2026-12-05T20:00:00.000Z
+                    totals:
+                      medianMinutesToFirstLive: 42
+                      returnedLater: 0
+                      steps:
+                        - people: 4
+                          step: SIGNED_UP
+                        - people: 3
+                          step: APP_INSTALLED
+                        - people: 3
+                          step: SITE_STARTED
+                        - people: 2
+                          step: SITE_READY
+                        - people: 1
+                          step: FIRST_PUBLISH_LIVE
+                        - people: 0
+                          step: PUBLISHED_AGAIN
+                        - people: 0
+                          step: PAYING
+                    zone: America/Los_Angeles
+              schema:
+                $ref: '#/components/schemas/GetPlatformUsageResponse'
+          description: read platform usage succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+      security:
+        - browserSession: []
+      summary: read platform usage
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.users.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read platform usage
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
   /v2/platform/webhook-events:
     get:
       description: |

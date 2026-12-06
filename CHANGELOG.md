@@ -8,6 +8,29 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.62.0] - 2026-12-05
+
+Three operator reads for launch support and usage.
+`schemas/publication.schema.json` is untouched, so no template or publish
+toolchain pin moves. Additive: three new operations, no new capability (all use
+`platform.users.view`), no new problem codes.
+
+### Added
+
+- `GET /v2/platform/attention` (`GetPlatformAttentionResponse`,
+  `PlatformAttentionItem`, `PlatformAttentionKind`): what needs an operator now,
+  newest condition first, at most 200 rows; query `hours` (1 to 168, default
+  24).
+- `GET /v2/platform/users/{personId}` (`GetPlatformUsersByPersonIdResponse`,
+  `PlatformPersonOrganization`, `PlatformPersonSite`, `PlatformPersonEvent`,
+  `PlatformJourneyStep`): one person end to end, reusing `PlatformUser` for the
+  person row. `404 RESOURCE_NOT_FOUND` for an unknown person.
+- `GET /v2/platform/usage` (`GetPlatformUsageResponse`, `PlatformUsageCohort`,
+  `PlatformUsageTotals`, `PlatformUsageAdoption`, `PlatformUsageFailure`,
+  `PlatformUsageFeature`, `PlatformFailureStep`): sign-up cohorts per day in a
+  zone, feature adoption and failures; query `days` (1 to 90, default 14) and
+  `zone` (IANA name, default `America/Los_Angeles`; unknown is `400`).
+
 ## [3.61.0] - 2026-12-05
 
 Additive contract fields only.
@@ -4851,7 +4874,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.61.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.62.0...HEAD
+[3.62.0]: https://github.com/rathnasgala2/schema/compare/v3.61.0...v3.62.0
 [3.61.0]: https://github.com/rathnasgala2/schema/compare/v3.60.0...v3.61.0
 [3.60.0]: https://github.com/rathnasgala2/schema/compare/v3.59.0...v3.60.0
 [3.59.0]: https://github.com/rathnasgala2/schema/compare/v3.58.0...v3.59.0

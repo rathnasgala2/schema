@@ -5287,6 +5287,30 @@ components:
       type: object
     GetPlatformAssistanceRequestsResponse:
       $ref: "#/components/schemas/PlatformAssistanceRequestPage"
+    GetPlatformAttentionResponse:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. What needs an operator now, newest condition first, at most 200 rows. `truncated` is true when more than 200 rows matched.
+      properties:
+        generatedAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        hours:
+          format: int32
+          maximum: 168
+          minimum: 1
+          type: integer
+        items:
+          items:
+            $ref: "#/components/schemas/PlatformAttentionItem"
+          maxItems: 200
+          type: array
+        truncated:
+          type: boolean
+      required:
+        - generatedAt
+        - hours
+        - truncated
+        - items
+      type: object
     GetPlatformAuditEventsResponse:
       additionalProperties: false
       allOf:
@@ -5755,6 +5779,83 @@ components:
           type: array
       required:
         - items
+      type: object
+    GetPlatformUsageResponse:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. Sign-up cohorts and where they got to, feature adoption and failures, for an operator. `cohorts` has one entry per sign-up day in `zone`, newest first.
+      properties:
+        adoption:
+          items:
+            $ref: "#/components/schemas/PlatformUsageAdoption"
+          maxItems: 7
+          type: array
+        cohorts:
+          items:
+            $ref: "#/components/schemas/PlatformUsageCohort"
+          maxItems: 90
+          type: array
+        days:
+          format: int32
+          maximum: 90
+          minimum: 1
+          type: integer
+        failures:
+          items:
+            $ref: "#/components/schemas/PlatformUsageFailure"
+          maxItems: 6
+          type: array
+        generatedAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        totals:
+          $ref: "#/components/schemas/PlatformUsageTotals"
+        zone:
+          description: The IANA zone the days were cut in.
+          maxLength: 64
+          pattern: ^(?:[A-Za-z_]+(?:/[A-Za-z0-9_+-]+)+|UTC)$
+          type: string
+      required:
+        - generatedAt
+        - days
+        - zone
+        - cohorts
+        - totals
+        - adoption
+        - failures
+      type: object
+    GetPlatformUsersByPersonIdResponse:
+      additionalProperties: false
+      description: "SCHEMA-3.62.0. One person end to end for an operator: the same person row `GET /v2/platform/users` returns (`contactEmail` under the same capability rule), how far the person got, the organizations they own, their sites and their latest 50 events, newest first."
+      properties:
+        events:
+          items:
+            $ref: "#/components/schemas/PlatformPersonEvent"
+          maxItems: 50
+          type: array
+        furthestStep:
+          $ref: "#/components/schemas/PlatformJourneyStep"
+        organizations:
+          items:
+            $ref: "#/components/schemas/PlatformPersonOrganization"
+          type: array
+        person:
+          $ref: "#/components/schemas/PlatformUser"
+        sites:
+          items:
+            $ref: "#/components/schemas/PlatformPersonSite"
+          type: array
+        steps:
+          description: Every step, in the order the server returns them.
+          items:
+            $ref: "#/components/schemas/PlatformJourneyStepReach"
+          maxItems: 7
+          type: array
+      required:
+        - person
+        - furthestStep
+        - steps
+        - organizations
+        - sites
+        - events
       type: object
     GetPlatformUsersResponse:
       additionalProperties: false
@@ -11183,6 +11284,76 @@ components:
         - items
         - hasMore
       type: object
+    PlatformAttentionItem:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. One person or site that needs an operator's attention. `since` is when the condition began (the failure time, the start of the stuck state, the sign-up time or the request time). `personId` is the person who asked for the action when recorded, otherwise the first owner of the organization. `code` is the failure, problem or request-kind code exactly as stored.
+      properties:
+        code:
+          maxLength: 200
+          type:
+            - string
+            - "null"
+        displayName:
+          maxLength: 255
+          type:
+            - string
+            - "null"
+        kind:
+          $ref: "#/components/schemas/PlatformAttentionKind"
+        login:
+          maxLength: 80
+          type:
+            - string
+            - "null"
+        organizationId:
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: "null"
+        personId:
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: "null"
+        publicationId:
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: "null"
+        since:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        siteName:
+          maxLength: 255
+          type:
+            - string
+            - "null"
+      required:
+        - kind
+        - since
+        - personId
+        - login
+        - displayName
+        - organizationId
+        - publicationId
+        - siteName
+        - code
+      type: object
+    PlatformAttentionKind:
+      description: "SCHEMA-3.62.0. Why a row is on the operator attention list. A row is listed only while its condition holds. `PUBLISH_FAILED`: the site's most recent terminal publish within the window failed and no publish on that site completed after it. `PUBLISH_STUCK`: a publish not terminal for more than 20 minutes. `SETUP_FAILED`: a site or repository set-up failed within the window and the publication is still not `ACTIVE`. `SETUP_STUCK`: a publication in `PROVISIONING` for more than 15 minutes. `DOMAIN_PROBLEM`: a custom domain whose problem code is set, entered within the window. `IMPORT_FAILED`: an import failed within the window with no later successful import on that site. `ASSISTANCE_OPEN`: an open assistance request of any age. `NO_SITE_AFTER_SIGNUP`: a person who signed up more than 1 hour ago, within the window, with no publication. `NO_PUBLISH_AFTER_READY`: a site that became `ACTIVE` more than 24 hours ago and within the last 7 days with no publish started."
+      enum:
+        - PUBLISH_FAILED
+        - PUBLISH_STUCK
+        - SETUP_FAILED
+        - SETUP_STUCK
+        - DOMAIN_PROBLEM
+        - IMPORT_FAILED
+        - ASSISTANCE_OPEN
+        - NO_SITE_AFTER_SIGNUP
+        - NO_PUBLISH_AFTER_READY
+      type: string
     PlatformAuditEvent:
       additionalProperties: false
       description: "One audit event, redacted: identifiers and codes only, never request bodies or secrets."
@@ -11346,6 +11517,16 @@ components:
         - source
         - description
       type: object
+    PlatformFailureStep:
+      description: SCHEMA-3.62.0. A step whose attempts and failures are counted.
+      enum:
+        - SETUP
+        - PUBLISH
+        - DOMAIN
+        - IMPORT
+        - INTERVIEW
+        - VIDEO
+      type: string
     PlatformInterviewDecision:
       additionalProperties: false
       description: "SCHEMA-3.48.0. One decision the author made on a point of their draft, as the operator sees it: which point, what they chose and when."
@@ -11523,6 +11704,31 @@ components:
         - usdMicros
         - cap
       type: object
+    PlatformJourneyStep:
+      description: "SCHEMA-3.62.0. A step of the sign-up-to-paying journey an operator reads. A person is at a step when its fact holds, whatever the earlier steps say. `SIGNED_UP`: the person row exists. `APP_INSTALLED`: one of the person's organizations has a live GitHub App installation signal. `SITE_STARTED`: one of those organizations has a publication in any state. `SITE_READY`: one of those publications has reached `ACTIVE` at least once. `FIRST_PUBLISH_LIVE`: at least one live publish on one of those publications. `PUBLISHED_AGAIN`: at least two live publishes on different calendar days. `PAYING`: one of the person's organizations has an active payment-provider subscription (not an operator grant). The server returns steps in the order it observes them in onboarding; a client renders them in the order returned."
+      enum:
+        - SIGNED_UP
+        - APP_INSTALLED
+        - SITE_STARTED
+        - SITE_READY
+        - FIRST_PUBLISH_LIVE
+        - PUBLISHED_AGAIN
+        - PAYING
+      type: string
+    PlatformJourneyStepReach:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. When a person reached one journey step; null when not reached.
+      properties:
+        reachedAt:
+          oneOf:
+            - $ref: "#/components/schemas/PortableProblemRfc3339"
+            - type: "null"
+        step:
+          $ref: "#/components/schemas/PlatformJourneyStep"
+      required:
+        - step
+        - reachedAt
+      type: object
     PlatformOauthClient:
       additionalProperties: false
       properties:
@@ -11654,6 +11860,212 @@ components:
       minLength: 1
       pattern: ^[A-Z][A-Z0-9_]{0,79}$
       type: string
+    PlatformPersonEvent:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. One entry of a person's recent timeline.
+      properties:
+        at:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        code:
+          maxLength: 300
+          type:
+            - string
+            - "null"
+        kind:
+          $ref: "#/components/schemas/PlatformPersonEventKind"
+        outcome:
+          $ref: "#/components/schemas/PlatformPersonEventOutcome"
+        publicationId:
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: "null"
+      required:
+        - at
+        - kind
+        - publicationId
+        - outcome
+        - code
+      type: object
+    PlatformPersonEventKind:
+      description: SCHEMA-3.62.0. What a person-timeline event records. `OPERATION` carries `code` as the operation type on start or success and `<operation type>:<terminal reason code>` on failure.
+      enum:
+        - SIGN_IN
+        - OPERATION
+        - IMPORT
+        - INTERVIEW
+        - VIDEO
+        - ASSISTANCE_REQUEST
+        - DOMAIN
+      type: string
+    PlatformPersonEventOutcome:
+      enum:
+        - STARTED
+        - SUCCEEDED
+        - FAILED
+        - CANCELLED
+        - OPEN
+        - CLOSED
+      type: string
+    PlatformPersonOrganization:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. An organization where the person holds an active owner membership, with its plan, its GitHub App signal and its subscription.
+      properties:
+        appInstalled:
+          type: boolean
+        createdAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        name:
+          maxLength: 255
+          minLength: 1
+          type: string
+        organizationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        planSource:
+          $ref: "#/components/schemas/PlanSource"
+        planTier:
+          $ref: "#/components/schemas/PlatformPlanKey"
+        state:
+          $ref: "#/components/schemas/OrganizationState"
+        subscription:
+          oneOf:
+            - $ref: "#/components/schemas/PlatformPersonSubscription"
+            - type: "null"
+      required:
+        - organizationId
+        - name
+        - state
+        - createdAt
+        - planTier
+        - planSource
+        - appInstalled
+        - subscription
+      type: object
+    PlatformPersonSite:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. A publication in one of the person's organizations. `address` is the public address when the API can state it from stored rows.
+      properties:
+        address:
+          maxLength: 255
+          type:
+            - string
+            - "null"
+        createdAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        domain:
+          oneOf:
+            - $ref: "#/components/schemas/PlatformPersonSiteDomain"
+            - type: "null"
+        name:
+          maxLength: 255
+          minLength: 1
+          type: string
+        organizationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        publicationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        publishes:
+          $ref: "#/components/schemas/PlatformPersonSitePublishes"
+        readyAt:
+          oneOf:
+            - $ref: "#/components/schemas/PortableProblemRfc3339"
+            - type: "null"
+        repository:
+          oneOf:
+            - $ref: "#/components/schemas/PlatformPersonSiteRepository"
+            - type: "null"
+        state:
+          $ref: "#/components/schemas/PublicationState"
+      required:
+        - publicationId
+        - organizationId
+        - name
+        - state
+        - createdAt
+        - readyAt
+        - address
+        - repository
+        - domain
+        - publishes
+      type: object
+    PlatformPersonSiteDomain:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 255
+          minLength: 1
+          type: string
+        problemCode:
+          maxLength: 200
+          type:
+            - string
+            - "null"
+        state:
+          $ref: "#/components/schemas/DomainBindingState"
+      required:
+        - name
+        - state
+        - problemCode
+      type: object
+    PlatformPersonSitePublishes:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. A site's publish counts. A live publish is one whose deployment was verified live, falling back to a completed publish when no verification exists.
+      properties:
+        failed:
+          format: int32
+          minimum: 0
+          type: integer
+        firstLiveAt:
+          oneOf:
+            - $ref: "#/components/schemas/PortableProblemRfc3339"
+            - type: "null"
+        lastAt:
+          oneOf:
+            - $ref: "#/components/schemas/PortableProblemRfc3339"
+            - type: "null"
+        lastPhase:
+          maxLength: 80
+          type:
+            - string
+            - "null"
+        lastReasonCode:
+          maxLength: 200
+          type:
+            - string
+            - "null"
+        live:
+          format: int32
+          minimum: 0
+          type: integer
+      required:
+        - live
+        - failed
+        - firstLiveAt
+        - lastAt
+        - lastPhase
+        - lastReasonCode
+      type: object
+    PlatformPersonSiteRepository:
+      additionalProperties: false
+      properties:
+        bindingState:
+          $ref: "#/components/schemas/RepositoryBindingState"
+        fullName:
+          maxLength: 255
+          type:
+            - string
+            - "null"
+      required:
+        - fullName
+        - bindingState
+      type: object
     PlatformPersonState:
       enum:
         - ACTIVE
@@ -11662,6 +12074,25 @@ components:
         - CLOSING
         - CLOSED
       type: string
+    PlatformPersonSubscription:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. An organization's payment-provider subscription as the provider reports it.
+      properties:
+        cancelAtPeriodEnd:
+          type: boolean
+        currentPeriodEnd:
+          oneOf:
+            - $ref: "#/components/schemas/PortableProblemRfc3339"
+            - type: "null"
+        status:
+          maxLength: 80
+          minLength: 1
+          type: string
+      required:
+        - status
+        - currentPeriodEnd
+        - cancelAtPeriodEnd
+      type: object
     PlatformPlan:
       additionalProperties: false
       properties:
@@ -12151,6 +12582,143 @@ components:
         - AMBIGUOUS
         - UNKNOWN
       type: string
+    PlatformUsageAdoption:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. How many people and sites use a feature, all time (the period does not apply).
+      properties:
+        feature:
+          $ref: "#/components/schemas/PlatformUsageFeature"
+        people:
+          format: int64
+          minimum: 0
+          type: integer
+        sites:
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - feature
+        - people
+        - sites
+      type: object
+    PlatformUsageCohort:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. The people who signed up on one day in the requested zone. Days with no sign-up are present with zeros.
+      properties:
+        day:
+          description: The sign-up day in the requested zone, `YYYY-MM-DD`.
+          format: date
+          pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$
+          type: string
+        medianMinutesToFirstLive:
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        returnedLater:
+          format: int64
+          minimum: 0
+          type: integer
+        steps:
+          items:
+            $ref: "#/components/schemas/PlatformUsageStepCount"
+          maxItems: 7
+          type: array
+      required:
+        - day
+        - steps
+        - returnedLater
+        - medianMinutesToFirstLive
+      type: object
+    PlatformUsageFailure:
+      additionalProperties: false
+      description: SCHEMA-3.62.0. Attempts and failures of one step within the period, with its three most frequent failure codes.
+      properties:
+        attempts:
+          format: int64
+          minimum: 0
+          type: integer
+        failed:
+          format: int64
+          minimum: 0
+          type: integer
+        step:
+          $ref: "#/components/schemas/PlatformFailureStep"
+        topCodes:
+          items:
+            $ref: "#/components/schemas/PlatformUsageFailureCode"
+          maxItems: 3
+          type: array
+      required:
+        - step
+        - attempts
+        - failed
+        - topCodes
+      type: object
+    PlatformUsageFailureCode:
+      additionalProperties: false
+      properties:
+        code:
+          maxLength: 200
+          minLength: 1
+          type: string
+        count:
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - code
+        - count
+      type: object
+    PlatformUsageFeature:
+      description: "SCHEMA-3.62.0. A feature counted in the adoption table. `CUSTOM_DOMAIN`: a domain in its connected state. `NEWSLETTER`: turned on for the site. `INTERVIEW`: at least one finished. `VIDEO`: at least one ready. `IMPORT`: at least one succeeded. `AI_EDIT`: at least one prism generation. `SYNDICATION`: at least one connection."
+      enum:
+        - CUSTOM_DOMAIN
+        - NEWSLETTER
+        - INTERVIEW
+        - VIDEO
+        - IMPORT
+        - AI_EDIT
+        - SYNDICATION
+      type: string
+    PlatformUsageStepCount:
+      additionalProperties: false
+      properties:
+        people:
+          format: int64
+          minimum: 0
+          type: integer
+        step:
+          $ref: "#/components/schemas/PlatformJourneyStep"
+      required:
+        - step
+        - people
+      type: object
+    PlatformUsageTotals:
+      additionalProperties: false
+      description: "SCHEMA-3.62.0. The funnel of the people who signed up in a period (one day, or the whole period): how many reached each step, how many came back on a later day in the zone, and the median minutes from sign-up to the first live publish."
+      properties:
+        medianMinutesToFirstLive:
+          format: int64
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        returnedLater:
+          format: int64
+          minimum: 0
+          type: integer
+        steps:
+          items:
+            $ref: "#/components/schemas/PlatformUsageStepCount"
+          maxItems: 7
+          type: array
+      required:
+        - steps
+        - returnedLater
+        - medianMinutesToFirstLive
+      type: object
     PlatformUser:
       additionalProperties: false
       properties:
@@ -86276,6 +86844,92 @@ paths:
         - NONE
       x-gala-success-category: protocol
       x-gala-tenant-scope: NONE
+  /v2/platform/attention:
+    get:
+      description: |
+        Operators only (`ADMIN` or `ROOT`). Read-only; no audit event. What needs attention now, newest condition first, at most 200 rows (`truncated` is true when more matched): a failed or stuck publish, a failed or stuck set-up, a custom domain with a problem, a failed import, an open assistance request, a person with no site after sign-up and a site with no publish after it became ready. A row is listed only while its condition holds. `hours` is the look-back window for failures, problems and sign-ups; open assistance requests and ready sites with no publish ignore it.
+      operationId: getPlatformAttention
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - description: Look-back window in hours.
+          example: 24
+          in: query
+          name: hours
+          required: false
+          schema:
+            default: 24
+            format: int32
+            maximum: 168
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    generatedAt: "2026-12-05T20:00:00.000Z"
+                    hours: 24
+                    items:
+                      - code: DEPLOYMENT_NOT_VERIFIED
+                        displayName: Ada Reader
+                        kind: PUBLISH_FAILED
+                        login: ada-reader
+                        organizationId: 018f0000-0000-7000-8000-000000000003
+                        personId: 018f0000-0000-7000-8000-000000000001
+                        publicationId: 018f0000-0000-7000-8000-000000000002
+                        since: "2026-12-05T19:40:00.000Z"
+                        siteName: Ada Reader
+                      - code: null
+                        displayName: Grace Writer
+                        kind: NO_SITE_AFTER_SIGNUP
+                        login: grace-writer
+                        organizationId: null
+                        personId: 018f0000-0000-7000-8000-000000000004
+                        publicationId: null
+                        since: "2026-12-05T17:10:00.000Z"
+                        siteName: null
+                    truncated: false
+              schema:
+                $ref: "#/components/schemas/GetPlatformAttentionResponse"
+          description: read platform attention succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/PlatformAuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AuthorizationDenied"
+      security:
+        - browserSession: []
+      summary: read platform attention
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.users.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read platform attention
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
   /v2/platform/audit-events:
     get:
       description: |
@@ -90498,6 +91152,169 @@ paths:
         - NONE
       x-gala-success-category: protocol
       x-gala-tenant-scope: NONE
+  /v2/platform/usage:
+    get:
+      description: |
+        Operators only (`ADMIN` or `ROOT`). Read-only; no audit event. Sign-up cohorts for the last `days` days, cut in `zone`: one entry per sign-up day, newest first, days with no sign-up included with zeros, each with how many people reached each journey step, how many came back on a later day and the median minutes from sign-up to the first live publish. `totals` is the same shape over the whole period. `adoption` counts people and sites per feature over all time; `failures` counts attempts and failures per step within the period with the three most frequent codes. An unknown `zone` is `400 VALIDATION_FAILED`.
+      operationId: getPlatformUsage
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - description: Length of the period in days.
+          example: 14
+          in: query
+          name: days
+          required: false
+          schema:
+            default: 14
+            format: int32
+            maximum: 90
+            minimum: 1
+            type: integer
+        - description: An IANA time zone name. A name the server's time-zone database does not know is `400 VALIDATION_FAILED`.
+          example: America/Los_Angeles
+          in: query
+          name: zone
+          required: false
+          schema:
+            default: America/Los_Angeles
+            maxLength: 64
+            pattern: ^(?:[A-Za-z_]+(?:/[A-Za-z0-9_+-]+)+|UTC)$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    adoption:
+                      - feature: CUSTOM_DOMAIN
+                        people: 3
+                        sites: 3
+                      - feature: NEWSLETTER
+                        people: 5
+                        sites: 6
+                      - feature: INTERVIEW
+                        people: 9
+                        sites: 10
+                      - feature: VIDEO
+                        people: 2
+                        sites: 2
+                      - feature: IMPORT
+                        people: 4
+                        sites: 4
+                      - feature: AI_EDIT
+                        people: 7
+                        sites: 8
+                      - feature: SYNDICATION
+                        people: 1
+                        sites: 1
+                    cohorts:
+                      - day: "2026-12-05"
+                        medianMinutesToFirstLive: 42
+                        returnedLater: 0
+                        steps:
+                          - people: 4
+                            step: SIGNED_UP
+                          - people: 3
+                            step: APP_INSTALLED
+                          - people: 3
+                            step: SITE_STARTED
+                          - people: 2
+                            step: SITE_READY
+                          - people: 1
+                            step: FIRST_PUBLISH_LIVE
+                          - people: 0
+                            step: PUBLISHED_AGAIN
+                          - people: 0
+                            step: PAYING
+                      - day: "2026-12-04"
+                        medianMinutesToFirstLive: null
+                        returnedLater: 0
+                        steps:
+                          - people: 0
+                            step: SIGNED_UP
+                          - people: 0
+                            step: APP_INSTALLED
+                          - people: 0
+                            step: SITE_STARTED
+                          - people: 0
+                            step: SITE_READY
+                          - people: 0
+                            step: FIRST_PUBLISH_LIVE
+                          - people: 0
+                            step: PUBLISHED_AGAIN
+                          - people: 0
+                            step: PAYING
+                    days: 2
+                    failures:
+                      - attempts: 12
+                        failed: 3
+                        step: PUBLISH
+                        topCodes:
+                          - code: DEPLOYMENT_NOT_VERIFIED
+                            count: 2
+                          - code: BUILD_FAILED
+                            count: 1
+                    generatedAt: "2026-12-05T20:00:00.000Z"
+                    totals:
+                      medianMinutesToFirstLive: 42
+                      returnedLater: 0
+                      steps:
+                        - people: 4
+                          step: SIGNED_UP
+                        - people: 3
+                          step: APP_INSTALLED
+                        - people: 3
+                          step: SITE_STARTED
+                        - people: 2
+                          step: SITE_READY
+                        - people: 1
+                          step: FIRST_PUBLISH_LIVE
+                        - people: 0
+                          step: PUBLISHED_AGAIN
+                        - people: 0
+                          step: PAYING
+                    zone: America/Los_Angeles
+              schema:
+                $ref: "#/components/schemas/GetPlatformUsageResponse"
+          description: read platform usage succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/PlatformAuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AuthorizationDenied"
+      security:
+        - browserSession: []
+      summary: read platform usage
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.users.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read platform usage
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
   /v2/platform/users:
     get:
       description: |
@@ -90588,6 +91405,143 @@ paths:
         - AUTHENTICATION_REQUIRED
         - AUTHORIZATION_DENIED
         - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/platform/users/{personId}:
+    get:
+      description: |
+        Operators only (`ADMIN` or `ROOT`). Read-only; no audit event. One person end to end: the same person row as the user list (`contactEmail` under the same capability rule), the furthest journey step and when each step was reached, the organizations the person owns with plan and subscription, their sites with address, repository, domain and publish counts, and their latest 50 events, newest first. `404 RESOURCE_NOT_FOUND` for an unknown person.
+      operationId: getPlatformUsersByPersonId
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: personId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    events:
+                      - at: "2026-12-05T19:40:00.000Z"
+                        code: publish:DEPLOYMENT_NOT_VERIFIED
+                        kind: OPERATION
+                        outcome: FAILED
+                        publicationId: 018f0000-0000-7000-8000-000000000002
+                      - at: "2026-12-05T19:00:00.000Z"
+                        code: null
+                        kind: SIGN_IN
+                        outcome: SUCCEEDED
+                        publicationId: null
+                    furthestStep: SITE_READY
+                    organizations:
+                      - appInstalled: true
+                        createdAt: "2026-12-01T12:00:00.000Z"
+                        name: Ada Reader
+                        organizationId: 018f0000-0000-7000-8000-000000000003
+                        planSource: NONE
+                        planTier: FREE
+                        state: ACTIVE
+                        subscription: null
+                    person:
+                      contactEmail: ada@example.com
+                      contactEmailOnFile: true
+                      createdAt: "2026-12-01T12:00:00.000Z"
+                      displayName: Ada Reader
+                      lastSignInAt: "2026-12-05T19:00:00.000Z"
+                      login: ada-reader
+                      organizations:
+                        - grant: null
+                          name: Ada Reader
+                          organizationId: 018f0000-0000-7000-8000-000000000003
+                          planSource: NONE
+                          planTier: FREE
+                      personId: 018f0000-0000-7000-8000-000000000001
+                      planTiers:
+                        - FREE
+                      publicationCount: 1
+                      state: ACTIVE
+                    sites:
+                      - address: ada-reader.example.com
+                        createdAt: "2026-12-01T12:30:00.000Z"
+                        domain: null
+                        name: Ada Reader
+                        organizationId: 018f0000-0000-7000-8000-000000000003
+                        publicationId: 018f0000-0000-7000-8000-000000000002
+                        publishes:
+                          failed: 1
+                          firstLiveAt: null
+                          lastAt: "2026-12-05T19:40:00.000Z"
+                          lastPhase: FAILED
+                          lastReasonCode: DEPLOYMENT_NOT_VERIFIED
+                          live: 0
+                        readyAt: "2026-12-01T12:45:00.000Z"
+                        repository:
+                          bindingState: ACTIVE
+                          fullName: ada-reader/site
+                        state: ACTIVE
+                    steps:
+                      - reachedAt: "2026-12-01T12:00:00.000Z"
+                        step: SIGNED_UP
+                      - reachedAt: "2026-12-01T12:20:00.000Z"
+                        step: APP_INSTALLED
+                      - reachedAt: "2026-12-01T12:30:00.000Z"
+                        step: SITE_STARTED
+                      - reachedAt: "2026-12-01T12:45:00.000Z"
+                        step: SITE_READY
+                      - reachedAt: null
+                        step: FIRST_PUBLISH_LIVE
+                      - reachedAt: null
+                        step: PUBLISHED_AGAIN
+                      - reachedAt: null
+                        step: PAYING
+              schema:
+                $ref: "#/components/schemas/GetPlatformUsersByPersonIdResponse"
+          description: read platform user succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/PlatformAuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AuthorizationDenied"
+        "404":
+          $ref: "#/components/responses/ResourceNotFound"
+      security:
+        - browserSession: []
+      summary: read platform user
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.users.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read platform user
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - RESOURCE_NOT_FOUND
         - VALIDATION_FAILED
       x-gala-replay-identity: safe-query
       x-gala-state-guards:

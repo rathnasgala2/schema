@@ -2587,6 +2587,9 @@ test('SCHEMA-3.7.0: platform console exposes only implemented projections', asyn
   const capabilities = new Map([
     ['getPlatformOverview', 'platform.users.view'],
     ['getPlatformUsers', 'platform.users.view'],
+    ['getPlatformAttention', 'platform.users.view'],
+    ['getPlatformUsersByPersonId', 'platform.users.view'],
+    ['getPlatformUsage', 'platform.users.view'],
     ['getPlatformOauthClients', 'platform.oauth.clients.manage'],
     ['postPlatformOauthClients', 'platform.oauth.clients.manage'],
     [

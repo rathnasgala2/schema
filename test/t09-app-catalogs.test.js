@@ -470,6 +470,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
   // read until the App binds them.
   // Since 3.56.0 also the post-action settings read and write until the App
   // binds them to the site settings.
+  // Since 3.62.0 also the attention, person-detail and usage reads until the
+  // App binds them to the operator console.
   assert.deepEqual(unbound, [
     'deletePublicCommentsByCommentId',
     'deletePublicCommentsByCommentIdLike',
@@ -495,10 +497,13 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdSiteHostingCheck',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdTransfersByTransferId',
     'getPlatformAssistanceRequests',
+    'getPlatformAttention',
     'getPlatformBillingUnlinkedSubscriptions',
     'getPlatformDemoSitesByPublicationId',
     'getPlatformDemoSitesPreflight',
     'getPlatformOauthClients',
+    'getPlatformUsage',
+    'getPlatformUsersByPersonId',
     'getPublicPublicationsByPublicationIdAuthorsByAuthorIdFollow',
     'getPublicPublicationsByPublicationIdContentsByContentIdComments',
     'getPublicPublicationsByPublicationIdContentsByContentIdInteractions',
