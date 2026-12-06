@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.61.0] - 2026-12-05
+
+Additive contract fields only.
+
 ### Added
 
 - The site read's `nextRelease` (`SiteNextRelease`) gains an optional `title`,
@@ -4847,7 +4851,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.60.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.61.0...HEAD
+[3.61.0]: https://github.com/rathnasgala2/schema/compare/v3.60.0...v3.61.0
 [3.60.0]: https://github.com/rathnasgala2/schema/compare/v3.59.0...v3.60.0
 [3.59.0]: https://github.com/rathnasgala2/schema/compare/v3.58.0...v3.59.0
 [3.58.0]: https://github.com/rathnasgala2/schema/compare/v3.57.0...v3.58.0
