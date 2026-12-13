@@ -8,6 +8,37 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.63.0] - 2026-12-13
+
+An author photo on the author settings, a read of the writer's existing website,
+and menu links. `schemas/publication.schema.json` and
+`schemas/navigation.schema.json` are untouched, so no template or publish
+toolchain pin moves. Additive: three new operations, one optional request
+member, one new response member, no new capability (menu links and the website
+read use `publication.settings.manage`, the menu links read uses
+`publication.view`), no new problem codes.
+
+### Added
+
+- `PUT .../author-settings/{authorId}` takes an optional `photo`
+  (`AuthorPhotoChange`):
+  `{"action":"set","contentType","bytesBase64", "contentDigest"}`,
+  `{"action":"remove"}` or `{"action":"keep"}`; an omitted `photo` keeps the
+  photo. Images are PNG, JPEG, WebP, GIF or AVIF up to 5 MiB decoded, with the
+  same member patterns and limits as a content change asset. The field-error
+  code `AUTHOR_PHOTO_NEEDS_SITE_UPDATE` (`422 VALIDATION_FAILED` at `/photo`) is
+  documented for a site that cannot take a photo yet.
+- `GET .../author-settings` answers a required `photoSupported` boolean: false
+  when the site cannot take an author photo yet, so the app hides the picker.
+- `POST .../site-profile/from-website`
+  (`postOrganizationsByOrganizationIdPublicationsByPublicationIdSiteProfileFromWebsite`):
+  reads a website and suggests `siteName`, `tagline`, up to 4 `menuLinks`,
+  `aboutMarkdown`, `authorBio` and `suggestedImageUrl`, with `source` `MODEL`,
+  `FALLBACK` or `NONE`. A suggestion only; nothing is written to the site.
+- `GET .../menu-links` and `PUT .../menu-links` (`MenuLink`): the links in the
+  site's header to the writer's other pages, stored as `external` items of
+  `gala/navigation.json`; 0 to 4 links, an empty list removes them all.
+
 ## [3.62.0] - 2026-12-05
 
 Three operator reads for launch support and usage, and four operator actions.
@@ -4895,7 +4926,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.62.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.63.0...HEAD
+[3.63.0]: https://github.com/rathnasgala2/schema/compare/v3.62.0...v3.63.0
 [3.62.0]: https://github.com/rathnasgala2/schema/compare/v3.61.0...v3.62.0
 [3.61.0]: https://github.com/rathnasgala2/schema/compare/v3.60.0...v3.61.0
 [3.60.0]: https://github.com/rathnasgala2/schema/compare/v3.59.0...v3.60.0

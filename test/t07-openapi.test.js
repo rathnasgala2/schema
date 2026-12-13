@@ -4793,3 +4793,43 @@ test('SCHEMA-3.24.0: site:publish-update publishes the head as a person press', 
   assert.match(operation.description, /liveUpdate\.unreviewed/u);
   assert.match(operation.description, /replaces a restored version/u);
 });
+
+test('SCHEMA-3.63.0: author photo, website read and menu links', async () => {
+  const bundle = parseYaml(await readFile('openapi/openapi.yaml', 'utf8'));
+  const schemas = bundle.components.schemas;
+  const base =
+    '/v2/organizations/{organizationId}/publications/{publicationId}';
+  const stem = 'OrganizationsByOrganizationIdPublicationsByPublicationId';
+  const authorRead = schemas[`Get${stem}AuthorSettingsResponse`];
+  assert.ok(authorRead.required.includes('photoSupported'));
+  assert.equal(authorRead.properties.photoSupported.type, 'boolean');
+  const authorWrite = schemas[`Put${stem}AuthorSettingsByAuthorIdRequest`];
+  assert.deepEqual(authorWrite.required, ['displayName', 'biography']);
+  assert.equal(
+    authorWrite.properties.photo.$ref,
+    '#/components/schemas/AuthorPhotoChange',
+  );
+  const photo = schemas.AuthorPhotoChange;
+  assert.deepEqual(photo.properties.action.enum, ['set', 'remove', 'keep']);
+  assert.deepEqual(photo.required, ['action']);
+  assert.ok(!photo.properties.contentType.enum.includes('application/pdf'));
+  assert.ok(!photo.properties.contentType.enum.includes('image/svg+xml'));
+  const menu = bundle.paths[`${base}/menu-links`];
+  assert.equal(menu.get.operationId, `get${stem}MenuLinks`);
+  assert.equal(menu.put.operationId, `put${stem}MenuLinks`);
+  assert.equal(schemas.MenuLink.properties.url.maxLength, 2000);
+  assert.equal(
+    schemas[`Put${stem}MenuLinksRequest`].properties.links.maxItems,
+    4,
+  );
+  const profile = bundle.paths[`${base}/site-profile/from-website`].post;
+  assert.equal(profile.operationId, `post${stem}SiteProfileFromWebsite`);
+  assert.equal(
+    profile['x-gala-capability-key'],
+    bundle.paths[`${base}/menu-links`].put['x-gala-capability-key'],
+  );
+  assert.deepEqual(
+    schemas[`Post${stem}SiteProfileFromWebsiteResponse`].properties.source.enum,
+    ['MODEL', 'FALLBACK', 'NONE'],
+  );
+});

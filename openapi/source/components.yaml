@@ -1388,11 +1388,20 @@ components:
           oneOf:
             - $ref: '#/components/schemas/PublicationAppearanceOpenChange'
             - type: 'null'
+        photoSupported:
+          description:
+            False when the site cannot take an author photo yet, because its
+            template or build toolchain is older than the one that reads
+            `avatarRef`; the app then hides the photo picker. A save that sets a
+            photo on such a site is `422 VALIDATION_FAILED` at `/photo` with the
+            field-error code `AUTHOR_PHOTO_NEEDS_SITE_UPDATE`.
+          type: boolean
         setUp:
           type: boolean
       required:
         - authors
         - openChange
+        - photoSupported
         - setUp
       type: object
     GetOrganizationsByOrganizationIdPublicationsByPublicationIdPolicySettingsResponse:
@@ -5300,6 +5309,8 @@ components:
           x-gala-graphemeLength:
             maximum: 120
             minimum: 1
+        photo:
+          $ref: '#/components/schemas/AuthorPhotoChange'
       required:
         - displayName
         - biography
@@ -23332,6 +23343,192 @@ components:
     PutPublicPublicationsByPublicationIdContentsByContentIdPollsByPollIdVoteResponse:
       allOf:
         - $ref: '#/components/schemas/PublicPollResult'
+    AuthorPhotoChange:
+      additionalProperties: false
+      allOf:
+        - if:
+            properties:
+              action:
+                const: set
+            required:
+              - action
+          then:
+            required:
+              - bytesBase64
+              - contentType
+              - contentDigest
+          else:
+            not:
+              anyOf:
+                - required:
+                    - bytesBase64
+                - required:
+                    - contentType
+                - required:
+                    - contentDigest
+      description: |
+        What a save does to the author's photo (SCHEMA-3.63.0). `set` writes
+        the image the member carries to the site's `assets/authors/` folder
+        and points the author file's `avatarRef` at it; `remove` deletes the
+        author's `avatarRef` and the image it names; `keep` changes nothing.
+        An omitted `photo` is `keep`. `bytesBase64` is base64 over the raw
+        image bytes; the 5 MiB bound is measured on the decoded byte length,
+        and `bytesBase64`'s own `maxLength` is the base64 ceiling for that same
+        decoded bound. `contentDigest` is the SHA-256 of the decoded bytes.
+        `contentType` is closed to PNG, JPEG, WebP, GIF and AVIF;
+        `image/svg+xml` is deliberately absent (an SVG can carry script). On a
+        site whose `photoSupported` is false a `set` is `422 VALIDATION_FAILED`
+        at `/photo` with the field-error code `AUTHOR_PHOTO_NEEDS_SITE_UPDATE`.
+      properties:
+        action:
+          enum:
+            - set
+            - remove
+            - keep
+          type: string
+        bytesBase64:
+          maxLength: 6990512
+          pattern: ^[A-Za-z0-9+/]+={0,2}$
+          type: string
+        contentDigest:
+          pattern: ^sha256:[0-9a-f]{64}$
+          type: string
+        contentType:
+          enum:
+            - image/png
+            - image/jpeg
+            - image/webp
+            - image/gif
+            - image/avif
+          type: string
+      required:
+        - action
+      type: object
+    MenuLink:
+      additionalProperties: false
+      description:
+        One link in the site's header to one of the writer's other pages
+        (SCHEMA-3.63.0). It is stored as an `external` item of
+        `gala/navigation.json`, with `type` `external`, `label`, `url` and an
+        empty `children`.
+      properties:
+        label:
+          $ref: ../schemas/navigation.schema.json#/$defs/plainLabel
+          x-gala-graphemeLength:
+            maximum: 30
+            minimum: 1
+        url:
+          allOf:
+            - $ref: ../schemas/navigation.schema.json#/$defs/urlHttps
+          maxLength: 2000
+      required:
+        - label
+        - url
+      type: object
+    GetOrganizationsByOrganizationIdPublicationsByPublicationIdMenuLinksResponse:
+      additionalProperties: false
+      properties:
+        links:
+          items:
+            $ref: '#/components/schemas/MenuLink'
+          maxItems: 4
+          type: array
+        openChange:
+          oneOf:
+            - $ref: '#/components/schemas/PublicationAppearanceOpenChange'
+            - type: 'null'
+        setUp:
+          type: boolean
+      required:
+        - links
+        - openChange
+        - setUp
+      type: object
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdMenuLinksRequest:
+      additionalProperties: false
+      properties:
+        links:
+          items:
+            $ref: '#/components/schemas/MenuLink'
+          maxItems: 4
+          type: array
+      required:
+        - links
+      type: object
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdMenuLinksResponse:
+      additionalProperties: false
+      properties:
+        change:
+          $ref: '#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdContentChangesPlanResponse'
+      required:
+        - change
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdSiteProfileFromWebsiteRequest:
+      additionalProperties: false
+      properties:
+        url:
+          description:
+            The website to read. A bare host is accepted and read as `https`.
+          maxLength: 2000
+          minLength: 1
+          type: string
+      required:
+        - url
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdSiteProfileFromWebsiteResponse:
+      additionalProperties: false
+      description:
+        A suggestion only (SCHEMA-3.63.0); nothing is written to the site. Every
+        member is null or empty when `source` is `NONE`.
+      properties:
+        aboutMarkdown:
+          maxLength: 4000
+          type:
+            - string
+            - 'null'
+        authorBio:
+          maxLength: 300
+          type:
+            - string
+            - 'null'
+        menuLinks:
+          items:
+            $ref: '#/components/schemas/MenuLink'
+          maxItems: 4
+          type: array
+        siteName:
+          maxLength: 120
+          type:
+            - string
+            - 'null'
+        source:
+          description:
+            MODEL when a model read the page, FALLBACK when the suggestion comes
+            from the page's own tags without a model, NONE when the website
+            could not be read or had nothing to suggest.
+          enum:
+            - MODEL
+            - FALLBACK
+            - NONE
+          type: string
+        suggestedImageUrl:
+          oneOf:
+            - $ref: ../schemas/navigation.schema.json#/$defs/urlHttps
+            - type: 'null'
+        tagline:
+          maxLength: 160
+          type:
+            - string
+            - 'null'
+      required:
+        - siteName
+        - tagline
+        - menuLinks
+        - aboutMarkdown
+        - authorBio
+        - suggestedImageUrl
+        - source
+      type: object
   securitySchemes:
     adminApiKey:
       bearerFormat: Admin API key (gk_<prefix>_<secret>)
