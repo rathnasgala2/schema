@@ -5,6 +5,7 @@ import { validateGalaDocument } from '../../src/index.js';
 
 const SCHEMA_IDS = [
   'urn:gala:schema:adapter-capability:2.0.0',
+  'urn:gala:schema:ads-config:2.0.0',
   'urn:gala:schema:analytics-config:2.0.0',
   'urn:gala:schema:appearance:2.0.0',
   'urn:gala:schema:artifact-manifest:2.0.0',
@@ -66,6 +67,17 @@ export function isAdapterCapabilityDocument(value) {
     'urn:gala:schema:adapter-capability:2.0.0',
     value,
   ).valid;
+}
+
+/**
+ * Test whether a value is a valid AdsConfigDocument.
+ *
+ * @param {unknown} value candidate document
+ * @returns {boolean} validation result
+ */
+export function isAdsConfigDocument(value) {
+  return validateGeneratedDocument('urn:gala:schema:ads-config:2.0.0', value)
+    .valid;
 }
 
 /**

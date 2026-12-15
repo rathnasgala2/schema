@@ -743,6 +743,7 @@ function validateContractClosure(records, components) {
     if (
       [
         'getCallbacksGithubOauth',
+        'getOrganizationsByOrganizationIdPublicationsByPublicationIdAdsSettings',
         'getOrganizationsByOrganizationIdPublicationsByPublicationIdAnalyticsSettings',
         'getOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettings',
         'getOrganizationsByOrganizationIdPublicationsByPublicationIdMenuLinks',

@@ -23,6 +23,13 @@ export type ContentFrontmatterContentEdition = Readonly<{
   readonly sourceDigest: ContentFrontmatterDigest;
 }>;
 
+export type ContentFrontmatterContentEmbed = Readonly<{
+  readonly height?: number;
+  readonly title: ContentFrontmatterPlainText;
+  readonly url: ContentFrontmatterUrlHttps;
+  readonly width?: number;
+}>;
+
 export type ContentFrontmatterContentFaq = ReadonlyArray<
   Readonly<{
     readonly answer: ContentFrontmatterPlainText;
@@ -42,6 +49,13 @@ export type ContentFrontmatterContentSeo = Readonly<{
   readonly noindex?: boolean;
   readonly title?: ContentFrontmatterPlainText;
 }>;
+
+export type ContentFrontmatterContentSocial = unknown &
+  Readonly<{
+    readonly description?: ContentFrontmatterPlainText;
+    readonly shareUrl?: ContentFrontmatterUrlHttps;
+    readonly title?: ContentFrontmatterPlainText;
+  }>;
 
 export type ContentFrontmatterDeleteDate = string;
 
@@ -125,11 +139,13 @@ export type ContentFrontmatterUrn = string;
 
 export type ContentFrontmatterDocument = Readonly<{
   readonly action?: ContentFrontmatterContentAction;
+  readonly announcement?: 'eligible' | 'suppressed';
   readonly authors: ReadonlyArray<ContentFrontmatterStableId>;
   readonly createdAt: ContentFrontmatterRfc3339;
   readonly deleteDate?: ContentFrontmatterDeleteDate;
   readonly description?: ContentFrontmatterPlainText;
   readonly edition?: ContentFrontmatterContentEdition;
+  readonly embed?: ContentFrontmatterContentEmbed;
   readonly extensions: ContentFrontmatterExtensionMap;
   readonly faq?: ContentFrontmatterContentFaq;
   readonly hero?: ContentFrontmatterMediaRef;
@@ -150,6 +166,7 @@ export type ContentFrontmatterDocument = Readonly<{
   readonly series?: ContentFrontmatterPlainLabel;
   readonly seriesOrder?: number;
   readonly slug: ContentFrontmatterSlug;
+  readonly social?: ContentFrontmatterContentSocial;
   readonly socialImageRef?: ContentFrontmatterRepoRelativePath;
   readonly status: 'draft' | 'published' | 'unlisted' | 'archived';
   readonly summary?: ContentFrontmatterPlainText;

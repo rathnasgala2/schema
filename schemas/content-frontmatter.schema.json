@@ -63,6 +63,10 @@
       "uniqueItems": true
     },
     "newsletter": { "enum": ["ineligible", "eligible"] },
+    "announcement": {
+      "enum": ["eligible", "suppressed"],
+      "description": "SCHEMA-3.64.0: `suppressed` means this post is never announced: no cross-posting, no newsletter issue, no webhook, no follower notice and no Today feed entry, whenever it becomes published. `eligible` or absent leaves the usual announcements on."
+    },
     "newsletterTag": {
       "type": "string",
       "minLength": 1,
@@ -91,6 +95,8 @@
     },
     "faq": { "$ref": "#/$defs/contentFaq" },
     "action": { "$ref": "#/$defs/contentAction" },
+    "social": { "$ref": "#/$defs/contentSocial" },
+    "embed": { "$ref": "#/$defs/contentEmbed" },
     "extensions": { "$ref": "#/$defs/extensionMap" }
   },
   "additionalProperties": false,
@@ -373,6 +379,43 @@
         { "$ref": "#/$defs/postActionLink" },
         { "$ref": "#/$defs/postActionNone" }
       ]
+    },
+    "contentSocial": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 200 }
+        },
+        "description": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 500 }
+        },
+        "shareUrl": { "$ref": "#/$defs/urlHttps" }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["title"] },
+        { "required": ["description"] },
+        { "required": ["shareUrl"] }
+      ],
+      "description": "SCHEMA-3.64.0: how this post looks and is shared on social networks. `title` replaces `og:title` and `twitter:title` only, `description` replaces `og:description` and `twitter:description` only, and `shareUrl` is the address the share buttons share instead of the post's own address. At least one member is required. `seo.title` and `seo.description` keep their meaning (search title and description)."
+    },
+    "contentEmbed": {
+      "type": "object",
+      "required": ["url", "title"],
+      "properties": {
+        "url": { "$ref": "#/$defs/urlHttps" },
+        "title": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 120 }
+        },
+        "width": { "type": "integer", "minimum": 120, "maximum": 1600 },
+        "height": { "type": "integer", "minimum": 80, "maximum": 1600 }
+      },
+      "additionalProperties": false,
+      "description": "SCHEMA-3.64.0: one framed widget shown after the post body. `url` is an https address whose origin must be in the publication's `embeds.allowedOrigins` (the build and the API check that; the schema only fixes the shape). `title` is the frame's accessible name. `width` (120 to 1600) and `height` (80 to 1600) are optional pixel sizes."
     },
     "contentEdition": {
       "type": "object",

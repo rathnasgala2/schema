@@ -1,5 +1,6 @@
 import diagnosticMap from '../../diagnostics/diagnostic-map.json' with { type: 'json' };
 import adapterCapabilitySchema from '../../schemas/adapter-capability.schema.json' with { type: 'json' };
+import adsConfigSchema from '../../schemas/ads-config.schema.json' with { type: 'json' };
 import analyticsConfigSchema from '../../schemas/analytics-config.schema.json' with { type: 'json' };
 import appearanceSchema from '../../schemas/appearance.schema.json' with { type: 'json' };
 import artifactManifestSchema from '../../schemas/artifact-manifest.schema.json' with { type: 'json' };
@@ -27,6 +28,7 @@ import { createValidatorSuite } from './validator-core.js';
 /** Statically imported schema documents, in CONTRACTS order. */
 const SCHEMAS_BY_CONTRACT = Object.freeze({
   'adapter-capability': adapterCapabilitySchema,
+  'ads-config': adsConfigSchema,
   'analytics-config': analyticsConfigSchema,
   appearance: appearanceSchema,
   'artifact-manifest': artifactManifestSchema,
@@ -52,6 +54,7 @@ const SCHEMAS_BY_CONTRACT = Object.freeze({
 
 const CONTRACTS = Object.freeze([
   'adapter-capability',
+  'ads-config',
   'analytics-config',
   'appearance',
   'artifact-manifest',

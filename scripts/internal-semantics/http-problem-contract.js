@@ -80,6 +80,8 @@ export const HTTP_PROBLEM_EXAMPLE_RULES =
       NOT_THE_SUCCESSOR: { statuses: [403], retryable: false },
       OWNER_TRANSFER_REQUIRED: { statuses: [409], retryable: false },
       PAGES_NOT_AVAILABLE: { statuses: [409], retryable: false },
+      // SCHEMA-3.64.0: a custom-domain path behind the owner's proxy.
+      PATH_INVALID: { statuses: [422], retryable: false },
       QUOTA_EXHAUSTED: { statuses: [429], retryable: false },
       REPOSITORY_ALREADY_BOUND: { statuses: [409], retryable: false },
       ROLE_IN_USE: { statuses: [409], retryable: false },

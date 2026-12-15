@@ -38,6 +38,7 @@ paths:
                           target: https://blog.maya.dev/
                         certificate:
                           state: NONE
+                        connection: pages
                         createdAt: 2026-10-09T12:00:00.000Z
                         dns:
                           observed:
@@ -55,6 +56,7 @@ paths:
                         nextStep:
                           code: ADD_DNS_RECORDS
                           detail: Add the CNAME record at your registrar.
+                        publicBase: https://blog.maya.dev/
                         routing:
                           httpsEnforced: false
                           probeOk: false
@@ -211,6 +213,12 @@ paths:
         holds or recently released it; `409 DOMAIN_EXISTS` when this publication
         already has a domain that is not detached or expired; `409
         PAGES_NOT_AVAILABLE` when the repository has no GitHub Pages site.
+        SCHEMA-3.64.0: the optional `path` (for example `/blog/`) says the site
+        is served under that path of the owner's own address by the owner's own
+        reverse proxy; the domain is then `connection: proxy`, Galascribe sets no
+        Pages custom domain and checks no DNS, and `422 PATH_INVALID` is the
+        answer for a `path` on a `galascribe.com` address or a `path` that
+        breaks the rules.
       operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdDomains
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -257,6 +265,7 @@ paths:
                       target: https://blog.maya.dev/
                     certificate:
                       state: NONE
+                    connection: pages
                     createdAt: 2026-10-09T12:00:00.000Z
                     dns:
                       observed:
@@ -274,6 +283,7 @@ paths:
                     nextStep:
                       code: ADD_DNS_RECORDS
                       detail: Add the CNAME record at your registrar.
+                    publicBase: https://blog.maya.dev/
                     routing:
                       httpsEnforced: false
                       probeOk: false
@@ -515,9 +525,22 @@ paths:
                     status: 422
                     title: HOSTNAME_INVALID
                     type: urn:gala:problem:hostname-invalid
+                PATH_INVALID:
+                  summary: PATH_INVALID
+                  value:
+                    code: PATH_INVALID
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 422
+                    title: PATH_INVALID
+                    type: urn:gala:problem:path-invalid
               schema:
                 $ref: '#/components/schemas/Problem'
-          description: HOSTNAME_INVALID
+          description: HOSTNAME_INVALID, PATH_INVALID
           headers:
             Cache-Control:
               $ref: '#/components/headers/CacheControlNoStore'
@@ -525,6 +548,7 @@ paths:
               $ref: '#/components/headers/XCorrelationId'
           x-gala-problem-codes:
             - HOSTNAME_INVALID
+            - PATH_INVALID
         '503':
           content:
             application/problem+json:
@@ -575,6 +599,7 @@ paths:
         - HOSTNAME_INVALID
         - HOSTNAME_RESERVED
         - PAGES_NOT_AVAILABLE
+        - PATH_INVALID
         - REQUEST_FIELD_UNKNOWN
         - RESOURCE_NOT_FOUND
         - TRANSFER_PENDING
@@ -629,6 +654,7 @@ paths:
                       target: https://blog.maya.dev/
                     certificate:
                       state: NONE
+                    connection: pages
                     createdAt: 2026-10-09T12:00:00.000Z
                     dns:
                       observed:
@@ -646,6 +672,7 @@ paths:
                     nextStep:
                       code: ADD_DNS_RECORDS
                       detail: Add the CNAME record at your registrar.
+                    publicBase: https://blog.maya.dev/
                     routing:
                       httpsEnforced: false
                       probeOk: false
@@ -842,6 +869,7 @@ paths:
                       target: https://blog.maya.dev/
                     certificate:
                       state: PENDING
+                    connection: pages
                     createdAt: 2026-10-09T12:00:00.000Z
                     dns:
                       observed:
@@ -863,6 +891,7 @@ paths:
                       detail:
                         GitHub is issuing the certificate; this can take up to
                         24 hours.
+                    publicBase: https://blog.maya.dev/
                     routing:
                       httpsEnforced: false
                       probeOk: false
@@ -879,6 +908,7 @@ paths:
                       target: https://blog.maya.dev/
                     certificate:
                       state: PROXIED
+                    connection: pages
                     createdAt: 2026-10-09T12:00:00.000Z
                     dns:
                       observed:
@@ -901,6 +931,7 @@ paths:
                     proxy:
                       provider: CLOUDFLARE
                       since: 2026-10-10T12:00:00.000Z
+                    publicBase: https://blog.maya.dev/
                     routing:
                       httpsEnforced: false
                       probeOk: true
@@ -917,6 +948,7 @@ paths:
                       target: https://blog.maya.dev/
                     certificate:
                       state: ISSUED
+                    connection: pages
                     createdAt: 2026-10-09T12:00:00.000Z
                     dns:
                       observed:
@@ -941,6 +973,7 @@ paths:
                       detail:
                         Your certificate is issued. You can now let Cloudflare
                         proxy the site.
+                    publicBase: https://blog.maya.dev/
                     routing:
                       httpsEnforced: true
                       probeOk: true
@@ -1252,6 +1285,7 @@ paths:
                       target: https://blog.maya.dev/
                     certificate:
                       state: NONE
+                    connection: pages
                     createdAt: 2026-10-09T12:00:00.000Z
                     dns:
                       observed:
@@ -1270,6 +1304,7 @@ paths:
                       code: REMOVE_DNS_RECORDS
                       detail:
                         Delete the CNAME record for blog at your registrar.
+                    publicBase: https://blog.maya.dev/
                     routing:
                       httpsEnforced: false
                       probeOk: false
@@ -2871,6 +2906,7 @@ paths:
                       target: https://maya.galascribe.com/
                     certificate:
                       state: NONE
+                    connection: pages
                     createdAt: 2026-11-02T09:00:00.000Z
                     dns:
                       observed:
@@ -2886,6 +2922,7 @@ paths:
                     nextStep:
                       code: WAIT_FOR_DNS
                       detail: Galascribe is setting this up.
+                    publicBase: https://maya.galascribe.com/
                     routing:
                       httpsEnforced: false
                       probeOk: false

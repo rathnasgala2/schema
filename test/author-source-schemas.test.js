@@ -81,6 +81,8 @@ const ROOT_LEDGERS = {
       'listen',
       // SCHEMA-3.56.0: the end-of-post action.
       'postAction',
+      // SCHEMA-3.64.0: the origins posts may frame.
+      'embeds',
     ],
   },
   author: {
@@ -166,6 +168,10 @@ const ROOT_LEDGERS = {
       'faq',
       // SCHEMA-3.56.0: the post's own end-of-post action.
       'action',
+      // SCHEMA-3.64.0: social overrides, a post embed and the announcement switch.
+      'social',
+      'embed',
+      'announcement',
     ],
   },
 };

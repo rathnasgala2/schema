@@ -16,6 +16,9 @@ import {
   createContactFormDefinition,
   createContentActionDefinitions,
   createContentFaqDefinition,
+  createContentSocialDefinition,
+  createContentEmbedDefinition,
+  createEmbedsDefinition,
   createPostActionDefinitions,
   createPostActionUrlDefinition,
   actionRule,
@@ -37,6 +40,7 @@ import {
 } from './s0-t03-composition-build-schemas.mjs';
 import { createDeploymentSchemas } from './s0-t03-deployment-schemas.mjs';
 import { createAnalyticsConfigSchema } from './s0-analytics-config-schema.mjs';
+import { createAdsConfigSchema } from './s0-ads-config-schema.mjs';
 import { createInteractionsConfigSchema } from './s0-interactions-config-schema.mjs';
 import { createPlatformSchemas } from './s0-t04-platform-schemas.mjs';
 
@@ -509,6 +513,7 @@ const schemas = {
       footerCard: ref('footerCard'),
       newsletter: ref('newsletter'),
       postAction: ref('postAction'),
+      embeds: ref('embeds'),
       sharing: ref('sharing'),
       contactForm: ref('contactForm'),
       crawlers: ref('crawlers'),
@@ -543,6 +548,7 @@ const schemas = {
       }),
       postActionUrl: createPostActionUrlDefinition(),
       ...createPostActionDefinitions({ ref, closedObject, graphemeBound }),
+      embeds: createEmbedsDefinition({ arrayOf, closedObject }),
       sharing: createSharingDefinition({ arrayOf, closedObject }),
       contactForm: createContactFormDefinition({ closedObject }),
       crawlers,
@@ -659,6 +665,11 @@ const schemas = {
       socialImageRef: ref('repoRelativePath'),
       redirects: arrayOf(ref('canonicalRoute'), 0, 32, true),
       newsletter: { enum: ['ineligible', 'eligible'] },
+      announcement: {
+        enum: ['eligible', 'suppressed'],
+        description:
+          'SCHEMA-3.64.0: `suppressed` means this post is never announced: no cross-posting, no newsletter issue, no webhook, no follower notice and no Today feed entry, whenever it becomes published. `eligible` or absent leaves the usual announcements on.',
+      },
       newsletterTag: {
         type: 'string',
         minLength: 1,
@@ -687,6 +698,8 @@ const schemas = {
       },
       faq: ref('contentFaq'),
       action: ref('contentAction'),
+      social: ref('contentSocial'),
+      embed: ref('contentEmbed'),
       extensions: ref('extensionMap'),
     },
     [
@@ -721,6 +734,16 @@ const schemas = {
       postActionUrl: createPostActionUrlDefinition(),
       ...createPostActionDefinitions({ ref, closedObject, graphemeBound }),
       ...createContentActionDefinitions({ ref, closedObject }),
+      contentSocial: createContentSocialDefinition({
+        ref,
+        closedObject,
+        graphemeBound,
+      }),
+      contentEmbed: createContentEmbedDefinition({
+        ref,
+        closedObject,
+        graphemeBound,
+      }),
       contentEdition: createContentEditionDefinition({ ref, closedObject }),
       contentSeo: createContentSeoDefinition({
         ref,
@@ -786,6 +809,7 @@ const schemas = {
     rootSchema,
     closedObject,
   }),
+  'ads-config.schema.json': createAdsConfigSchema({ rootSchema }),
   'interactions-config.schema.json': createInteractionsConfigSchema({
     rootSchema,
     ref,

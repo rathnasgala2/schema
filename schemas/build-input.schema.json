@@ -546,6 +546,7 @@
         "performance": { "$ref": "#/$defs/performance" },
         "newsletter": { "$ref": "#/$defs/newsletter" },
         "postAction": { "$ref": "#/$defs/postAction" },
+        "embeds": { "$ref": "#/$defs/embeds" },
         "sharing": { "$ref": "#/$defs/resolvedSharing" },
         "contactForm": { "$ref": "#/$defs/contactFormNormalized" },
         "listen": {
@@ -729,6 +730,62 @@
       "minItems": 1,
       "maxItems": 20,
       "description": "SCHEMA-3.55.0: the questions and answers of this article, 1 to 20 items, each a closed `{ question, answer }` object with both members required. `question` is plain text of 1 to 200 graphemes; `answer` is plain text of 1 to 1000 graphemes and may contain line feeds. `faq` is allowed only when `kind` is `article`."
+    },
+    "contentSocial": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 200 }
+        },
+        "description": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 500 }
+        },
+        "shareUrl": { "$ref": "#/$defs/urlHttps" }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["title"] },
+        { "required": ["description"] },
+        { "required": ["shareUrl"] }
+      ],
+      "description": "SCHEMA-3.64.0: how this post looks and is shared on social networks. `title` replaces `og:title` and `twitter:title` only, `description` replaces `og:description` and `twitter:description` only, and `shareUrl` is the address the share buttons share instead of the post's own address. At least one member is required. `seo.title` and `seo.description` keep their meaning (search title and description)."
+    },
+    "contentEmbed": {
+      "type": "object",
+      "required": ["url", "title"],
+      "properties": {
+        "url": { "$ref": "#/$defs/urlHttps" },
+        "title": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 120 }
+        },
+        "width": { "type": "integer", "minimum": 120, "maximum": 1600 },
+        "height": { "type": "integer", "minimum": 80, "maximum": 1600 }
+      },
+      "additionalProperties": false,
+      "description": "SCHEMA-3.64.0: one framed widget shown after the post body. `url` is an https address whose origin must be in the publication's `embeds.allowedOrigins` (the build and the API check that; the schema only fixes the shape). `title` is the frame's accessible name. `width` (120 to 1600) and `height` (80 to 1600) are optional pixel sizes."
+    },
+    "embeds": {
+      "type": "object",
+      "required": ["allowedOrigins"],
+      "properties": {
+        "allowedOrigins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 262,
+            "pattern": "^https://[a-z0-9.-]+(:[0-9]{1,5})?$"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "description": "SCHEMA-3.64.0: the https origins a post may frame with its `embed` member, 1 to 16 unique origins, each with no path, query or credentials, for example `https://example.com` or `https://example.com:8443`. A post `embed` whose origin is not listed fails the build and the API check. An absent member means no post may embed."
     },
     "postActionUrl": {
       "type": "string",
@@ -1295,7 +1352,9 @@
           "description": "SCHEMA-3.55.0: a short plain-text summary of the article, 1 to 500 graphemes, shown in a box above the body. `summary` is allowed only when `kind` is `article`. It does not replace `description`."
         },
         "faq": { "$ref": "#/$defs/contentFaq" },
-        "action": { "$ref": "#/$defs/contentAction" }
+        "action": { "$ref": "#/$defs/contentAction" },
+        "social": { "$ref": "#/$defs/contentSocial" },
+        "embed": { "$ref": "#/$defs/contentEmbed" }
       },
       "additionalProperties": false,
       "dependentRequired": { "seriesOrder": ["series"] },
@@ -1507,6 +1566,12 @@
           "properties": { "config": { "$ref": "#/$defs/analyticsConfig" } },
           "additionalProperties": false
         },
+        "ads": {
+          "type": "object",
+          "required": ["config"],
+          "properties": { "config": { "$ref": "#/$defs/adsConfig" } },
+          "additionalProperties": false
+        },
         "interactions": {
           "type": "object",
           "required": ["config", "apiOrigin", "appOrigin"],
@@ -1677,6 +1742,24 @@
           },
           "additionalProperties": false,
           "description": "How readers are asked. The choice is stored in the reader’s browser and can be changed from the site footer."
+        }
+      },
+      "additionalProperties": false
+    },
+    "adsConfig": {
+      "type": "object",
+      "required": ["schemaId", "schemaVersion", "provider", "publisherId"],
+      "properties": {
+        "schemaId": { "const": "urn:gala:schema:ads-config:2.0.0" },
+        "schemaVersion": { "const": "2.0.0" },
+        "provider": {
+          "const": "google-adsense",
+          "description": "Which ad provider the site uses. One value in this release; a new provider is added as a new value."
+        },
+        "publisherId": {
+          "type": "string",
+          "pattern": "^ca-pub-[0-9]{16}$",
+          "description": "The Google AdSense publisher ID, for example ca-pub-1234567890123456."
         }
       },
       "additionalProperties": false

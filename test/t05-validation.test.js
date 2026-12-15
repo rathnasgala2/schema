@@ -41,7 +41,7 @@ test('the public registry exposes exactly the twenty-two accepted roots', async 
       .map((/** @type {{schemaId: string}} */ { schemaId }) => schemaId)
       .sort(),
   );
-  assert.equal(new Set(GALA_SCHEMA_IDS).size, 22);
+  assert.equal(new Set(GALA_SCHEMA_IDS).size, 23);
 });
 
 test('the public validator accepts a canonical document', async () => {

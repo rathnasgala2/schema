@@ -9,6 +9,7 @@ const NUMBER_WORDS = {
   20: 'twenty',
   21: 'twenty-one',
   22: 'twenty-two',
+  23: 'twenty-three',
 };
 
 /**
@@ -18,21 +19,21 @@ const NUMBER_WORDS = {
  * derived and every mention checked, not that one previous typo be fixed).
  */
 const DOC_ASSERTIONS = [
-  { file: 'README.md', mustContain: ['all 22 S0-T04 JSON Schema roots'] },
+  { file: 'README.md', mustContain: ['all 23 S0-T04 JSON Schema roots'] },
   {
     file: 'CLAUDE.md',
-    mustContain: ['22 roots and the hash-bound DEC-091 design manifest'],
+    mustContain: ['23 roots and the hash-bound DEC-091 design manifest'],
   },
 ];
 
-test('the repository has exactly twenty-two schema roots (derived, SCH-M1)', async () => {
+test('the repository has exactly twenty-three schema roots (derived, SCH-M1)', async () => {
   const files = (await readdir('schemas')).filter((file) =>
     file.endsWith('.schema.json'),
   );
   const count = files.length;
   assert.equal(
     count,
-    22,
+    23,
     'the root count changed; update every doc mention this test checks, ' +
       'and the ones it does not (grep for "nineteen"/"twenty" roots)',
   );

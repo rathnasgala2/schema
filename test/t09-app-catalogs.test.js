@@ -472,6 +472,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
   // binds them to the site settings.
   // Since 3.62.0 also the attention, person-detail and usage reads until the
   // App binds them to the operator console (the four operator writes too).
+  // Since 3.64.0 also the ads settings pair and the author create until the
+  // App binds them to the site settings.
   // Since 3.63.0 also the menu-links pair and the site-profile read until the
   // App binds them to the site settings.
   assert.deepEqual(unbound, [
@@ -485,6 +487,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getOrganizationsByOrganizationIdMembershipInvitationsByInvitationId',
     'getOrganizationsByOrganizationIdPlan',
     'getOrganizationsByOrganizationIdPublicationImports',
+    'getOrganizationsByOrganizationIdPublicationsByPublicationIdAdsSettings',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdAssistanceRequests',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdContentDocumentsHistory',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdContentPreviewContext',
@@ -522,6 +525,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postCallbacksStripe',
     'postOrganizationsByOrganizationIdPublicationImportsByImportIdRetry',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdAssistanceRequests',
+    'postOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettings',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdConfigurationChangesPlan',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdContentLinkPreview',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdDomainRegistrations',
@@ -559,6 +563,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postWorkloadsVideoRendersByVideoIdFail',
     'postWorkloadsVideoRendersByVideoIdHeartbeat',
     'postWorkloadsVideoRendersClaim',
+    'putOrganizationsByOrganizationIdPublicationsByPublicationIdAdsSettings',
     'putOrganizationsByOrganizationIdPublicationsByPublicationIdDestination',
     'putOrganizationsByOrganizationIdPublicationsByPublicationIdIndexnowSettings',
     'putOrganizationsByOrganizationIdPublicationsByPublicationIdMenuLinks',

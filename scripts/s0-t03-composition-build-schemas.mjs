@@ -2,6 +2,7 @@ import {
   ANALYTICS_CONFIG_ID,
   analyticsConfigParts,
 } from './s0-analytics-config-schema.mjs';
+import { ADS_CONFIG_ID, adsConfigParts } from './s0-ads-config-schema.mjs';
 import {
   INTERACTIONS_CONFIG_ID,
   interactionsConfigParts,
@@ -841,6 +842,104 @@ export function listenRule() {
   };
 }
 
+/**
+ * SCHEMA-3.64.0: the sharing overrides of one post, shared byte-for-byte by the
+ * `content-frontmatter` author-source root and the normalized `build-input`
+ * front matter (one `$defs/contentSocial` body).
+ *
+ * @param {object} language schema construction language
+ * @param {Function} language.ref local-definition reference constructor
+ * @param {Function} language.closedObject closed-object constructor
+ * @param {Function} language.graphemeBound grapheme-bound constructor
+ * @returns {Record<string, unknown>} closed social object schema
+ */
+export function createContentSocialDefinition({
+  ref,
+  closedObject,
+  graphemeBound,
+}) {
+  return closedObject(
+    {
+      title: graphemeBound(ref('plainText'), 1, 200),
+      description: graphemeBound(ref('plainText'), 1, 500),
+      shareUrl: ref('urlHttps'),
+    },
+    [],
+    {
+      anyOf: [
+        { required: ['title'] },
+        { required: ['description'] },
+        { required: ['shareUrl'] },
+      ],
+      description:
+        "SCHEMA-3.64.0: how this post looks and is shared on social networks. `title` replaces `og:title` and `twitter:title` only, `description` replaces `og:description` and `twitter:description` only, and `shareUrl` is the address the share buttons share instead of the post's own address. At least one member is required. `seo.title` and `seo.description` keep their meaning (search title and description).",
+    },
+  );
+}
+
+/**
+ * SCHEMA-3.64.0: one framed widget shown after the post body, shared by the
+ * `content-frontmatter` author-source root and the normalized `build-input`
+ * front matter (one `$defs/contentEmbed` body).
+ *
+ * @param {object} language schema construction language
+ * @param {Function} language.ref local-definition reference constructor
+ * @param {Function} language.closedObject closed-object constructor
+ * @param {Function} language.graphemeBound grapheme-bound constructor
+ * @returns {Record<string, unknown>} closed embed object schema
+ */
+export function createContentEmbedDefinition({
+  ref,
+  closedObject,
+  graphemeBound,
+}) {
+  return closedObject(
+    {
+      url: ref('urlHttps'),
+      title: graphemeBound(ref('plainText'), 1, 120),
+      width: { type: 'integer', minimum: 120, maximum: 1600 },
+      height: { type: 'integer', minimum: 80, maximum: 1600 },
+    },
+    ['url', 'title'],
+    {
+      description:
+        "SCHEMA-3.64.0: one framed widget shown after the post body. `url` is an https address whose origin must be in the publication's `embeds.allowedOrigins` (the build and the API check that; the schema only fixes the shape). `title` is the frame's accessible name. `width` (120 to 1600) and `height` (80 to 1600) are optional pixel sizes.",
+    },
+  );
+}
+
+/**
+ * SCHEMA-3.64.0: the origins a publication allows for post embeds, shared
+ * byte-for-byte by the `publication` author-source root and the normalized
+ * `build-input` publication (one `$defs/embeds` body).
+ *
+ * @param {object} language schema construction language
+ * @param {Function} language.arrayOf bounded-array constructor
+ * @param {Function} language.closedObject closed-object constructor
+ * @returns {Record<string, unknown>} closed embeds object schema
+ */
+export function createEmbedsDefinition({ arrayOf, closedObject }) {
+  return closedObject(
+    {
+      allowedOrigins: arrayOf(
+        {
+          type: 'string',
+          maxLength: 262,
+          pattern: '^https://[a-z0-9.-]+(:[0-9]{1,5})?$',
+        },
+        1,
+        16,
+        true,
+      ),
+    },
+    ['allowedOrigins'],
+    {
+      description:
+        'SCHEMA-3.64.0: the https origins a post may frame with its `embed` member, 1 to 16 unique origins, each with no path, query or credentials, for example `https://example.com` or `https://example.com:8443`. A post `embed` whose origin is not listed fails the build and the API check. An absent member means no post may embed.',
+    },
+  );
+}
+
 /** SCHEMA-3.55.0: the post summary description shared by every frontmatter schema. */
 export const SUMMARY_DESCRIPTION =
   'SCHEMA-3.55.0: a short plain-text summary of the article, 1 to 500 graphemes, shown in a box above the body. `summary` is allowed only when `kind` is `article`. It does not replace `description`.';
@@ -1055,6 +1154,7 @@ export function createCompositionBuildSchemas(language) {
   const { rootSchema, ref, arrayOf, closedObject, graphemeBound } = language;
   const interactionsParts = interactionsConfigParts(language);
   const analyticsParts = analyticsConfigParts(language);
+  const adsParts = adsConfigParts();
 
   const npmPackageName = {
     type: 'string',
@@ -1638,6 +1738,7 @@ export function createCompositionBuildSchemas(language) {
       performance: ref('performance'),
       newsletter: ref('newsletter'),
       postAction: ref('postAction'),
+      embeds: ref('embeds'),
       sharing: ref('resolvedSharing'),
       contactForm: ref('contactFormNormalized'),
       listen: {
@@ -1778,6 +1879,8 @@ export function createCompositionBuildSchemas(language) {
       },
       faq: ref('contentFaq'),
       action: ref('contentAction'),
+      social: ref('contentSocial'),
+      embed: ref('contentEmbed'),
     },
     [
       'id',
@@ -2913,6 +3016,9 @@ export function createCompositionBuildSchemas(language) {
         performance: createPerformanceDefinition(language),
         deleteDate: createDeleteDateDefinition(),
         contentFaq: createContentFaqDefinition(language),
+        contentSocial: createContentSocialDefinition(language),
+        contentEmbed: createContentEmbedDefinition(language),
+        embeds: createEmbedsDefinition(language),
         postActionUrl: createPostActionUrlDefinition(),
         ...createPostActionDefinitions(language),
         ...createContentActionDefinitions(language),
@@ -2945,6 +3051,7 @@ export function createCompositionBuildSchemas(language) {
             analytics: closedObject({ config: ref('analyticsConfig') }, [
               'config',
             ]),
+            ads: closedObject({ config: ref('adsConfig') }, ['config']),
             interactions: closedObject(
               {
                 config: ref('interactionsConfig'),
@@ -2974,6 +3081,15 @@ export function createCompositionBuildSchemas(language) {
           },
           ['schemaId', 'schemaVersion', ...analyticsParts.required],
           analyticsParts.keywords,
+        ),
+        adsConfig: closedObject(
+          {
+            schemaId: { const: ADS_CONFIG_ID },
+            schemaVersion: { const: '2.0.0' },
+            ...adsParts.properties,
+          },
+          ['schemaId', 'schemaVersion', ...adsParts.required],
+          adsParts.keywords,
         ),
         interactionsServiceOrigin: {
           type: 'string',

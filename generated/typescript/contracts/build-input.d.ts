@@ -1,6 +1,13 @@
 // Generated from urn:gala:schema:build-input:2.0.0; sourceDesignRevision=a53052955ceb6c1aa10c886289dc832eedfe6de0a00004df07d353ac19c4403a.
 // Do not edit.
 
+export type BuildInputAdsConfig = Readonly<{
+  readonly provider: 'google-adsense';
+  readonly publisherId: string;
+  readonly schemaId: 'urn:gala:schema:ads-config:2.0.0';
+  readonly schemaVersion: '2.0.0';
+}>;
+
 export type BuildInputAiRights = Readonly<{
   readonly licenseUrl?: BuildInputUrlHttps;
   readonly search: 'allow' | 'block';
@@ -169,6 +176,13 @@ export type BuildInputContentEdition = Readonly<{
   readonly sourceDigest: BuildInputDigest;
 }>;
 
+export type BuildInputContentEmbed = Readonly<{
+  readonly height?: number;
+  readonly title: BuildInputPlainText;
+  readonly url: BuildInputUrlHttps;
+  readonly width?: number;
+}>;
+
 export type BuildInputContentFaq = ReadonlyArray<
   Readonly<{
     readonly answer: BuildInputPlainText;
@@ -183,6 +197,7 @@ export type BuildInputContentFrontmatterNormalized = Readonly<{
   readonly deleteDate?: BuildInputDeleteDate;
   readonly description?: BuildInputPlainText;
   readonly edition?: BuildInputContentEdition;
+  readonly embed?: BuildInputContentEmbed;
   readonly faq?: BuildInputContentFaq;
   readonly hero?: BuildInputResolvedMedia;
   readonly id: BuildInputStableId;
@@ -196,6 +211,7 @@ export type BuildInputContentFrontmatterNormalized = Readonly<{
   readonly series?: BuildInputPlainLabel;
   readonly seriesOrder?: number;
   readonly slug: BuildInputSlug;
+  readonly social?: BuildInputContentSocial;
   readonly socialImage?: BuildInputResolvedFile;
   readonly status: 'published' | 'unlisted';
   readonly summary?: BuildInputPlainText;
@@ -219,6 +235,13 @@ export type BuildInputContentSeo = Readonly<{
   readonly title?: BuildInputPlainText;
 }>;
 
+export type BuildInputContentSocial = unknown &
+  Readonly<{
+    readonly description?: BuildInputPlainText;
+    readonly shareUrl?: BuildInputUrlHttps;
+    readonly title?: BuildInputPlainText;
+  }>;
+
 export type BuildInputDeleteDate = string;
 
 export type BuildInputDestinationCapabilityProfile = Readonly<{
@@ -228,6 +251,10 @@ export type BuildInputDestinationCapabilityProfile = Readonly<{
 }>;
 
 export type BuildInputDigest = string;
+
+export type BuildInputEmbeds = Readonly<{
+  readonly allowedOrigins: ReadonlyArray<string>;
+}>;
 
 export type BuildInputExtensionKey = string;
 
@@ -301,6 +328,9 @@ export type BuildInputManifestRenderPolicyIdentity = Readonly<{
 }>;
 
 export type BuildInputModuleBuildSelection = Readonly<{
+  readonly ads?: Readonly<{
+    readonly config: BuildInputAdsConfig;
+  }>;
   readonly analytics?: Readonly<{
     readonly config: BuildInputAnalyticsConfig;
   }>;
@@ -447,6 +477,7 @@ export type BuildInputPublicationNormalized = Readonly<{
   readonly defaultImage?: BuildInputResolvedFile;
   readonly defaultLanguage: BuildInputBcp47;
   readonly description: BuildInputPlainText;
+  readonly embeds?: BuildInputEmbeds;
   readonly footerCard?: Readonly<{
     readonly authorIds: ReadonlyArray<BuildInputStableId>;
     readonly body: BuildInputRenderableBody;

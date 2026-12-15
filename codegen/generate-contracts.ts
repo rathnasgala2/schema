@@ -89,6 +89,7 @@ const standaloneCode = standaloneCodeModule as unknown as (
 
 const CONTRACTS = [
   'adapter-capability',
+  'ads-config',
   'analytics-config',
   'appearance',
   'artifact-manifest',

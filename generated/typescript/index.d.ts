@@ -18,6 +18,10 @@ export type { AdapterCapabilityDocument } from './contracts/adapter-capability.j
 export declare function isAdapterCapabilityDocument(
   value: unknown,
 ): value is import('./contracts/adapter-capability.js').AdapterCapabilityDocument;
+export type { AdsConfigDocument } from './contracts/ads-config.js';
+export declare function isAdsConfigDocument(
+  value: unknown,
+): value is import('./contracts/ads-config.js').AdsConfigDocument;
 export type { AnalyticsConfigDocument } from './contracts/analytics-config.js';
 export declare function isAnalyticsConfigDocument(
   value: unknown,

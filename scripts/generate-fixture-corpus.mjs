@@ -390,6 +390,7 @@ function stringValue(schema, pointer, variant = 0) {
     repoRelativePath: `content/fixture-${variant + 1}.md`,
     serviceOrigin: `https://fixture-${variant + 1}.example.com`,
     interactionsServiceOrigin: `https://fixture-${variant + 1}.example.com`,
+    embeds: `https://fixture-${variant + 1}.example.com`,
     slug: `fixture-${variant + 1}`,
     stableId: `019c0000-0000-7000-8000-${(variant + 1)
       .toString(16)
@@ -487,6 +488,7 @@ function stringValue(schema, pointer, variant = 0) {
     '@rathnasgala2/adapter-local-directory@2.0.0',
     '^2.0.0',
     'G-ABC123XYZ',
+    'ca-pub-1234567890123456',
     'gala/theme-pages/terms.md',
     'assets/listen/fixture.mp3',
     '2026-01-01',
@@ -2880,6 +2882,306 @@ function postActionCases(canonical) {
 }
 
 /**
+ * SCHEMA-3.64.0: the cases of the post sharing overrides (`social`), the post
+ * embed (`embed`), the announcement switch (`announcement`, author-source
+ * only) and the publication's embed origins (`embeds`).
+ *
+ * @param {(contract: string) => Record<string, unknown>} canonical cloned canonical document by contract
+ * @returns {Array<Record<string, unknown>>} fixture cases
+ */
+function socialEmbedCases(canonical) {
+  /** @type {Array<Record<string, unknown>>} */
+  const cases = [];
+  /** @type {Array<any>} */
+  const post = [
+    [
+      'normalized-content',
+      '/content/0/frontmatter',
+      (/** @type {(holder: Record<string, unknown>) => void} */ change) => {
+        const input = canonical('build-input');
+        change(
+          requireS2Record(
+            firstS2Record(input.content, 'S2_BUILD_CONTENT_ABSENT').frontmatter,
+            'S2_BUILD_FRONTMATTER_ABSENT',
+          ),
+        );
+        return input;
+      },
+    ],
+    [
+      'frontmatter',
+      '',
+      (/** @type {(holder: Record<string, unknown>) => void} */ change) => {
+        const document = canonical('content-frontmatter');
+        change(document);
+        return document;
+      },
+    ],
+  ];
+  /** @type {Array<any>} */
+  const site = [
+    [
+      'normalized-publication',
+      '/publication',
+      (/** @type {(holder: Record<string, unknown>) => void} */ change) => {
+        const input = canonical('build-input');
+        change(
+          requireS2Record(input.publication, 'S2_BUILD_PUBLICATION_ABSENT'),
+        );
+        return input;
+      },
+    ],
+    [
+      'publication',
+      '',
+      (/** @type {(holder: Record<string, unknown>) => void} */ change) => {
+        const document = canonical('publication');
+        change(document);
+        return document;
+      },
+    ],
+  ];
+  const group = (
+    /** @type {Array<any>} */ variants,
+    /** @type {string} */ member,
+    /** @type {Array<any>} */ valid,
+    /** @type {Array<any>} */ invalid,
+  ) => {
+    for (const [prefix, base, build] of variants) {
+      for (const [label, value] of valid) {
+        cases.push(
+          s2Case(
+            `${prefix}-${member}-${label}-valid`,
+            build((/** @type {Record<string, unknown>} */ holder) => {
+              holder[member] = value;
+            }),
+          ),
+        );
+      }
+      for (const [label, value, code, pointer = ''] of invalid) {
+        cases.push(
+          s2Case(
+            `${prefix}-${member}-${label}-invalid`,
+            build((/** @type {Record<string, unknown>} */ holder) => {
+              holder[member] = value;
+            }),
+            [{ code, instancePointer: `${base}/${member}${pointer}` }],
+          ),
+        );
+      }
+    }
+  };
+  group(
+    post,
+    'social',
+    [
+      ['title-only', { title: 'A different title' }],
+      ['description-only', { description: 'A different description.' }],
+      ['share-url-only', { shareUrl: 'https://example.com/original' }],
+      [
+        'all',
+        {
+          title: 'T',
+          description: 'D',
+          shareUrl: 'https://example.com/original',
+        },
+      ],
+      ['title-at-limit', { title: 'a'.repeat(200) }],
+      ['description-at-limit', { description: 'a'.repeat(500) }],
+    ],
+    [
+      ['empty', {}, 'SCHEMA_UNION_INVALID'],
+      ['title-empty', { title: '' }, 'GRAPHEME_LENGTH_INVALID', '/title'],
+      [
+        'title-too-long',
+        { title: 'a'.repeat(201) },
+        'GRAPHEME_LENGTH_INVALID',
+        '/title',
+      ],
+      [
+        'description-too-long',
+        { description: 'a'.repeat(501) },
+        'GRAPHEME_LENGTH_INVALID',
+        '/description',
+      ],
+      [
+        'share-url-http',
+        { shareUrl: 'http://example.com/a' },
+        'HTTPS_URL_INVALID',
+        '/shareUrl',
+      ],
+      [
+        'unknown-member',
+        { title: 'T', image: 'x' },
+        'REQUEST_FIELD_UNKNOWN',
+        '/image',
+      ],
+    ],
+  );
+  const embed = { url: 'https://example.com/widget', title: 'Widget' };
+  group(
+    post,
+    'embed',
+    [
+      ['minimal', embed],
+      ['sized', { ...embed, width: 120, height: 80 }],
+      ['sized-at-limit', { ...embed, width: 1600, height: 1600 }],
+    ],
+    [
+      [
+        'url-missing',
+        { title: 'Widget' },
+        'SCHEMA_REQUIRED_FIELD_MISSING',
+        '/url',
+      ],
+      [
+        'title-missing',
+        { url: embed.url },
+        'SCHEMA_REQUIRED_FIELD_MISSING',
+        '/title',
+      ],
+      [
+        'title-too-long',
+        { ...embed, title: 'a'.repeat(121) },
+        'GRAPHEME_LENGTH_INVALID',
+        '/title',
+      ],
+      [
+        'url-http',
+        { ...embed, url: 'http://example.com/widget' },
+        'HTTPS_URL_INVALID',
+        '/url',
+      ],
+      [
+        'width-too-small',
+        { ...embed, width: 119 },
+        'SCHEMA_NUMBER_TOO_SMALL',
+        '/width',
+      ],
+      [
+        'width-too-large',
+        { ...embed, width: 1601 },
+        'SCHEMA_NUMBER_TOO_LARGE',
+        '/width',
+      ],
+      [
+        'height-too-small',
+        { ...embed, height: 79 },
+        'SCHEMA_NUMBER_TOO_SMALL',
+        '/height',
+      ],
+      [
+        'height-too-large',
+        { ...embed, height: 1601 },
+        'SCHEMA_NUMBER_TOO_LARGE',
+        '/height',
+      ],
+      [
+        'width-not-integer',
+        { ...embed, width: 120.5 },
+        'SCHEMA_TYPE_INVALID',
+        '/width',
+      ],
+      [
+        'unknown-member',
+        { ...embed, sandbox: 'x' },
+        'REQUEST_FIELD_UNKNOWN',
+        '/sandbox',
+      ],
+    ],
+  );
+  group(
+    site,
+    'embeds',
+    [
+      ['one-origin', { allowedOrigins: ['https://example.com'] }],
+      ['origin-with-port', { allowedOrigins: ['https://example.com:8443'] }],
+      [
+        'sixteen-origins',
+        {
+          allowedOrigins: Array.from(
+            { length: 16 },
+            (_, index) => `https://e${index}.example.com`,
+          ),
+        },
+      ],
+    ],
+    [
+      [
+        'empty-list',
+        { allowedOrigins: [] },
+        'SCHEMA_ARRAY_TOO_SHORT',
+        '/allowedOrigins',
+      ],
+      [
+        'seventeen-origins',
+        {
+          allowedOrigins: Array.from(
+            { length: 17 },
+            (_, index) => `https://e${index}.example.com`,
+          ),
+        },
+        'SCHEMA_ARRAY_TOO_LONG',
+        '/allowedOrigins',
+      ],
+      [
+        'duplicate-origin',
+        { allowedOrigins: ['https://example.com', 'https://example.com'] },
+        'SCHEMA_ARRAY_DUPLICATE',
+        '/allowedOrigins',
+      ],
+      [
+        'origin-with-path',
+        { allowedOrigins: ['https://example.com/a'] },
+        'SCHEMA_PATTERN_INVALID',
+        '/allowedOrigins/0',
+      ],
+      [
+        'origin-http',
+        { allowedOrigins: ['http://example.com'] },
+        'SCHEMA_PATTERN_INVALID',
+        '/allowedOrigins/0',
+      ],
+      [
+        'origin-with-credentials',
+        { allowedOrigins: ['https://user@example.com'] },
+        'SCHEMA_PATTERN_INVALID',
+        '/allowedOrigins/0',
+      ],
+      [
+        'origin-with-query',
+        { allowedOrigins: ['https://example.com?x=1'] },
+        'SCHEMA_PATTERN_INVALID',
+        '/allowedOrigins/0',
+      ],
+      [
+        'origins-missing',
+        {},
+        'SCHEMA_REQUIRED_FIELD_MISSING',
+        '/allowedOrigins',
+      ],
+    ],
+  );
+  // `announcement` is author-source only (the API reads it; the build never does).
+  for (const [label, value, code] of [
+    ['eligible', 'eligible', undefined],
+    ['suppressed', 'suppressed', undefined],
+    ['unknown', 'never', 'SCHEMA_ENUM_INVALID'],
+  ]) {
+    const document = canonical('content-frontmatter');
+    document.announcement = value;
+    cases.push(
+      s2Case(
+        `frontmatter-announcement-${label}-${code ? 'invalid' : 'valid'}`,
+        document,
+        code ? [{ code, instancePointer: '/announcement' }] : [],
+      ),
+    );
+  }
+  return cases;
+}
+
+/**
  * SCHEMA-3.26.0: the normalized-input cases of Listen, the publication switch
  * and the resolved audio of an article.
  *
@@ -3300,6 +3602,34 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
       },
     },
   };
+  const adsModules = canonical('build-input');
+  adsModules.modules = {
+    ads: {
+      config: {
+        schemaId: 'urn:gala:schema:ads-config:2.0.0',
+        schemaVersion: '2.0.0',
+        provider: 'google-adsense',
+        publisherId: 'ca-pub-1234567890123456',
+      },
+    },
+  };
+  const adsVariant = (/** @type {Record<string, unknown>} */ config) => {
+    const input = canonical('build-input');
+    input.modules = { ads: { config } };
+    return input;
+  };
+  const adsBadPublisher = adsVariant({
+    schemaId: 'urn:gala:schema:ads-config:2.0.0',
+    schemaVersion: '2.0.0',
+    provider: 'google-adsense',
+    publisherId: 'ca-pub-123',
+  });
+  const adsBadProvider = adsVariant({
+    schemaId: 'urn:gala:schema:ads-config:2.0.0',
+    schemaVersion: '2.0.0',
+    provider: 'other',
+    publisherId: 'ca-pub-1234567890123456',
+  });
   const policiesBuildInput = canonical('build-input');
   const policySource = firstS2Record(
     policiesBuildInput.content,
@@ -3335,6 +3665,19 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
     ]),
     s2Case('build-input-valid-interactions-module', interactionsModules),
     s2Case('build-input-valid-analytics-module', analyticsModules),
+    s2Case('build-input-valid-ads-module', adsModules),
+    s2Case('build-input-rejects-ads-publisher-id-pattern', adsBadPublisher, [
+      {
+        code: 'SCHEMA_PATTERN_INVALID',
+        instancePointer: '/modules/ads/config/publisherId',
+      },
+    ]),
+    s2Case('build-input-rejects-ads-provider-unknown', adsBadProvider, [
+      {
+        code: 'SCHEMA_CONSTANT_INVALID',
+        instancePointer: '/modules/ads/config/provider',
+      },
+    ]),
     s2Case('build-input-valid-policies', policiesBuildInput),
     s2Case(
       'build-input-valid-follows-module',
@@ -3564,6 +3907,7 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
     ...listenNormalizedCases(canonical, withPublication),
     ...summaryFaqCases(canonical),
     ...postActionCases(canonical),
+    ...socialEmbedCases(canonical),
   ]);
 
   const unicodePath = canonical('repository');
@@ -4470,7 +4814,7 @@ async function generateFixtureCorpus(check) {
       createHash('sha256').update(bytes).digest('hex'),
     );
   }
-  if (schemas.size !== 22)
+  if (schemas.size !== 23)
     throw new TypeError('FIXTURE_SCHEMA_INVENTORY_INVALID');
   const outputs = createCorpus(schemas, schemaHashes);
   const expectedFiles = [...outputs.keys()].sort();

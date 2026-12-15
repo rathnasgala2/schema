@@ -25,6 +25,10 @@ export type PublicationCrawlers = Readonly<{
 
 export type PublicationDigest = string;
 
+export type PublicationEmbeds = Readonly<{
+  readonly allowedOrigins: ReadonlyArray<string>;
+}>;
+
 export type PublicationExtensionKey = string;
 
 export type PublicationExtensionMap = Readonly<Record<string, unknown>>;
@@ -204,6 +208,7 @@ export type PublicationDocument = Readonly<{
   readonly defaultImageRef?: PublicationRepoRelativePath;
   readonly defaultLanguage: PublicationBcp47;
   readonly description: PublicationPlainText;
+  readonly embeds?: PublicationEmbeds;
   readonly extensions: PublicationExtensionMap;
   readonly footerCard?: PublicationFooterCard;
   readonly id: PublicationStableId;

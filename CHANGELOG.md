@@ -8,6 +8,64 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.64.0] - 2026-12-15
+
+The contract for the jo4 migration features: per-post social overrides, a post
+embed, an announcement switch, allowed embed origins, Google AdSense settings, a
+custom domain served by the owner's own reverse proxy under a path, and creating
+a second author. Additive: every new member is optional, nothing existing
+changes meaning. One new root schema (`ads-config`, the 23rd), three new
+operations, one new problem code (`PATH_INVALID`), no new capability.
+
+### Added
+
+- `content-frontmatter` and the build-input front matter: `social`, a closed
+  object with at least one of `title` (plain text, 1 to 200 graphemes, replaces
+  `og:title` and `twitter:title` only), `description` (1 to 500 graphemes,
+  replaces `og:description` and `twitter:description` only) and `shareUrl` (an
+  https URL the share buttons share instead of the post's own address).
+  `seo.title` and `seo.description` keep their meaning.
+- `content-frontmatter` and the build-input front matter: `embed`, a closed
+  object
+  `{ url (https, required), title (plain text, 1 to 120 graphemes, required), width (integer 120 to 1600), height (integer 80 to 1600) }`,
+  one framed widget after the post body. Its origin must be in the publication's
+  `embeds.allowedOrigins` (checked at build and by the API, not by the schema).
+- `content-frontmatter`: `announcement`, `eligible` or `suppressed`
+  (author-source only, like `newsletter`). `suppressed` means the post is never
+  announced, whenever it becomes published.
+- `publication` and the build-input publication: `embeds`, a closed object with
+  `allowedOrigins`, 1 to 16 unique https origins with no path, query or
+  credentials (`^https://[a-z0-9.-]+(:[0-9]{1,5})?$`).
+- `ContentChangePublicationProfileEntry` takes `embeds` (object sets, `null`
+  clears, absent keeps).
+- New root `schemas/ads-config.schema.json`
+  (`urn:gala:schema:ads-config:2.0.0`), the file `gala/modules/ads.json`:
+  `{ schemaId, schemaVersion, provider: "google-adsense", publisherId: "ca-pub-" and 16 digits }`.
+  The build-input `modules.ads.config` carries the same document.
+- `GET` and `PUT .../ads-settings`
+  (`getOrganizationsByOrganizationIdPublicationsByPublicationIdAdsSettings`,
+  `putOrganizationsByOrganizationIdPublicationsByPublicationIdAdsSettings`), the
+  sibling of the analytics settings: read
+  `{ enabled, provider, publisherId, openChange, setUp }`; save
+  `{ enabled, publisherId }` (removes the file when `enabled` is false). API key
+  scopes `read` and `content:write`.
+- `POST .../domains` takes an optional `path` (2 to 200 characters, starts and
+  ends with `/`, lower-case segments, no dot segments): the site is served under
+  `https://<hostname><path>` by the owner's reverse proxy; Galascribe sets no
+  Pages custom domain and checks no DNS. New problem code `PATH_INVALID` (422)
+  for a `path` on a `galascribe.com` address or an invalid path.
+- The domain view (`DomainBinding`) answers a required `connection` (`pages` or
+  `proxy`) and a required `publicBase`, and `originBase` for a `proxy` domain
+  (the GitHub Pages address the proxy fetches from). A `proxy` domain is
+  `ROUTING_PENDING` with next step `POINT_PROXY_AT_ORIGIN` until it answers,
+  then `ACTIVE`, and `DEGRADED` if a later check fails. An optional
+  `checkFailure.reason` (`PROXY_UNREACHABLE`, `PROXY_WRONG_CONTENT`,
+  `PROXY_REDIRECTED`) says why the last check of a `proxy` domain failed.
+- `POST .../author-settings`
+  (`postOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettings`):
+  creates an author from `{ displayName }` and answers the new author as the
+  author settings read shows it (`SiteAuthor`, with `id`).
+
 ## [3.63.0] - 2026-12-13
 
 An author photo on the author settings, a read of the writer's existing website,

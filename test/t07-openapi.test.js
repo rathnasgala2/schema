@@ -4833,3 +4833,143 @@ test('SCHEMA-3.63.0: author photo, website read and menu links', async () => {
     ['MODEL', 'FALLBACK', 'NONE'],
   );
 });
+
+test('SCHEMA-3.64.0: ads settings, author create, embeds and a proxy domain', async () => {
+  const { bundle } = await readProjections();
+  const base =
+    '/v2/organizations/{organizationId}/publications/{publicationId}';
+  const stem = 'OrganizationsByOrganizationIdPublicationsByPublicationId';
+  const check = async (/** @type {string} */ name) =>
+    compileResolvedSchema(bundle, { $ref: `#/components/schemas/${name}` });
+
+  // Ads settings mirror the analytics pair.
+  const ads = bundle.paths[`${base}/ads-settings`];
+  assert.deepEqual(Object.keys(ads).sort(), ['get', 'put']);
+  assert.equal(ads.get.operationId, `get${stem}AdsSettings`);
+  assert.equal(ads.put.operationId, `put${stem}AdsSettings`);
+  const adsRead = await check(`Get${stem}AdsSettingsResponse`);
+  const off = {
+    enabled: false,
+    provider: 'google-adsense',
+    publisherId: null,
+    openChange: null,
+    setUp: true,
+  };
+  assert.equal(adsRead(off), true);
+  assert.equal(
+    adsRead({ ...off, enabled: true, publisherId: 'ca-pub-1234567890123456' }),
+    true,
+  );
+  assert.equal(adsRead({ ...off, publisherId: 'ca-pub-123' }), false);
+  assert.equal(adsRead({ ...off, provider: 'other' }), false);
+  assert.equal(adsRead({ ...off, extra: 1 }), false);
+  const adsWrite = await check(`Put${stem}AdsSettingsRequest`);
+  assert.equal(adsWrite({ enabled: false }), true);
+  assert.equal(
+    adsWrite({ enabled: true, publisherId: 'ca-pub-1234567890123456' }),
+    true,
+  );
+  assert.equal(adsWrite({ enabled: true }), false);
+  assert.equal(adsWrite({ enabled: true, publisherId: 'ca-pub-1' }), false);
+  assert.equal(
+    adsWrite({ enabled: true, publisherId: 'ca-pub-12345678901234567' }),
+    false,
+  );
+  assert.equal(adsWrite({ publisherId: 'ca-pub-1234567890123456' }), false);
+  assert.equal(
+    adsWrite({
+      enabled: false,
+      provider: 'google-adsense',
+    }),
+    false,
+  );
+
+  // Author create.
+  const create = bundle.paths[`${base}/author-settings`].post;
+  assert.equal(create.operationId, `post${stem}AuthorSettings`);
+  assert.equal(
+    create['x-gala-capability-key'],
+    bundle.paths[`${base}/author-settings/{authorId}`].put[
+      'x-gala-capability-key'
+    ],
+  );
+  const createRequest = await check(`Post${stem}AuthorSettingsRequest`);
+  assert.equal(createRequest({ displayName: 'Ada Writer' }), true);
+  assert.equal(createRequest({}), false);
+  assert.deepEqual(
+    bundle.components.schemas[`Post${stem}AuthorSettingsRequest`].properties
+      .displayName['x-gala-graphemeLength'],
+    { minimum: 1, maximum: 120 },
+  );
+  assert.equal(createRequest({ displayName: 'Ada', biography: 'x' }), false);
+  const createResponse = await check(`Post${stem}AuthorSettingsResponse`);
+  assert.equal(
+    createResponse({
+      id: '018f0000-0000-7000-8000-000000000001',
+      displayName: 'Ada Writer',
+      biography: '',
+    }),
+    true,
+  );
+  assert.equal(createResponse({ displayName: 'Ada', biography: '' }), false);
+
+  // Publication profile `embeds`.
+  const entry = await check('ContentChangePublicationProfileEntry');
+  assert.equal(
+    entry({ embeds: { allowedOrigins: ['https://example.com'] } }),
+    true,
+  );
+  assert.equal(entry({ embeds: null }), true);
+  assert.equal(entry({ embeds: { allowedOrigins: [] } }), false);
+  assert.equal(
+    entry({ embeds: { allowedOrigins: ['https://example.com/x'] } }),
+    false,
+  );
+
+  // Custom domain with a path behind the owner's proxy.
+  const domainRequest = await check(`Post${stem}DomainsRequest`);
+  assert.equal(domainRequest({ hostname: 'example.com' }), true);
+  assert.equal(
+    domainRequest({ hostname: 'example.com', path: '/blog/' }),
+    true,
+  );
+  assert.equal(
+    domainRequest({ hostname: 'example.com', path: '/a/b-c/d.e/' }),
+    true,
+  );
+  for (const path of [
+    '/',
+    'blog/',
+    '/blog',
+    '/Blog/',
+    '/a/../',
+    '/./',
+    '/a//b/',
+    '/.a/',
+  ]) {
+    assert.equal(domainRequest({ hostname: 'example.com', path }), false, path);
+  }
+  assert.equal(
+    domainRequest({ hostname: 'example.com', path: `/${'a'.repeat(199)}/` }),
+    false,
+  );
+  const binding = bundle.components.schemas.DomainBinding;
+  assert.ok(binding.required.includes('connection'));
+  assert.ok(binding.required.includes('publicBase'));
+  assert.ok(!binding.required.includes('originBase'));
+  assert.deepEqual(bundle.components.schemas.DomainConnection.enum, [
+    'pages',
+    'proxy',
+  ]);
+  assert.deepEqual(
+    bundle.components.schemas.DomainProxyCheckFailure.properties.reason.enum,
+    ['PROXY_UNREACHABLE', 'PROXY_WRONG_CONTENT', 'PROXY_REDIRECTED'],
+  );
+  const domainPost = bundle.paths[`${base}/domains`].post;
+  assert.ok(domainPost['x-gala-reachable-problems'].includes('PATH_INVALID'));
+  assert.ok(
+    domainPost.responses['422']['x-gala-problem-codes'].includes(
+      'PATH_INVALID',
+    ),
+  );
+});

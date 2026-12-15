@@ -142,7 +142,9 @@ const T03_SCHEMA_HASHES = {
     // 3.58.0 (reviewed 2026-11-28): the optional `savedPosts` member of interactionsConfig (absent counts as false). Additive.
     //
     // Unreleased (reviewed 2026-12-06): the normalized author's optional `formerNames` (an author's earlier display names, newest last). Additive.
-    '0418f9ee147e7875f49dbb28881dfbaa5bd5b2912d386b88b3a6d8811d617c63',
+    //
+    // 3.64.0 (reviewed 2026-12-15): the normalized publication's optional embeds, the content record's optional social and embed, and the modules.ads selection (new $defs/embeds, contentSocial, contentEmbed, adsConfig). Additive.
+    '5c86042bb67de6d55530213cea86cf99cab4ef7b6ded394e695f1678a7dd9cdc',
   'content-frontmatter':
     // SCHEMA-3.3.0: kind admits edition, with the closed edition block
     // required exactly when kind is edition (new $defs/contentEdition).
@@ -169,7 +171,9 @@ const T03_SCHEMA_HASHES = {
     // 3.56.0 (reviewed 2026-11-26): the optional article-only action member (new $defs/postAction, $defs/postActionUrl, $defs/contentAction). Additive.
     //
     // 3.56.1 (reviewed 2026-11-26): the post action union is flattened into named definitions (postActionFollow, postActionNewsletter, postActionLink, postActionNone). No instance changes.
-    '4c1c400a3132094cf7872a75354ed9a9d5f79cd15a9ab0cba821a0c5ea54ddd0',
+    //
+    // 3.64.0 (reviewed 2026-12-15): the optional announcement, social and embed members (new $defs/contentSocial, contentEmbed). Additive.
+    '773e7a5421052d03b2614e115855435fdb49ff65b7a35de608f9b2c4359315a3',
   'deployment-intent':
     // 2026-09-25 code-discipline review, SCH-C3: int64/nonNegativeInt64
     // description reconciled and positiveInt64 gained a real upper bound
@@ -236,7 +240,9 @@ const T03_SCHEMA_HASHES = {
     // 3.56.0 (reviewed 2026-11-26): the optional postAction member (new $defs/postAction, $defs/postActionUrl). Additive.
     //
     // 3.56.1 (reviewed 2026-11-26): the post action union is flattened into named definitions (postActionFollow, postActionNewsletter, postActionLink, postActionNone). No instance changes.
-    '30c6360cd735787a00443cdc24fd172d9c750893717674daec808e1beea45f6a',
+    //
+    // 3.64.0 (reviewed 2026-12-15): the optional embeds member (new $defs/embeds). Additive.
+    '331a69e205abdbd17c342895ad20c357816a4f24e1b000ac50b2b8db38793b27',
   repository:
     'f641eac15252642b225e0ee58bea4f83d4cf7d706929dfff9148dfdaa0788486',
   'template-composition':
@@ -454,7 +460,7 @@ test('fixture manifest covers exactly twenty-two roots and every rule class', as
   assert.equal(manifest.schemaVersion, '1.0.0');
   assert.equal(manifest.contractVersion, '2.0.0');
   assert.equal(manifest.fixtureRecipeVersion, '1.0.0');
-  assert.equal(manifest.schemas.length, 22);
+  assert.equal(manifest.schemas.length, 23);
   assert.deepEqual(
     manifest.schemas.map((/** @type {any} */ entry) => entry.contract),
     [
