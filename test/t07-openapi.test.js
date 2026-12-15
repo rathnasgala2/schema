@@ -4983,6 +4983,7 @@ test('SCHEMA-3.65.0: the post plan operations and the plan interview kinds', asy
   const interviewCapability =
     bundle.paths[`${base}/interviews`].post['x-gala-capability-key'];
   assert.equal(interviewCapability, 'publication.source.write');
+  /** @type {[string, string, string][]} */
   const expected = [
     ['/post-plan-policy', 'get', `get${stem}PostPlanPolicy`],
     ['/post-plan', 'get', `get${stem}PostPlan`],
