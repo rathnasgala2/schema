@@ -4973,3 +4973,93 @@ test('SCHEMA-3.64.0: ads settings, author create, embeds and a proxy domain', as
     ),
   );
 });
+
+test('SCHEMA-3.65.0: the post plan operations and the plan interview kinds', async () => {
+  const bundle = parseYaml(await readFile('openapi/openapi.yaml', 'utf8'));
+  const schemas = bundle.components.schemas;
+  const base =
+    '/v2/organizations/{organizationId}/publications/{publicationId}';
+  const stem = 'OrganizationsByOrganizationIdPublicationsByPublicationId';
+  const interviewCapability =
+    bundle.paths[`${base}/interviews`].post['x-gala-capability-key'];
+  assert.equal(interviewCapability, 'publication.source.write');
+  const expected = [
+    ['/post-plan-policy', 'get', `get${stem}PostPlanPolicy`],
+    ['/post-plan', 'get', `get${stem}PostPlan`],
+    ['/post-plan', 'post', `post${stem}PostPlan`],
+    ['/post-plan/reading', 'put', `put${stem}PostPlanReading`],
+    ['/post-plan/questions', 'post', `post${stem}PostPlanQuestions`],
+    ['/post-plan/review', 'put', `put${stem}PostPlanReview`],
+    [
+      '/post-plan/posts/{postId}/answers',
+      'put',
+      `put${stem}PostPlanPostsByPostIdAnswers`,
+    ],
+    [
+      '/post-plan/posts/{postId}:draft',
+      'post',
+      `post${stem}PostPlanPostsByPostIdDraft`,
+    ],
+    ['/post-plan', 'delete', `delete${stem}PostPlan`],
+  ];
+  for (const [route, method, operationId] of expected) {
+    const operation = bundle.paths[`${base}${route}`][method];
+    assert.equal(operation.operationId, operationId);
+    assert.equal(operation['x-gala-capability-key'], interviewCapability);
+  }
+  const draft = bundle.paths[`${base}/post-plan/posts/{postId}:draft`].post;
+  assert.deepEqual(draft.responses['429']['x-gala-problem-codes'], [
+    'QUOTA_EXHAUSTED',
+  ]);
+  assert.ok(draft.responses['429'].headers['Retry-After']);
+  assert.ok(
+    draft['x-gala-reachable-problems'].includes('BUDGET_EXHAUSTED') &&
+      draft['x-gala-reachable-problems'].includes('PLAN_REQUIRED') &&
+      draft['x-gala-reachable-problems'].includes('CAPABILITY_UNAVAILABLE'),
+  );
+  assert.ok(bundle.paths[`${base}/post-plan`].delete.responses['204']);
+  assert.deepEqual(schemas.PostPlanState.enum, [
+    'READING',
+    'CONFIRM_READING',
+    'AWAITING_QUESTIONS',
+    'REVIEWING',
+    'PLAN_REVIEW',
+    'ACTIVE',
+    'FAILED',
+  ]);
+  assert.deepEqual(schemas.PostPlanPostState.enum, [
+    'QUEUED',
+    'ASKING',
+    'NEEDS_ANSWERS',
+    'READY',
+    'DRAFTING',
+    'DRAFT_READY',
+    'FAILED',
+  ]);
+  assert.ok(schemas.PostPlan.required.includes('version'));
+  assert.equal(schemas.PostPlanQuestions.properties.lines.maxItems, 200);
+  assert.equal(schemas.PostPlanReading.properties.facts.maxItems, 120);
+  assert.equal(schemas.PostPlanCreate.oneOf.length, 2);
+  assert.equal(
+    schemas.PostPlanReview.properties.cadence.$ref,
+    '#/components/schemas/PostPlanCadence',
+  );
+  assert.deepEqual(
+    schemas.PostPlanCadence.properties.weekdays.uniqueItems,
+    true,
+  );
+  assert.ok(schemas.InterviewCaptureKind.enum.includes('PLAN'));
+  assert.ok(schemas.InterviewUnitKind.enum.includes('PLAN_POST'));
+  assert.ok(!schemas.InterviewCaptureRequestKind.enum.includes('PLAN'));
+  assert.equal(
+    schemas.InterviewCaptureRequest.properties.kind.$ref,
+    '#/components/schemas/InterviewCaptureRequestKind',
+  );
+  assert.equal(
+    schemas.InterviewCreate.properties.capture.$ref,
+    '#/components/schemas/InterviewCaptureRequest',
+  );
+  assert.equal(schemas.Interview.properties.plannedDate.format, 'date');
+  assert.equal(schemas.InterviewListItem.properties.plannedDate.format, 'date');
+  assert.ok(!schemas.Interview.required.includes('plannedDate'));
+});

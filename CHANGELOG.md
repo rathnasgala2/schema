@@ -8,6 +8,52 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.65.0] - 2026-12-15
+
+The contract for the post plan: a writer tells the service what they sell (or
+gives a website), checks what was read, lists the questions their readers ask,
+keeps and orders the planned posts, answers each post's asks and asks for the
+draft. Additive: every new member is optional on existing schemas, nothing
+existing changes meaning. Nine new operations, one new tag (`post-plan`), no new
+capability and no new problem code.
+
+### Added
+
+- `GET .../post-plan-policy`
+  (`getOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPolicy`):
+  `{ enabled, modelConfigured, planAllowed, requiredTier, quota, budgetAvailable }`.
+  `quota` (`PostPlanQuota`) is the sibling of the interview quota with a
+  calendar month as its `period` (the first day) and `renewsAt`.
+- `GET`, `POST` and `DELETE .../post-plan`, `PUT .../post-plan/reading`,
+  `POST .../post-plan/questions` and `PUT .../post-plan/review`: the plan
+  (`PostPlan`, one per site, `404 RESOURCE_NOT_FOUND` when none) moves
+  `READING`, `CONFIRM_READING`, `AWAITING_QUESTIONS`, `REVIEWING`,
+  `PLAN_REVIEW`, `ACTIVE` or `FAILED`. Every write that changes the plan carries
+  the plan's `version`; a stale one is `412 STALE_AGGREGATE_VERSION`, a command
+  in the wrong state `409 INVALID_SOURCE_STATE`. `POST .../post-plan` takes
+  exactly one of `websiteUrl` or `offerText` and answers `201`.
+- `PUT .../post-plan/posts/{postId}/answers` saves the writer's answers to one
+  post's asks; `POST .../post-plan/posts/{postId}:draft` starts the interview
+  that writes it and answers `202` with the post in `DRAFTING` and
+  `draft.interviewId`. It can answer `409 PLAN_REQUIRED`, `429 QUOTA_EXHAUSTED`
+  (with `Retry-After`), `503 BUDGET_EXHAUSTED` and `503 CAPABILITY_UNAVAILABLE`.
+- Schemas `PostPlan`, `PostPlanPost`, `PostPlanAsk`, `PostPlanQuestion`,
+  `PostPlanCadence`, `PostPlanState` and `PostPlanPostState`, with the request
+  bodies `PostPlanCreate`, `PostPlanReading`, `PostPlanQuestions`,
+  `PostPlanReview` and `PostPlanAnswers`.
+- `InterviewCaptureKind` gains `PLAN` and `InterviewUnitKind` gains `PLAN_POST`;
+  `Interview` and `InterviewListItem` gain an optional `plannedDate`, the plan
+  date of the post the interview drafts.
+- App route `/sites/{organizationId}/{publicationId}/post-plan`.
+
+### Changed
+
+- The create-interview request no longer shares the response's capture schema:
+  `InterviewCreate.capture` is `InterviewCaptureRequest`, whose `kind` is the
+  new `InterviewCaptureRequestKind` (`NOTE`, `VOICE`, `LINK`, `ARTICLE`). A
+  request naming `PLAN` is `400 VALIDATION_FAILED`; the accepted request is
+  unchanged.
+
 ## [3.64.0] - 2026-12-15
 
 The contract for the jo4 migration features: per-post social overrides, a post

@@ -4852,6 +4852,12 @@ components:
       type: object
     GetOrganizationsByOrganizationIdPublicationsByPublicationIdPostActionSettingsResponse:
       $ref: "#/components/schemas/PostActionSettings"
+    GetOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPolicyResponse:
+      allOf:
+        - $ref: "#/components/schemas/PostPlanPolicy"
+    GetOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanResponse:
+      allOf:
+        - $ref: "#/components/schemas/PostPlan"
     GetOrganizationsByOrganizationIdPublicationsByPublicationIdRepositoryBindingsCurrentResponse:
       additionalProperties: false
       properties:
@@ -7257,6 +7263,13 @@ components:
           type: string
         panel:
           $ref: "#/components/schemas/InterviewPanel"
+        plannedDate:
+          description: SCHEMA-3.65.0. The plan date of the post this interview drafts (`capture.kind` is `PLAN`); null or absent otherwise.
+          format: date
+          pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$
+          type:
+            - string
+            - "null"
         points:
           items:
             $ref: "#/components/schemas/InterviewPoint"
@@ -7340,7 +7353,44 @@ components:
         - kind
       type: object
     InterviewCaptureKind:
-      description: "How the material was captured: a typed `NOTE`, a `VOICE` transcript, a `LINK` with its text, or (SCHEMA-3.49.0) an `ARTICLE`, a post already on the site that the Editor reviews and tightens. An `ARTICLE` room skips the question stage: it moves from `CAPTURED` straight to `WRITING` on `:start` and spends an `EDITOR` unit."
+      description: "How the material was captured: a typed `NOTE`, a `VOICE` transcript, a `LINK` with its text, or (SCHEMA-3.49.0) an `ARTICLE`, a post already on the site that the Editor reviews and tightens. An `ARTICLE` room skips the question stage: it moves from `CAPTURED` straight to `WRITING` on `:start` and spends an `EDITOR` unit. SCHEMA-3.65.0: `PLAN` is a room that writes a planned post of the site's post plan; only `POST .../post-plan/posts/{postId}:draft` creates one, so `InterviewCaptureRequestKind` leaves it out."
+      enum:
+        - NOTE
+        - VOICE
+        - LINK
+        - ARTICLE
+        - PLAN
+      type: string
+    InterviewCaptureRequest:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. The material a create-interview request starts from, as InterviewCapture without the response-only kind PLAN.
+      properties:
+        articlePath:
+          description: SCHEMA-3.49.0. The site's own post path (for example `content/posts/hello.md`), used when `kind` is `ARTICLE` and `text` is empty. The service reads the post from the repository.
+          maxLength: 1024
+          minLength: 1
+          type: string
+        kind:
+          $ref: "#/components/schemas/InterviewCaptureRequestKind"
+        sourceTitle:
+          maxLength: 300
+          minLength: 1
+          type: string
+        sourceUrl:
+          format: uri
+          maxLength: 2048
+          minLength: 1
+          type: string
+        text:
+          description: The note or the transcript. Required unless `kind` is `ARTICLE` and `articlePath` is given (SCHEMA-3.49.0).
+          maxLength: 20000
+          minLength: 1
+          type: string
+      required:
+        - kind
+      type: object
+    InterviewCaptureRequestKind:
+      description: "SCHEMA-3.65.0. The capture kinds a request may name. `PLAN` is not one of them: it is set only by `POST .../post-plan/posts/{postId}:draft`, and a create-interview request naming it is `400 VALIDATION_FAILED`."
       enum:
         - NOTE
         - VOICE
@@ -7351,7 +7401,7 @@ components:
       additionalProperties: false
       properties:
         capture:
-          $ref: "#/components/schemas/InterviewCapture"
+          $ref: "#/components/schemas/InterviewCaptureRequest"
       required:
         - capture
       type: object
@@ -7493,6 +7543,13 @@ components:
           type: string
         panel:
           $ref: "#/components/schemas/InterviewPanelSummary"
+        plannedDate:
+          description: SCHEMA-3.65.0. The plan date of the post this interview drafts (`capture.kind` is `PLAN`); null or absent otherwise.
+          format: date
+          pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$
+          type:
+            - string
+            - "null"
         progress:
           $ref: "#/components/schemas/InterviewProgress"
         publicationId:
@@ -8085,10 +8142,11 @@ components:
         - AUTHOR
       type: string
     InterviewUnitKind:
-      description: "SCHEMA-3.49.0. Which allowance the room spends: `INTERVIEW` for a room that asks questions, `EDITOR` for an `ARTICLE` room."
+      description: "SCHEMA-3.49.0. Which allowance the room spends: `INTERVIEW` for a room that asks questions, `EDITOR` for an `ARTICLE` room. SCHEMA-3.65.0: `PLAN_POST` for a `PLAN` room, counted in the post plan allowance (`PostPlanPolicy.quota`)."
       enum:
         - INTERVIEW
         - EDITOR
+        - PLAN_POST
       type: string
     KernelAttemptSubmission:
       additionalProperties: false
@@ -21695,7 +21753,7 @@ components:
       additionalProperties: false
       properties:
         capture:
-          $ref: "#/components/schemas/InterviewCapture"
+          $ref: "#/components/schemas/InterviewCaptureRequest"
       required:
         - capture
       type: object
@@ -21902,6 +21960,60 @@ components:
         - $ref: "#/components/schemas/NewsletterTag"
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdOverviewRefreshResponse:
       $ref: "#/components/schemas/PublicationOverview"
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdDraftResponse:
+      allOf:
+        - $ref: "#/components/schemas/PostPlanPost"
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanQuestionsRequest:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. The questions the writer's readers ask, one per line, from `AWAITING_QUESTIONS`.
+      properties:
+        lines:
+          items:
+            maxLength: 300
+            minLength: 1
+            type: string
+          maxItems: 200
+          minItems: 1
+          type: array
+        version:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - version
+        - lines
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanQuestionsResponse:
+      allOf:
+        - $ref: "#/components/schemas/PostPlan"
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanRequest:
+      description: SCHEMA-3.65.0. Start the plan from exactly one of a website address or what the writer sells.
+      oneOf:
+        - additionalProperties: false
+          properties:
+            websiteUrl:
+              description: An https address the service reads.
+              format: uri
+              maxLength: 2000
+              minLength: 1
+              pattern: ^https://
+              type: string
+          required:
+            - websiteUrl
+          type: object
+        - additionalProperties: false
+          properties:
+            offerText:
+              description: What the writer sells, in their words.
+              maxLength: 300
+              minLength: 1
+              type: string
+          required:
+            - offerText
+          type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanResponse:
+      allOf:
+        - $ref: "#/components/schemas/PostPlan"
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdPreviewRetirementResponse:
       additionalProperties: false
       description: The persisted consequence preview a retirement command must quote back. A client never fabricates `consequencePreviewId` or `consequenceDigest` (LOCAL-36 G-17).
@@ -22833,6 +22945,568 @@ components:
         - state
         - name
         - slug
+      type: object
+    PostPlan:
+      additionalProperties: false
+      description: "SCHEMA-3.65.0. The site's post plan: what the writer sells, the questions their readers ask, and one planned post per kept question. One per site. `version` goes back in every write that carries one; a stale `version` is `412 STALE_AGGREGATE_VERSION`. `cadence` is null until the review sets it."
+      properties:
+        cadence:
+          oneOf:
+            - $ref: "#/components/schemas/PostPlanCadence"
+            - type: "null"
+        createdAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        facts:
+          items:
+            $ref: "#/components/schemas/PostPlanFact"
+          maxItems: 120
+          type: array
+        failure:
+          oneOf:
+            - $ref: "#/components/schemas/PostPlanFailure"
+            - type: "null"
+        id:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        offer:
+          $ref: "#/components/schemas/PostPlanOffer"
+        pagesRead:
+          minimum: 0
+          type: integer
+        posts:
+          items:
+            $ref: "#/components/schemas/PostPlanPost"
+          maxItems: 200
+          type: array
+        questions:
+          items:
+            $ref: "#/components/schemas/PostPlanQuestion"
+          maxItems: 200
+          type: array
+        state:
+          $ref: "#/components/schemas/PostPlanState"
+        updatedAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        version:
+          format: int64
+          minimum: 1
+          type: integer
+        websiteUrl:
+          format: uri
+          maxLength: 2000
+          minLength: 1
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - state
+        - version
+        - websiteUrl
+        - offer
+        - facts
+        - pagesRead
+        - cadence
+        - questions
+        - posts
+        - failure
+        - createdAt
+        - updatedAt
+      type: object
+    PostPlanAnswer:
+      additionalProperties: false
+      properties:
+        askId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        suggestionIndex:
+          oneOf:
+            - maximum: 2
+              minimum: 0
+              type: integer
+            - type: "null"
+        text:
+          maxLength: 4000
+          minLength: 1
+          type: string
+      required:
+        - askId
+        - text
+        - suggestionIndex
+      type: object
+    PostPlanAnswerInput:
+      additionalProperties: false
+      properties:
+        askId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        suggestionIndex:
+          description: The suggestion the writer started from.
+          maximum: 2
+          minimum: 0
+          type: integer
+        text:
+          maxLength: 4000
+          minLength: 1
+          type: string
+      required:
+        - askId
+        - text
+      type: object
+    PostPlanAnswers:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. The writer's answers to the asks of one post.
+      properties:
+        answers:
+          items:
+            $ref: "#/components/schemas/PostPlanAnswerInput"
+          maxItems: 10
+          type: array
+      required:
+        - answers
+      type: object
+    PostPlanAsk:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        suggestions:
+          items:
+            $ref: "#/components/schemas/PostPlanSuggestion"
+          maxItems: 3
+          type: array
+        text:
+          maxLength: 500
+          minLength: 1
+          type: string
+      required:
+        - id
+        - text
+        - suggestions
+      type: object
+    PostPlanCadence:
+      additionalProperties: false
+      description: "SCHEMA-3.65.0. When the plan posts: `postsPerWeek` posts on the ISO weekdays in `weekdays` (1 Monday to 7 Sunday, unique, exactly `postsPerWeek` of them), the first on or after `firstDate`."
+      properties:
+        firstDate:
+          format: date
+          pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$
+          type: string
+        postsPerWeek:
+          maximum: 7
+          minimum: 1
+          type: integer
+        weekdays:
+          items:
+            maximum: 7
+            minimum: 1
+            type: integer
+          maxItems: 7
+          minItems: 1
+          type: array
+          uniqueItems: true
+      required:
+        - postsPerWeek
+        - weekdays
+        - firstDate
+      type: object
+    PostPlanCreate:
+      description: SCHEMA-3.65.0. Start the plan from exactly one of a website address or what the writer sells.
+      oneOf:
+        - additionalProperties: false
+          properties:
+            websiteUrl:
+              description: An https address the service reads.
+              format: uri
+              maxLength: 2000
+              minLength: 1
+              pattern: ^https://
+              type: string
+          required:
+            - websiteUrl
+          type: object
+        - additionalProperties: false
+          properties:
+            offerText:
+              description: What the writer sells, in their words.
+              maxLength: 300
+              minLength: 1
+              type: string
+          required:
+            - offerText
+          type: object
+    PostPlanFact:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. One thing the reading found out about what the writer sells.
+      properties:
+        id:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        pageUrl:
+          format: uri
+          maxLength: 2000
+          minLength: 1
+          type:
+            - string
+            - "null"
+        text:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - id
+        - text
+        - pageUrl
+      type: object
+    PostPlanFactInput:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. A fact the writer saves. Leave `id` out for a new fact; a fact left out of the list is removed.
+      properties:
+        id:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        pageUrl:
+          format: uri
+          maxLength: 2000
+          minLength: 1
+          type: string
+        text:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - text
+      type: object
+    PostPlanFailure:
+      additionalProperties: false
+      properties:
+        code:
+          maxLength: 100
+          minLength: 1
+          type: string
+        message:
+          maxLength: 500
+          minLength: 1
+          type: string
+      required:
+        - code
+        - message
+      type: object
+    PostPlanOffer:
+      additionalProperties: false
+      properties:
+        source:
+          description: "`SITE` when read from the website, `TYPED` when the writer typed or edited it."
+          enum:
+            - SITE
+            - TYPED
+          type: string
+        text:
+          maxLength: 300
+          minLength: 1
+          type:
+            - string
+            - "null"
+      required:
+        - text
+        - source
+      type: object
+    PostPlanPolicy:
+      additionalProperties: false
+      description: "SCHEMA-3.65.0. Whether the post plan is available to this publication. `enabled: false` means the feature is off. `modelConfigured: false` means the server has no model backend, so the App uses its own-AI route. `planAllowed: false` means the site's plan may not draft (`requiredTier` is the lowest tier that may). `budgetAvailable: false` means the platform's optional monthly spend cap is reached."
+      properties:
+        budgetAvailable:
+          type: boolean
+        enabled:
+          type: boolean
+        modelConfigured:
+          type: boolean
+        planAllowed:
+          type: boolean
+        quota:
+          $ref: "#/components/schemas/PostPlanQuota"
+        requiredTier:
+          description: "The lowest API tier that includes the post plan: `PRO` (sold as Basic)."
+          enum:
+            - FREE
+            - PRO
+            - BUSINESS
+          type: string
+      required:
+        - enabled
+        - modelConfigured
+        - planAllowed
+        - requiredTier
+        - quota
+        - budgetAvailable
+      type: object
+    PostPlanPost:
+      additionalProperties: false
+      description: "SCHEMA-3.65.0. One planned post. `draft` is present once the writer asked for the draft: its `interviewId` is the interview (capture kind `PLAN`) that writes it. `contentId` is set once the draft was accepted as a post of the site."
+      properties:
+        answers:
+          items:
+            $ref: "#/components/schemas/PostPlanAnswer"
+          maxItems: 10
+          type: array
+        asks:
+          items:
+            $ref: "#/components/schemas/PostPlanAsk"
+          maxItems: 10
+          type: array
+        contentId:
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: "null"
+        draft:
+          oneOf:
+            - additionalProperties: false
+              properties:
+                interviewId:
+                  format: uuid
+                  pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+                  type: string
+                state:
+                  $ref: "#/components/schemas/InterviewState"
+              required:
+                - interviewId
+                - state
+              type: object
+            - type: "null"
+        id:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        plannedDate:
+          oneOf:
+            - description: The day the post is planned for. Null until the cadence is set.
+              format: date
+              pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$
+              type: string
+            - type: "null"
+        position:
+          minimum: 1
+          type: integer
+        state:
+          $ref: "#/components/schemas/PostPlanPostState"
+        title:
+          maxLength: 300
+          minLength: 1
+          type: string
+      required:
+        - id
+        - position
+        - title
+        - plannedDate
+        - state
+        - asks
+        - answers
+        - draft
+        - contentId
+      type: object
+    PostPlanPostState:
+      description: SCHEMA-3.65.0. `QUEUED` (waiting its turn) -> `ASKING` (the asks are being written) -> `NEEDS_ANSWERS` (the writer answers the asks) -> `READY` (answered, not yet drafted) -> `DRAFTING` (an interview is writing it) -> `DRAFT_READY`; `FAILED` is terminal for the post.
+      enum:
+        - QUEUED
+        - ASKING
+        - NEEDS_ANSWERS
+        - READY
+        - DRAFTING
+        - DRAFT_READY
+        - FAILED
+      type: string
+    PostPlanQuestion:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. A question the writer's readers ask. `fate` is `KEPT` when it became a planned post (`postId`) or `DROPPED` (`reason` says why, and the review request can restore it).
+      properties:
+        fate:
+          enum:
+            - KEPT
+            - DROPPED
+          type: string
+        id:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        postId:
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: "null"
+        reason:
+          maxLength: 300
+          minLength: 1
+          type:
+            - string
+            - "null"
+        seq:
+          minimum: 1
+          type: integer
+        text:
+          maxLength: 300
+          minLength: 1
+          type: string
+      required:
+        - id
+        - seq
+        - text
+        - fate
+        - reason
+        - postId
+      type: object
+    PostPlanQuestions:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. The questions the writer's readers ask, one per line, from `AWAITING_QUESTIONS`.
+      properties:
+        lines:
+          items:
+            maxLength: 300
+            minLength: 1
+            type: string
+          maxItems: 200
+          minItems: 1
+          type: array
+        version:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - version
+        - lines
+      type: object
+    PostPlanQuota:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. How many plan-post drafts are left this period (the calendar month). Sibling of the interview quota, which counts a UTC week.
+      properties:
+        limit:
+          format: int64
+          minimum: 0
+          type: integer
+        period:
+          description: The calendar month the allowance counts in, as its first day, `YYYY-MM-DD`
+          format: date
+          pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$
+          type: string
+        remaining:
+          format: int64
+          minimum: 0
+          type: integer
+        renewsAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+          description: The first instant of the next calendar month (UTC), when the allowance comes back
+        used:
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - period
+        - renewsAt
+        - limit
+        - used
+        - remaining
+      type: object
+    PostPlanReading:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. The writer's corrected reading, from `CONFIRM_READING`.
+      properties:
+        facts:
+          items:
+            $ref: "#/components/schemas/PostPlanFactInput"
+          maxItems: 120
+          type: array
+        offerText:
+          maxLength: 300
+          minLength: 1
+          type: string
+        version:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - version
+        - offerText
+        - facts
+      type: object
+    PostPlanReview:
+      additionalProperties: false
+      description: "SCHEMA-3.65.0. The review, from `REVIEWING`: `postIds` are the kept posts in the writer's order, `restoredQuestionIds` the dropped questions the writer wants back, `cadence` when the posts go out."
+      properties:
+        cadence:
+          $ref: "#/components/schemas/PostPlanCadence"
+        postIds:
+          items:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+          maxItems: 200
+          type: array
+          uniqueItems: true
+        restoredQuestionIds:
+          items:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+          maxItems: 200
+          type: array
+          uniqueItems: true
+        version:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - version
+        - postIds
+        - restoredQuestionIds
+        - cadence
+      type: object
+    PostPlanState:
+      description: SCHEMA-3.65.0. `READING` (the site or the typed offer is being read) -> `CONFIRM_READING` (the writer checks what was read) -> `AWAITING_QUESTIONS` (the writer lists the questions their readers ask) -> `REVIEWING` (the writer keeps, drops and orders the planned posts) -> `PLAN_REVIEW` (the writer sets the cadence) -> `ACTIVE`; `FAILED` is terminal (`failure`).
+      enum:
+        - READING
+        - CONFIRM_READING
+        - AWAITING_QUESTIONS
+        - REVIEWING
+        - PLAN_REVIEW
+        - ACTIVE
+        - FAILED
+      type: string
+    PostPlanSuggestion:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. A starting answer for an ask, built from a fact or from an earlier answer (`source.ref` is its id).
+      properties:
+        source:
+          additionalProperties: false
+          properties:
+            kind:
+              enum:
+                - FACT
+                - ANSWER
+              type: string
+            ref:
+              maxLength: 100
+              minLength: 1
+              type: string
+          required:
+            - kind
+            - ref
+          type: object
+        text:
+          maxLength: 4000
+          minLength: 1
+          type: string
+      required:
+        - text
+        - source
       type: object
     PostPlatformAbuseCasesByCommentIdDecideRequest:
       additionalProperties: false
@@ -25876,6 +26550,81 @@ components:
       required:
         - change
       type: object
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdAnswersRequest:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. The writer's answers to the asks of one post.
+      properties:
+        answers:
+          items:
+            $ref: "#/components/schemas/PostPlanAnswerInput"
+          maxItems: 10
+          type: array
+      required:
+        - answers
+      type: object
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdAnswersResponse:
+      allOf:
+        - $ref: "#/components/schemas/PostPlanPost"
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReadingRequest:
+      additionalProperties: false
+      description: SCHEMA-3.65.0. The writer's corrected reading, from `CONFIRM_READING`.
+      properties:
+        facts:
+          items:
+            $ref: "#/components/schemas/PostPlanFactInput"
+          maxItems: 120
+          type: array
+        offerText:
+          maxLength: 300
+          minLength: 1
+          type: string
+        version:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - version
+        - offerText
+        - facts
+      type: object
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReadingResponse:
+      allOf:
+        - $ref: "#/components/schemas/PostPlan"
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReviewRequest:
+      additionalProperties: false
+      description: "SCHEMA-3.65.0. The review, from `REVIEWING`: `postIds` are the kept posts in the writer's order, `restoredQuestionIds` the dropped questions the writer wants back, `cadence` when the posts go out."
+      properties:
+        cadence:
+          $ref: "#/components/schemas/PostPlanCadence"
+        postIds:
+          items:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+          maxItems: 200
+          type: array
+          uniqueItems: true
+        restoredQuestionIds:
+          items:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+          maxItems: 200
+          type: array
+          uniqueItems: true
+        version:
+          format: int64
+          minimum: 1
+          type: integer
+      required:
+        - version
+        - postIds
+        - restoredQuestionIds
+        - cadence
+      type: object
+    PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReviewResponse:
+      allOf:
+        - $ref: "#/components/schemas/PostPlan"
     PutOrganizationsByOrganizationIdPublicationsByPublicationIdSharingSettingsRequest:
       additionalProperties: false
       properties:
@@ -69312,6 +70061,2633 @@ paths:
         - RepositoryChange:REQUESTED -> PLANNED
       x-gala-success-category: protocol
       x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+  /v2/organizations/{organizationId}/publications/{publicationId}/post-plan:
+    delete:
+      description: |
+        Deletes the site's plan with its facts, questions and planned posts, so the writer can start again. Interviews already started from it, and posts already accepted, stay. Deleting a plan that is already gone answers 204 as well.
+      operationId: deleteOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlan
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/XCsrfToken"
+      responses:
+        "204":
+          description: delete the post plan succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+      security:
+        - browserSession: []
+      summary: delete the post plan
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: post-plan-version
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: delete the post plan
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: natural-idempotent-state
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: delete
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+    get:
+      description: |
+        The site's post plan with its facts, questions and planned posts. `404 RESOURCE_NOT_FOUND` when the site has none. Poll it while `state` is `READING`.
+      operationId: getOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlan
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    cadence:
+                      firstDate: "2026-12-21"
+                      postsPerWeek: 2
+                      weekdays:
+                        - 2
+                        - 4
+                    createdAt: "2026-12-15T12:00:00.000Z"
+                    facts:
+                      - id: 018f0000-0000-7000-8000-000000000002
+                        pageUrl: https://example.com/courses
+                        text: Two cohorts a year, twelve seats each
+                    failure: null
+                    id: 018f0000-0000-7000-8000-000000000001
+                    offer:
+                      source: SITE
+                      text: Cohort courses for freelance designers
+                    pagesRead: 6
+                    posts:
+                      - answers: []
+                        asks:
+                          - id: 018f0000-0000-7000-8000-000000000004
+                            suggestions:
+                              - source:
+                                  kind: FACT
+                                  ref: 018f0000-0000-7000-8000-000000000002
+                                text: They wanted to stop answering the same questions by email.
+                            text: What did your last buyer say they were trying to fix?
+                        contentId: null
+                        draft: null
+                        id: 018f0000-0000-7000-8000-000000000003
+                        plannedDate: "2026-12-21"
+                        position: 1
+                        state: NEEDS_ANSWERS
+                        title: How do I know if my course idea will sell?
+                    questions:
+                      - fate: KEPT
+                        id: 018f0000-0000-7000-8000-000000000004
+                        postId: 018f0000-0000-7000-8000-000000000003
+                        reason: null
+                        seq: 1
+                        text: How do I know if my course idea will sell?
+                    state: REVIEWING
+                    updatedAt: "2026-12-15T12:00:00.000Z"
+                    version: 4
+                    websiteUrl: https://example.com
+              schema:
+                $ref: "#/components/schemas/GetOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanResponse"
+          description: read the post plan succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: read the post plan
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Post plan enabled for this deployment and publication
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: post-plan-version
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read the post plan
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - CAPABILITY_UNAVAILABLE
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+    post:
+      description: |
+        Starts the site's plan from exactly one of `websiteUrl` (an https address the service reads) or `offerText` (what the writer sells, typed). Answers `201` with the plan in `READING`; poll `GET .../post-plan` until `CONFIRM_READING` or `FAILED`. One plan per site: `409 INVALID_SOURCE_STATE` when one exists (delete it first). The plan must be `PRO` (sold as Basic) or above: `409 PLAN_REQUIRED` below `PRO`. `503 CAPABILITY_UNAVAILABLE` when the post plan is off.
+      operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlan
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  websiteUrl: https://example.com
+            schema:
+              $ref: "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    cadence: null
+                    createdAt: "2026-12-15T12:00:00.000Z"
+                    facts: []
+                    failure: null
+                    id: 018f0000-0000-7000-8000-000000000001
+                    offer:
+                      source: SITE
+                      text: Cohort courses for freelance designers
+                    pagesRead: 0
+                    posts: []
+                    questions: []
+                    state: READING
+                    updatedAt: "2026-12-15T12:00:00.000Z"
+                    version: 4
+                    websiteUrl: https://example.com
+              schema:
+                $ref: "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanResponse"
+          description: start the post plan succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            Location:
+              $ref: "#/components/headers/Location"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                REQUEST_FIELD_UNKNOWN:
+                  summary: REQUEST_FIELD_UNKNOWN
+                  value:
+                    code: REQUEST_FIELD_UNKNOWN
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: REQUEST_FIELD_UNKNOWN
+                    type: urn:gala:problem:request-field-unknown
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: REQUEST_FIELD_UNKNOWN, VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - REQUEST_FIELD_UNKNOWN
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+                PLAN_REQUIRED:
+                  summary: PLAN_REQUIRED
+                  value:
+                    code: PLAN_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: PLAN_REQUIRED
+                    type: urn:gala:problem:plan-required
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, PLAN_REQUIRED, TRANSFER_PENDING
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+            - PLAN_REQUIRED
+            - TRANSFER_PENDING
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: start the post plan
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Post plan enabled for this deployment and publication
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: post-plan-version
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: start the post plan
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - CAPABILITY_UNAVAILABLE
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - PLAN_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - TRANSFER_PENDING
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - PostPlan:ABSENT
+      x-gala-success-category: create
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+  /v2/organizations/{organizationId}/publications/{publicationId}/post-plan-policy:
+    get:
+      description: |
+        Whether the post plan is available to this publication (`enabled`), whether the server has a model backend (`modelConfigured`; when false the App uses its own-AI route), whether the site's plan may draft (`planAllowed`, `requiredTier`), how many plan-post drafts are left this period (`quota`, the calendar month) and whether the platform's optional monthly spend cap still has room (`budgetAvailable`). `enabled: false` means the feature is off; the App says so and stays usable.
+      operationId: getOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPolicy
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    budgetAvailable: true
+                    enabled: true
+                    modelConfigured: true
+                    planAllowed: true
+                    quota:
+                      limit: 10
+                      period: "2026-12-01"
+                      remaining: 7
+                      renewsAt: "2027-01-01T00:00:00Z"
+                      used: 3
+                    requiredTier: PRO
+              schema:
+                $ref: "#/components/schemas/GetOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPolicyResponse"
+          description: read the post plan policy succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+      security:
+        - browserSession: []
+      summary: read the post plan policy
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: authorization-and-publication-epochs
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read the post plan policy
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+  /v2/organizations/{organizationId}/publications/{publicationId}/post-plan/posts/{postId}/answers:
+    put:
+      description: |
+        Replaces the writer's answers to the asks of one post. `suggestionIndex` names the suggestion (0 to 2) the writer started from. The post becomes `READY` once every ask has an answer. Only while the post is `NEEDS_ANSWERS` or `READY`; `409 INVALID_SOURCE_STATE` otherwise. An `askId` that is not an ask of the post is `400 VALIDATION_FAILED`.
+      operationId: putOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdAnswers
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: postId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  answers:
+                    - askId: 018f0000-0000-7000-8000-000000000004
+                      suggestionIndex: 0
+                      text: They wanted to stop answering the same questions by email.
+            schema:
+              $ref: "#/components/schemas/PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdAnswersRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    answers:
+                      - askId: 018f0000-0000-7000-8000-000000000004
+                        suggestionIndex: 0
+                        text: They wanted to stop answering the same questions by email.
+                    asks:
+                      - id: 018f0000-0000-7000-8000-000000000004
+                        suggestions:
+                          - source:
+                              kind: FACT
+                              ref: 018f0000-0000-7000-8000-000000000002
+                            text: They wanted to stop answering the same questions by email.
+                        text: What did your last buyer say they were trying to fix?
+                    contentId: null
+                    draft: null
+                    id: 018f0000-0000-7000-8000-000000000003
+                    plannedDate: "2026-12-21"
+                    position: 1
+                    state: READY
+                    title: How do I know if my course idea will sell?
+              schema:
+                $ref: "#/components/schemas/PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdAnswersResponse"
+          description: answer the asks of a planned post succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                REQUEST_FIELD_UNKNOWN:
+                  summary: REQUEST_FIELD_UNKNOWN
+                  value:
+                    code: REQUEST_FIELD_UNKNOWN
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: REQUEST_FIELD_UNKNOWN
+                    type: urn:gala:problem:request-field-unknown
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: REQUEST_FIELD_UNKNOWN, VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - REQUEST_FIELD_UNKNOWN
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, TRANSFER_PENDING
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+            - TRANSFER_PENDING
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: answer the asks of a planned post
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Post plan enabled for this deployment and publication
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: post-plan-version
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: answer the asks of a planned post
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - CAPABILITY_UNAVAILABLE
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - TRANSFER_PENDING
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - PostPlanPost:NEEDS_ANSWERS
+        - PostPlanPost:READY
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+  /v2/organizations/{organizationId}/publications/{publicationId}/post-plan/posts/{postId}:draft:
+    post:
+      description: |
+        Starts the interview (capture kind `PLAN`, unit kind `PLAN_POST`) that writes the post from the writer's answers and returns the post in `DRAFTING` with `draft.interviewId`. Only from `READY`; `409 INVALID_SOURCE_STATE` otherwise. Poll `GET .../interviews/{interviewId}` until `DRAFT_READY`. The plan must be `PRO` (sold as Basic) or above: `409 PLAN_REQUIRED`. `429 QUOTA_EXHAUSTED` with `Retry-After` when no draft is left this period; `503 BUDGET_EXHAUSTED` when the platform's optional monthly spend cap is reached; `503 CAPABILITY_UNAVAILABLE` when the post plan is off. `202`.
+      operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdDraft
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: postId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      responses:
+        "202":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    answers: []
+                    asks:
+                      - id: 018f0000-0000-7000-8000-000000000004
+                        suggestions:
+                          - source:
+                              kind: FACT
+                              ref: 018f0000-0000-7000-8000-000000000002
+                            text: They wanted to stop answering the same questions by email.
+                        text: What did your last buyer say they were trying to fix?
+                    contentId: null
+                    draft:
+                      interviewId: 018f0000-0000-7000-8000-000000000005
+                      state: WRITING
+                    id: 018f0000-0000-7000-8000-000000000003
+                    plannedDate: "2026-12-21"
+                    position: 1
+                    state: DRAFTING
+                    title: How do I know if my course idea will sell?
+              schema:
+                $ref: "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdDraftResponse"
+          description: draft a planned post succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+                PLAN_REQUIRED:
+                  summary: PLAN_REQUIRED
+                  value:
+                    code: PLAN_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: PLAN_REQUIRED
+                    type: urn:gala:problem:plan-required
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, PLAN_REQUIRED, TRANSFER_PENDING
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+            - PLAN_REQUIRED
+            - TRANSFER_PENDING
+        "429":
+          content:
+            application/problem+json:
+              examples:
+                QUOTA_EXHAUSTED:
+                  summary: QUOTA_EXHAUSTED
+                  value:
+                    code: QUOTA_EXHAUSTED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 429
+                    title: QUOTA_EXHAUSTED
+                    type: urn:gala:problem:quota-exhausted
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: QUOTA_EXHAUSTED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            Retry-After:
+              $ref: "#/components/headers/RetryAfter"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - QUOTA_EXHAUSTED
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                BUDGET_EXHAUSTED:
+                  summary: BUDGET_EXHAUSTED
+                  value:
+                    code: BUDGET_EXHAUSTED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: BUDGET_EXHAUSTED
+                    type: urn:gala:problem:budget-exhausted
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE, BUDGET_EXHAUSTED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+            - BUDGET_EXHAUSTED
+      security:
+        - browserSession: []
+      summary: draft a planned post
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Post plan enabled for this deployment and publication
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: post-plan-version
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: draft a planned post
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - BUDGET_EXHAUSTED
+        - CAPABILITY_UNAVAILABLE
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - PLAN_REQUIRED
+        - QUOTA_EXHAUSTED
+        - RESOURCE_NOT_FOUND
+        - TRANSFER_PENDING
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - PostPlanPost:READY
+      x-gala-success-category: async
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+  /v2/organizations/{organizationId}/publications/{publicationId}/post-plan/questions:
+    post:
+      description: |
+        Saves the questions the writer's readers ask, one per line, and plans one post per kept question. Only from `AWAITING_QUESTIONS`; moves the plan to `REVIEWING`. A question the planner drops answers `fate: DROPPED` with a `reason`. `412 STALE_AGGREGATE_VERSION` when `version` is not current; `409 INVALID_SOURCE_STATE` from any other state.
+      operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanQuestions
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  lines:
+                    - How do I know if my course idea will sell?
+                    - What should a first cohort cost?
+                  version: 3
+            schema:
+              $ref: "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanQuestionsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    cadence: null
+                    createdAt: "2026-12-15T12:00:00.000Z"
+                    facts:
+                      - id: 018f0000-0000-7000-8000-000000000002
+                        pageUrl: https://example.com/courses
+                        text: Two cohorts a year, twelve seats each
+                    failure: null
+                    id: 018f0000-0000-7000-8000-000000000001
+                    offer:
+                      source: SITE
+                      text: Cohort courses for freelance designers
+                    pagesRead: 6
+                    posts:
+                      - answers: []
+                        asks:
+                          - id: 018f0000-0000-7000-8000-000000000004
+                            suggestions:
+                              - source:
+                                  kind: FACT
+                                  ref: 018f0000-0000-7000-8000-000000000002
+                                text: They wanted to stop answering the same questions by email.
+                            text: What did your last buyer say they were trying to fix?
+                        contentId: null
+                        draft: null
+                        id: 018f0000-0000-7000-8000-000000000003
+                        plannedDate: "2026-12-21"
+                        position: 1
+                        state: NEEDS_ANSWERS
+                        title: How do I know if my course idea will sell?
+                    questions:
+                      - fate: KEPT
+                        id: 018f0000-0000-7000-8000-000000000004
+                        postId: 018f0000-0000-7000-8000-000000000003
+                        reason: null
+                        seq: 1
+                        text: How do I know if my course idea will sell?
+                    state: REVIEWING
+                    updatedAt: "2026-12-15T12:00:00.000Z"
+                    version: 4
+                    websiteUrl: https://example.com
+              schema:
+                $ref: "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanQuestionsResponse"
+          description: send the readers' questions succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                REQUEST_FIELD_UNKNOWN:
+                  summary: REQUEST_FIELD_UNKNOWN
+                  value:
+                    code: REQUEST_FIELD_UNKNOWN
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: REQUEST_FIELD_UNKNOWN
+                    type: urn:gala:problem:request-field-unknown
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: REQUEST_FIELD_UNKNOWN, VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - REQUEST_FIELD_UNKNOWN
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, TRANSFER_PENDING
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+            - TRANSFER_PENDING
+        "412":
+          content:
+            application/problem+json:
+              examples:
+                STALE_AGGREGATE_VERSION:
+                  summary: STALE_AGGREGATE_VERSION
+                  value:
+                    code: STALE_AGGREGATE_VERSION
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 412
+                    title: STALE_AGGREGATE_VERSION
+                    type: urn:gala:problem:stale-aggregate-version
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: STALE_AGGREGATE_VERSION
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - STALE_AGGREGATE_VERSION
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: send the readers' questions
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Post plan enabled for this deployment and publication
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: post-plan-version
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: send the readers' questions
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - CAPABILITY_UNAVAILABLE
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - STALE_AGGREGATE_VERSION
+        - TRANSFER_PENDING
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - PostPlan:AWAITING_QUESTIONS
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+  /v2/organizations/{organizationId}/publications/{publicationId}/post-plan/reading:
+    put:
+      description: |
+        Saves the writer's corrected offer and facts. Only from `CONFIRM_READING`; moves the plan to `AWAITING_QUESTIONS`. `412 STALE_AGGREGATE_VERSION` when `version` is not the plan's current version; `409 INVALID_SOURCE_STATE` from any other state.
+      operationId: putOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReading
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  facts:
+                    - id: 018f0000-0000-7000-8000-000000000002
+                      pageUrl: https://example.com/courses
+                      text: Two cohorts a year, twelve seats each
+                    - text: Alumni get a private channel
+                  offerText: Cohort courses for freelance designers
+                  version: 2
+            schema:
+              $ref: "#/components/schemas/PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReadingRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    cadence: null
+                    createdAt: "2026-12-15T12:00:00.000Z"
+                    facts:
+                      - id: 018f0000-0000-7000-8000-000000000002
+                        pageUrl: https://example.com/courses
+                        text: Two cohorts a year, twelve seats each
+                    failure: null
+                    id: 018f0000-0000-7000-8000-000000000001
+                    offer:
+                      source: SITE
+                      text: Cohort courses for freelance designers
+                    pagesRead: 6
+                    posts: []
+                    questions: []
+                    state: AWAITING_QUESTIONS
+                    updatedAt: "2026-12-15T12:00:00.000Z"
+                    version: 4
+                    websiteUrl: https://example.com
+              schema:
+                $ref: "#/components/schemas/PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReadingResponse"
+          description: confirm what the reading found succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                REQUEST_FIELD_UNKNOWN:
+                  summary: REQUEST_FIELD_UNKNOWN
+                  value:
+                    code: REQUEST_FIELD_UNKNOWN
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: REQUEST_FIELD_UNKNOWN
+                    type: urn:gala:problem:request-field-unknown
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: REQUEST_FIELD_UNKNOWN, VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - REQUEST_FIELD_UNKNOWN
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, TRANSFER_PENDING
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+            - TRANSFER_PENDING
+        "412":
+          content:
+            application/problem+json:
+              examples:
+                STALE_AGGREGATE_VERSION:
+                  summary: STALE_AGGREGATE_VERSION
+                  value:
+                    code: STALE_AGGREGATE_VERSION
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 412
+                    title: STALE_AGGREGATE_VERSION
+                    type: urn:gala:problem:stale-aggregate-version
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: STALE_AGGREGATE_VERSION
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - STALE_AGGREGATE_VERSION
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: confirm what the reading found
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Post plan enabled for this deployment and publication
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: post-plan-version
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: confirm what the reading found
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - CAPABILITY_UNAVAILABLE
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - STALE_AGGREGATE_VERSION
+        - TRANSFER_PENDING
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - PostPlan:CONFIRM_READING
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+  /v2/organizations/{organizationId}/publications/{publicationId}/post-plan/review:
+    put:
+      description: |
+        Saves the writer's review: `postIds` are the kept posts in their order, `restoredQuestionIds` the dropped questions they want back, and `cadence` when the posts go out (`weekdays` are unique ISO weekday numbers, 1 Monday to 7 Sunday, and there are exactly `postsPerWeek` of them). Only from `REVIEWING` or `PLAN_REVIEW`; the plan becomes `ACTIVE` and every post gets its `plannedDate`. `412 STALE_AGGREGATE_VERSION` when `version` is not current; `409 INVALID_SOURCE_STATE` from any other state; `400 VALIDATION_FAILED` for a post or question that is not in the plan or a `weekdays` count that is not `postsPerWeek`.
+      operationId: putOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReview
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  cadence:
+                    firstDate: "2026-12-21"
+                    postsPerWeek: 2
+                    weekdays:
+                      - 2
+                      - 4
+                  postIds:
+                    - 018f0000-0000-7000-8000-000000000003
+                  restoredQuestionIds: []
+                  version: 4
+            schema:
+              $ref: "#/components/schemas/PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReviewRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    cadence:
+                      firstDate: "2026-12-21"
+                      postsPerWeek: 2
+                      weekdays:
+                        - 2
+                        - 4
+                    createdAt: "2026-12-15T12:00:00.000Z"
+                    facts:
+                      - id: 018f0000-0000-7000-8000-000000000002
+                        pageUrl: https://example.com/courses
+                        text: Two cohorts a year, twelve seats each
+                    failure: null
+                    id: 018f0000-0000-7000-8000-000000000001
+                    offer:
+                      source: SITE
+                      text: Cohort courses for freelance designers
+                    pagesRead: 6
+                    posts:
+                      - answers: []
+                        asks:
+                          - id: 018f0000-0000-7000-8000-000000000004
+                            suggestions:
+                              - source:
+                                  kind: FACT
+                                  ref: 018f0000-0000-7000-8000-000000000002
+                                text: They wanted to stop answering the same questions by email.
+                            text: What did your last buyer say they were trying to fix?
+                        contentId: null
+                        draft: null
+                        id: 018f0000-0000-7000-8000-000000000003
+                        plannedDate: "2026-12-21"
+                        position: 1
+                        state: NEEDS_ANSWERS
+                        title: How do I know if my course idea will sell?
+                    questions:
+                      - fate: KEPT
+                        id: 018f0000-0000-7000-8000-000000000004
+                        postId: 018f0000-0000-7000-8000-000000000003
+                        reason: null
+                        seq: 1
+                        text: How do I know if my course idea will sell?
+                    state: ACTIVE
+                    updatedAt: "2026-12-15T12:00:00.000Z"
+                    version: 4
+                    websiteUrl: https://example.com
+              schema:
+                $ref: "#/components/schemas/PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReviewResponse"
+          description: review the planned posts succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                REQUEST_FIELD_UNKNOWN:
+                  summary: REQUEST_FIELD_UNKNOWN
+                  value:
+                    code: REQUEST_FIELD_UNKNOWN
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: REQUEST_FIELD_UNKNOWN
+                    type: urn:gala:problem:request-field-unknown
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: REQUEST_FIELD_UNKNOWN, VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - REQUEST_FIELD_UNKNOWN
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, TRANSFER_PENDING
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+            - TRANSFER_PENDING
+        "412":
+          content:
+            application/problem+json:
+              examples:
+                STALE_AGGREGATE_VERSION:
+                  summary: STALE_AGGREGATE_VERSION
+                  value:
+                    code: STALE_AGGREGATE_VERSION
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 412
+                    title: STALE_AGGREGATE_VERSION
+                    type: urn:gala:problem:stale-aggregate-version
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: STALE_AGGREGATE_VERSION
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - STALE_AGGREGATE_VERSION
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: review the planned posts
+      tags:
+        - post-plan
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Post plan enabled for this deployment and publication
+      x-gala-capability-key: publication.source.write
+      x-gala-concurrency: post-plan-version
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: review the planned posts
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - CAPABILITY_UNAVAILABLE
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - STALE_AGGREGATE_VERSION
+        - TRANSFER_PENDING
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - PostPlan:REVIEWING
+        - PostPlan:PLAN_REVIEW
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
   /v2/organizations/{organizationId}/publications/{publicationId}/publishes:
     post:
       description: |
@@ -108551,6 +111927,7 @@ tags:
   - name: notifications
   - name: organizations
   - name: platform
+  - name: post-plan
   - name: public-interactions
   - name: publication-transfers
   - name: reader

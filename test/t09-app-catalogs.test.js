@@ -113,8 +113,9 @@ test('reviewed source ledgers validate without invented entries', async () => {
   // 3.51.0 adds the two Video routes (62 routes).
   // 3.52.0 adds the two operator Affiliates routes (64 routes).
   // 3.53.0 adds the sequence editor and Webhooks settings routes (66 routes).
+  // 3.65.0 adds the post plan route (67 routes).
   assert.equal(validateAppComponentSource(componentSourceValue).length, 1);
-  assert.equal(validateAppRouteSource(routeSourceValue).length, 66);
+  assert.equal(validateAppRouteSource(routeSourceValue).length, 67);
   const paths = new Set(
     /** @type {JsonObject[]} */ (
       /** @type {JsonObject} */ (routeSourceValue).routes
@@ -178,7 +179,7 @@ test('reviewed source ledgers validate without invented entries', async () => {
   ]) {
     assert.ok(paths.has(path), path);
   }
-  assert.equal(paths.size, 66);
+  assert.equal(paths.size, 67);
 });
 
 test('generated catalogs match the committed projection', async () => {
@@ -218,7 +219,8 @@ test('generated catalogs match the committed projection', async () => {
   // 3.51.0 (reviewed 2026-11-16): the two Video routes (804 to 833).
   // 3.52.0 (reviewed 2026-11-19): the two operator Affiliates routes (833 to 862).
   // 3.53.0 (reviewed 2026-11-22): the sequence editor and Webhooks settings routes (862 to 891).
-  assert.equal(authoredMessageCount, 891);
+  // 3.65.0 (reviewed 2026-12-15): the post plan route (891 to 904).
+  assert.equal(authoredMessageCount, 904);
 });
 
 test('every route references only registered componentIds and contentKeyIds', async () => {
