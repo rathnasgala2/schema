@@ -70478,7 +70478,7 @@ paths:
       x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
     post:
       description: |
-        Starts the site's plan from exactly one of `websiteUrl` (an https address the service reads) or `offerText` (what the writer sells, typed). Answers `201` with the plan in `READING`; poll `GET .../post-plan` until `CONFIRM_READING` or `FAILED`. A plan in `FAILED` cannot be retried: delete it and create again. One plan per site: `409 INVALID_SOURCE_STATE` when one exists (delete it first). The plan must be `PRO` (sold as Basic) or above: `409 PLAN_REQUIRED` below `PRO`. `503 CAPABILITY_UNAVAILABLE` when the post plan is off.
+        Starts the site's plan from exactly one of `websiteUrl` (an https address the service reads) or `offerText` (what the writer sells, typed). Answers `201` with the plan in `READING`; poll `GET .../post-plan` until `CONFIRM_READING` or `FAILED`. A plan in `FAILED` cannot be retried: delete it and create again. One plan per site: `409 INVALID_SOURCE_STATE` when one exists (delete it first). Every tier may start a plan, the free tier too: only drafting a post needs `PRO` (sold as Basic) or above. `503 CAPABILITY_UNAVAILABLE` when the post plan is off.
       operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlan
       parameters:
         - $ref: "#/components/parameters/XCorrelationId"
@@ -70696,19 +70696,6 @@ paths:
                     status: 409
                     title: INVALID_SOURCE_STATE
                     type: urn:gala:problem:invalid-source-state
-                PLAN_REQUIRED:
-                  summary: PLAN_REQUIRED
-                  value:
-                    code: PLAN_REQUIRED
-                    correlationId: 018f0000-0000-7000-8000-000000000001
-                    detail: See the operation contract.
-                    errors: []
-                    retryable: false
-                    schemaId: urn:gala:schema:problem:2.0.0
-                    schemaVersion: 2.0.0
-                    status: 409
-                    title: PLAN_REQUIRED
-                    type: urn:gala:problem:plan-required
                 TRANSFER_PENDING:
                   summary: TRANSFER_PENDING
                   value:
@@ -70724,7 +70711,7 @@ paths:
                     type: urn:gala:problem:transfer-pending
               schema:
                 $ref: "#/components/schemas/Problem"
-          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, PLAN_REQUIRED, TRANSFER_PENDING
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, TRANSFER_PENDING
           headers:
             Cache-Control:
               $ref: "#/components/headers/CacheControlNoStore"
@@ -70733,7 +70720,6 @@ paths:
           x-gala-problem-codes:
             - COMMAND_REPLAY_CONFLICT
             - INVALID_SOURCE_STATE
-            - PLAN_REQUIRED
             - TRANSFER_PENDING
         "503":
           content:
@@ -70782,7 +70768,6 @@ paths:
         - CAPABILITY_UNAVAILABLE
         - COMMAND_REPLAY_CONFLICT
         - INVALID_SOURCE_STATE
-        - PLAN_REQUIRED
         - REQUEST_FIELD_UNKNOWN
         - RESOURCE_NOT_FOUND
         - TRANSFER_PENDING
