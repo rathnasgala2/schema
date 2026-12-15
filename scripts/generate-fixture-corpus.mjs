@@ -2231,7 +2231,28 @@ function rejectedCase(rule, root) {
       },
     };
   }
-  if (keyword === 'uniqueItems') return literal([null, null]);
+  if (keyword === 'uniqueItems') {
+    // Ajv skips the duplicate scan for an array whose items carry an inline
+    // scalar `type`, so two nulls would only draw the type error there while
+    // Networknt also reports the duplicate. Repeat one valid item instead.
+    const items = /** @type {Record<string, unknown>} */ (owner).items;
+    const inlineScalar =
+      items !== null &&
+      typeof items === 'object' &&
+      typeof (/** @type {Record<string, unknown>} */ (items).type) ===
+        'string' &&
+      /** @type {Record<string, unknown>} */ (items).type !== 'array' &&
+      /** @type {Record<string, unknown>} */ (items).type !== 'object';
+    if (inlineScalar) {
+      const item = synthesize(
+        items,
+        root,
+        `${String(rule.schemaPointer)}/items`,
+      );
+      return literal([item, clone(item)]);
+    }
+    return literal([null, null]);
+  }
   if (keyword === 'pattern') {
     return literal(
       invalidPatternValue(String(rule.ruleValue), String(rule.schemaPointer)),

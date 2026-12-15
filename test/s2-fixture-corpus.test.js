@@ -523,7 +523,12 @@ test('legacy generated fixtures remain byte-exact outside the S2 subtree', async
     // Unreleased (reviewed 2026-12-06): the build input's optional
     // `formerNames` of a normalized author regenerated the build-input
     // fixtures and the manifest; no file added or removed (912).
-    '239a8444801a255abde9b81b7bdb27175bee5f9f28938f2c91bb0f8d23aa145b',
+    //
+    // 3.64.0 follow-up (reviewed 2026-12-15): the uniqueItems rejection case
+    // for an array with an inline string item type (`embeds.allowedOrigins`)
+    // now repeats one valid item instead of two nulls, so the two validators
+    // agree; two cases files changed, no file added or removed (944).
+    '1b8b8af6649b3ba25e610cd42f509b250ca013313405f2907a60897bd4715a68',
   );
 });
 
