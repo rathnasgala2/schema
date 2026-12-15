@@ -2314,6 +2314,70 @@ test('workload unions carry explicit discriminator mappings a generated model ca
   }
 });
 
+test('SCHEMA-3.65.1: the publication newsletter is two named variants discriminated on mode', async () => {
+  const { bundle } = await readProjections();
+  const union = /** @type {JsonObject} */ (
+    bundle.components.schemas.PortablePublicationNewsletter
+  );
+  assert.equal(union.discriminator?.propertyName, 'mode');
+  assert.deepEqual(union.discriminator.mapping, {
+    galascribe: '#/components/schemas/PortablePublicationNewsletterGalascribe',
+    link: '#/components/schemas/PortablePublicationNewsletterLink',
+  });
+  // Every member is a bare component reference, so a client generator can name
+  // each variant (an inline member becomes an unnamed `OneOf` class).
+  for (const member of /** @type {JsonObject[]} */ (union.oneOf)) {
+    assert.deepEqual(Object.keys(member), ['$ref']);
+  }
+  assert.deepEqual(
+    Object.values(union.discriminator.mapping).sort(),
+    /** @type {JsonObject[]} */ (union.oneOf)
+      .map((member) => member.$ref)
+      .sort(),
+  );
+  const link = bundle.components.schemas.PortablePublicationNewsletterLink;
+  const galascribe =
+    bundle.components.schemas.PortablePublicationNewsletterGalascribe;
+  assert.equal(schemaConstant(link.properties.mode), 'link');
+  assert.equal(schemaConstant(galascribe.properties.mode), 'galascribe');
+  // `mode` stays optional in link mode: a file without it is still valid.
+  assert.equal(link.required.includes('mode'), false);
+  assert.equal(galascribe.required.includes('mode'), true);
+  const linkBody = {
+    url: 'https://news.example.com/',
+    title: 'Subscribe',
+    text: 'New posts by email.',
+  };
+  const galascribeBody = {
+    mode: 'galascribe',
+    title: 'Subscribe',
+    text: 'New posts by email.',
+    emailContent: 'card',
+    replyToOwner: false,
+  };
+  const validateLink = await compileResolvedSchema(bundle, {
+    $ref: union.discriminator.mapping.link,
+  });
+  const validateGalascribe = await compileResolvedSchema(bundle, {
+    $ref: union.discriminator.mapping.galascribe,
+  });
+  /** @type {Array<[string, JsonObject, [boolean, boolean]]>} */
+  const cases = [
+    ['mode galascribe', galascribeBody, [false, true]],
+    ['mode link', { ...linkBody, mode: 'link' }, [true, false]],
+    ['no mode (means link)', linkBody, [true, false]],
+  ];
+  for (const [label, value, [asLink, asGalascribe]] of cases) {
+    assert.equal(validateLink(value), asLink, `${label}: link variant`);
+    assert.equal(
+      validateGalascribe(value),
+      asGalascribe,
+      `${label}: galascribe variant`,
+    );
+  }
+  assert.match(String(union.description), /absent/u);
+});
+
 test('repository-change summaries carry an optional closed GitHub pull-request projection', async () => {
   const { bundle } = await readProjections();
   const summary = bundle.components.schemas.RepositoryChangeSummary;

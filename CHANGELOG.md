@@ -8,6 +8,40 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.65.1] - 2026-12-15
+
+A patch for client generators. `PortablePublicationNewsletter` (the `newsletter`
+member of `gala/publication.json`, in the publication document the preview
+context returns) was a `oneOf` of two inline objects with no discriminator. A
+generator turned it into an empty marker interface plus the unnamed classes
+`PortablePublicationNewsletterOneOf` and `PortablePublicationNewsletterOneOf1`,
+and a Jackson client could not read it. The union is now flat and named, as the
+post action is: `$defs/newsletterLink` and `$defs/newsletterGalascribe`, with
+`newsletter` a `oneOf` of the two. The OpenAPI bundle names them
+`PortablePublicationNewsletterLink` and
+`PortablePublicationNewsletterGalascribe` and carries
+`discriminator: { propertyName: mode, mapping: { link, galascribe } }`. No
+instance changes: the same documents validate and the same diagnostics are
+reported, and the wire format is the same.
+
+Consumers: the generated classes `PortablePublicationNewsletterOneOf` and
+`PortablePublicationNewsletterOneOf1` are gone; use
+`PortablePublicationNewsletterLink` and
+`PortablePublicationNewsletterGalascribe`. An absent `mode` still means link
+mode (every file written before 3.22 has no `mode`), and `mode` stays optional
+in the link variant. OpenAPI 3.1 has no default mapping and the Spring generator
+emits no `defaultImpl`, so a Jackson client reads `mode: "link"` and
+`mode: "galascribe"` from the generated `@JsonTypeInfo` but must still treat an
+absent `mode` as link on its own. The `typescript-fetch` reader returns an
+object without `mode` unchanged, which has the link shape.
+
+### Changed
+
+- `PortablePublicationNewsletter` is a discriminated `oneOf` of the named
+  `PortablePublicationNewsletterLink` and
+  `PortablePublicationNewsletterGalascribe` (no member added, removed or
+  re-typed).
+
 ## [3.65.0] - 2026-12-15
 
 The contract for the post plan: a writer tells the service what they sell (or
@@ -5043,7 +5077,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.65.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.65.1...HEAD
+[3.65.1]: https://github.com/rathnasgala2/schema/compare/v3.65.0...v3.65.1
 [3.65.0]: https://github.com/rathnasgala2/schema/compare/v3.64.0...v3.65.0
 [3.64.0]: https://github.com/rathnasgala2/schema/compare/v3.63.0...v3.64.0
 [3.63.0]: https://github.com/rathnasgala2/schema/compare/v3.62.0...v3.63.0

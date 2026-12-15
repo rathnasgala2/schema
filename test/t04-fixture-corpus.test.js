@@ -144,7 +144,9 @@ const T03_SCHEMA_HASHES = {
     // Unreleased (reviewed 2026-12-06): the normalized author's optional `formerNames` (an author's earlier display names, newest last). Additive.
     //
     // 3.64.0 (reviewed 2026-12-15): the normalized publication's optional embeds, the content record's optional social and embed, and the modules.ads selection (new $defs/embeds, contentSocial, contentEmbed, adsConfig). Additive.
-    '5c86042bb67de6d55530213cea86cf99cab4ef7b6ded394e695f1678a7dd9cdc',
+    //
+    // 3.65.1 (reviewed 2026-12-15): the newsletter union is flattened into named definitions (newsletterLink, newsletterGalascribe). No instance changes.
+    'a809a1cc203d001ac62559969a8f04bda43c520c27627f3cc43ea7da40608379',
   'content-frontmatter':
     // SCHEMA-3.3.0: kind admits edition, with the closed edition block
     // required exactly when kind is edition (new $defs/contentEdition).
@@ -242,7 +244,9 @@ const T03_SCHEMA_HASHES = {
     // 3.56.1 (reviewed 2026-11-26): the post action union is flattened into named definitions (postActionFollow, postActionNewsletter, postActionLink, postActionNone). No instance changes.
     //
     // 3.64.0 (reviewed 2026-12-15): the optional embeds member (new $defs/embeds). Additive.
-    '331a69e205abdbd17c342895ad20c357816a4f24e1b000ac50b2b8db38793b27',
+    //
+    // 3.65.1 (reviewed 2026-12-15): the newsletter union is flattened into named definitions (newsletterLink, newsletterGalascribe). No instance changes.
+    'a3ccc62357ae231cc7d93796f4a89695ee994bd6f79fb19f24a8a8691d463d82',
   repository:
     'f641eac15252642b225e0ee58bea4f83d4cf7d706929dfff9148dfdaa0788486',
   'template-composition':

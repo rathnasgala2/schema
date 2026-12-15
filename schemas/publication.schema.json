@@ -296,67 +296,69 @@
       },
       "additionalProperties": false
     },
-    "newsletter": {
-      "description": "SCHEMA-3.22.0: the newsletter panel. Link mode (`mode` absent or `link`) sends readers to the author's own newsletter at `url`; Galascribe mode (`mode: \"galascribe\"`) collects and mails subscribers itself. An absent `newsletter` member means the panel is off.",
-      "oneOf": [
-        {
-          "type": "object",
-          "required": ["url", "title", "text"],
-          "properties": {
-            "mode": { "const": "link" },
-            "url": { "$ref": "#/$defs/urlHttps" },
-            "title": { "$ref": "#/$defs/plainLabel" },
-            "text": {
-              "$ref": "#/$defs/plainText",
-              "x-gala-graphemeLength": { "minimum": 1, "maximum": 300 }
-            }
-          },
-          "additionalProperties": false,
-          "description": "Link mode: the panel links to an external newsletter. `mode` is optional and `link` when present, so a 3.21 publication still validates."
-        },
-        {
-          "type": "object",
-          "required": ["mode", "title", "text", "emailContent", "replyToOwner"],
-          "properties": {
-            "mode": { "const": "galascribe" },
-            "title": { "$ref": "#/$defs/plainLabel" },
-            "text": {
-              "$ref": "#/$defs/plainText",
-              "x-gala-graphemeLength": { "minimum": 1, "maximum": 300 }
-            },
-            "emailContent": {
-              "enum": ["card", "full"],
-              "description": "`card` mails the post title, description, image and a Read the post button; the template renders no email fragment. `full` mails the whole post: for each published post the template renders an email-safe HTML fragment at `/_gala/email/<content id>.html` (`<content id>` is the post's front-matter `id`; absolute URLs and inline-safe markup only; `noindex`; absent from the sitemap, the feeds, the search index and the llms files), which the API fetches after the generation is certified live."
-            },
-            "replyToOwner": {
-              "type": "boolean",
-              "description": "When true, subscribers' replies go to the site owner's contact email; when false the emails carry no Reply-To."
-            },
-            "welcome": {
-              "type": "object",
-              "required": ["subject", "body"],
-              "properties": {
-                "subject": {
-                  "$ref": "#/$defs/plainText",
-                  "x-gala-graphemeLength": { "minimum": 1, "maximum": 120 },
-                  "pattern": "^[^\\r\\n\\u2028\\u2029]+$"
-                },
-                "body": {
-                  "$ref": "#/$defs/plainText",
-                  "x-gala-graphemeLength": { "minimum": 1, "maximum": 2000 }
-                }
-              },
-              "additionalProperties": false,
-              "description": "SCHEMA-3.32.0: the welcome email mailed once to a new subscriber after they confirm. `subject` is one line (no line break) of 1 to 120 graphemes; `body` is plain text of 1 to 2000 graphemes. An absent `welcome` member means no welcome email."
-            },
-            "afterSignupUrl": {
-              "$ref": "#/$defs/urlHttps",
-              "description": "SCHEMA-3.32.0: where the subscriber is sent after they confirm. It must be an https URL; the API applies its own open-redirect rules. An absent member shows the Galascribe confirmation page."
-            }
-          },
-          "additionalProperties": false,
-          "description": "Galascribe mode: the panel is an email field and a Subscribe button. `title` and `text` are the panel heading and sentence; there is no `url`. The API refuses to turn this mode on until the site owner has a postal address in their Account."
+    "newsletterLink": {
+      "type": "object",
+      "required": ["url", "title", "text"],
+      "properties": {
+        "mode": { "const": "link" },
+        "url": { "$ref": "#/$defs/urlHttps" },
+        "title": { "$ref": "#/$defs/plainLabel" },
+        "text": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 300 }
         }
+      },
+      "additionalProperties": false,
+      "description": "Link mode: the panel links to an external newsletter. `mode` is optional and `link` when present, so a 3.21 publication still validates."
+    },
+    "newsletterGalascribe": {
+      "type": "object",
+      "required": ["mode", "title", "text", "emailContent", "replyToOwner"],
+      "properties": {
+        "mode": { "const": "galascribe" },
+        "title": { "$ref": "#/$defs/plainLabel" },
+        "text": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 300 }
+        },
+        "emailContent": {
+          "enum": ["card", "full"],
+          "description": "`card` mails the post title, description, image and a Read the post button; the template renders no email fragment. `full` mails the whole post: for each published post the template renders an email-safe HTML fragment at `/_gala/email/<content id>.html` (`<content id>` is the post's front-matter `id`; absolute URLs and inline-safe markup only; `noindex`; absent from the sitemap, the feeds, the search index and the llms files), which the API fetches after the generation is certified live."
+        },
+        "replyToOwner": {
+          "type": "boolean",
+          "description": "When true, subscribers' replies go to the site owner's contact email; when false the emails carry no Reply-To."
+        },
+        "welcome": {
+          "type": "object",
+          "required": ["subject", "body"],
+          "properties": {
+            "subject": {
+              "$ref": "#/$defs/plainText",
+              "x-gala-graphemeLength": { "minimum": 1, "maximum": 120 },
+              "pattern": "^[^\\r\\n\\u2028\\u2029]+$"
+            },
+            "body": {
+              "$ref": "#/$defs/plainText",
+              "x-gala-graphemeLength": { "minimum": 1, "maximum": 2000 }
+            }
+          },
+          "additionalProperties": false,
+          "description": "SCHEMA-3.32.0: the welcome email mailed once to a new subscriber after they confirm. `subject` is one line (no line break) of 1 to 120 graphemes; `body` is plain text of 1 to 2000 graphemes. An absent `welcome` member means no welcome email."
+        },
+        "afterSignupUrl": {
+          "$ref": "#/$defs/urlHttps",
+          "description": "SCHEMA-3.32.0: where the subscriber is sent after they confirm. It must be an https URL; the API applies its own open-redirect rules. An absent member shows the Galascribe confirmation page."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Galascribe mode: the panel is an email field and a Subscribe button. `title` and `text` are the panel heading and sentence; there is no `url`. The API refuses to turn this mode on until the site owner has a postal address in their Account."
+    },
+    "newsletter": {
+      "description": "SCHEMA-3.22.0: the newsletter panel. Link mode (`mode` absent or `link`) sends readers to the author's own newsletter at `url`; Galascribe mode (`mode: \"galascribe\"`) collects and mails subscribers itself. An absent `newsletter` member means the panel is off. SCHEMA-3.65.1: the union is flat, one `oneOf` of the two named definitions `newsletterLink` and `newsletterGalascribe`, so a client generator can name both variants.",
+      "oneOf": [
+        { "$ref": "#/$defs/newsletterLink" },
+        { "$ref": "#/$defs/newsletterGalascribe" }
       ]
     },
     "postActionUrl": {

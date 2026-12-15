@@ -434,72 +434,73 @@ export function createRecommendationsMember({ ref, arrayOf }) {
  * @param {Function} language.ref local-definition reference constructor
  * @param {Function} language.closedObject closed-object constructor
  * @param {Function} language.graphemeBound grapheme-bound constructor
- * @returns {Record<string, unknown>} newsletter union schema
+ * @returns {Record<string, unknown>} the `newsletterLink`, `newsletterGalascribe` and `newsletter` definitions
  */
-export function createNewsletterDefinition({
+export function createNewsletterDefinitions({
   ref,
   closedObject,
   graphemeBound,
 }) {
   return {
-    description:
-      'SCHEMA-3.22.0: the newsletter panel. Link mode (`mode` absent or `link`) sends readers to the author\'s own newsletter at `url`; Galascribe mode (`mode: "galascribe"`) collects and mails subscribers itself. An absent `newsletter` member means the panel is off.',
-    oneOf: [
-      closedObject(
-        {
-          mode: { const: 'link' },
-          url: ref('urlHttps'),
-          title: ref('plainLabel'),
-          text: graphemeBound(ref('plainText'), 1, 300),
-        },
-        ['url', 'title', 'text'],
-        {
+    newsletterLink: closedObject(
+      {
+        mode: { const: 'link' },
+        url: ref('urlHttps'),
+        title: ref('plainLabel'),
+        text: graphemeBound(ref('plainText'), 1, 300),
+      },
+      ['url', 'title', 'text'],
+      {
+        description:
+          'Link mode: the panel links to an external newsletter. `mode` is optional and `link` when present, so a 3.21 publication still validates.',
+      },
+    ),
+    newsletterGalascribe: closedObject(
+      {
+        mode: { const: 'galascribe' },
+        title: ref('plainLabel'),
+        text: graphemeBound(ref('plainText'), 1, 300),
+        emailContent: {
+          enum: ['card', 'full'],
           description:
-            'Link mode: the panel links to an external newsletter. `mode` is optional and `link` when present, so a 3.21 publication still validates.',
+            "`card` mails the post title, description, image and a Read the post button; the template renders no email fragment. `full` mails the whole post: for each published post the template renders an email-safe HTML fragment at `/_gala/email/<content id>.html` (`<content id>` is the post's front-matter `id`; absolute URLs and inline-safe markup only; `noindex`; absent from the sitemap, the feeds, the search index and the llms files), which the API fetches after the generation is certified live.",
         },
-      ),
-      closedObject(
-        {
-          mode: { const: 'galascribe' },
-          title: ref('plainLabel'),
-          text: graphemeBound(ref('plainText'), 1, 300),
-          emailContent: {
-            enum: ['card', 'full'],
-            description:
-              "`card` mails the post title, description, image and a Read the post button; the template renders no email fragment. `full` mails the whole post: for each published post the template renders an email-safe HTML fragment at `/_gala/email/<content id>.html` (`<content id>` is the post's front-matter `id`; absolute URLs and inline-safe markup only; `noindex`; absent from the sitemap, the feeds, the search index and the llms files), which the API fetches after the generation is certified live.",
-          },
-          replyToOwner: {
-            type: 'boolean',
-            description:
-              "When true, subscribers' replies go to the site owner's contact email; when false the emails carry no Reply-To.",
-          },
-          welcome: closedObject(
-            {
-              subject: {
-                ...graphemeBound(ref('plainText'), 1, 120),
-                pattern: '^[^\\r\\n\\u2028\\u2029]+$',
-              },
-              body: graphemeBound(ref('plainText'), 1, 2000),
-            },
-            ['subject', 'body'],
-            {
-              description:
-                'SCHEMA-3.32.0: the welcome email mailed once to a new subscriber after they confirm. `subject` is one line (no line break) of 1 to 120 graphemes; `body` is plain text of 1 to 2000 graphemes. An absent `welcome` member means no welcome email.',
-            },
-          ),
-          afterSignupUrl: {
-            ...ref('urlHttps'),
-            description:
-              'SCHEMA-3.32.0: where the subscriber is sent after they confirm. It must be an https URL; the API applies its own open-redirect rules. An absent member shows the Galascribe confirmation page.',
-          },
-        },
-        ['mode', 'title', 'text', 'emailContent', 'replyToOwner'],
-        {
+        replyToOwner: {
+          type: 'boolean',
           description:
-            'Galascribe mode: the panel is an email field and a Subscribe button. `title` and `text` are the panel heading and sentence; there is no `url`. The API refuses to turn this mode on until the site owner has a postal address in their Account.',
+            "When true, subscribers' replies go to the site owner's contact email; when false the emails carry no Reply-To.",
         },
-      ),
-    ],
+        welcome: closedObject(
+          {
+            subject: {
+              ...graphemeBound(ref('plainText'), 1, 120),
+              pattern: '^[^\\r\\n\\u2028\\u2029]+$',
+            },
+            body: graphemeBound(ref('plainText'), 1, 2000),
+          },
+          ['subject', 'body'],
+          {
+            description:
+              'SCHEMA-3.32.0: the welcome email mailed once to a new subscriber after they confirm. `subject` is one line (no line break) of 1 to 120 graphemes; `body` is plain text of 1 to 2000 graphemes. An absent `welcome` member means no welcome email.',
+          },
+        ),
+        afterSignupUrl: {
+          ...ref('urlHttps'),
+          description:
+            'SCHEMA-3.32.0: where the subscriber is sent after they confirm. It must be an https URL; the API applies its own open-redirect rules. An absent member shows the Galascribe confirmation page.',
+        },
+      },
+      ['mode', 'title', 'text', 'emailContent', 'replyToOwner'],
+      {
+        description:
+          'Galascribe mode: the panel is an email field and a Subscribe button. `title` and `text` are the panel heading and sentence; there is no `url`. The API refuses to turn this mode on until the site owner has a postal address in their Account.',
+      },
+    ),
+    newsletter: {
+      description:
+        'SCHEMA-3.22.0: the newsletter panel. Link mode (`mode` absent or `link`) sends readers to the author\'s own newsletter at `url`; Galascribe mode (`mode: "galascribe"`) collects and mails subscribers itself. An absent `newsletter` member means the panel is off. SCHEMA-3.65.1: the union is flat, one `oneOf` of the two named definitions `newsletterLink` and `newsletterGalascribe`, so a client generator can name both variants.',
+      oneOf: [ref('newsletterLink'), ref('newsletterGalascribe')],
+    },
   };
 }
 
@@ -3009,7 +3010,7 @@ export function createCompositionBuildSchemas(language) {
         recommendation: createRecommendationDefinition(language),
         localizedAuthor,
         publicationNormalized,
-        newsletter: createNewsletterDefinition(language),
+        ...createNewsletterDefinitions(language),
         resolvedSharing: createResolvedSharingDefinition(language),
         listing: createListingDefinition(language),
         aiRights: createAiRightsDefinition(language),

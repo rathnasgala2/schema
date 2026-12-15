@@ -1287,6 +1287,7 @@ async function bundleExternalSchemaReferences(openApiDocument) {
     ...externalComponents,
   };
   addPostActionDiscriminators(document);
+  addNewsletterDiscriminator(document);
   return document;
 }
 
@@ -1339,6 +1340,41 @@ function addPostActionDiscriminators(document) {
     Object.values(schema).forEach(visit);
   }
   visit(schemas);
+}
+
+/**
+ * SCHEMA-3.65.1: give the newsletter union an OpenAPI `discriminator` on
+ * `mode` with an explicit mapping (`link` and `galascribe`), so client
+ * generators emit two named variants and dispatch by `mode` instead of an
+ * unnamed marker type with `OneOf` classes. The keyword is added to the
+ * OpenAPI bundle only. The link variant keeps `mode` optional (an absent `mode`
+ * means link, so every file written before 3.22 stays valid); OpenAPI 3.1 has
+ * no default mapping, so a consumer must still read an absent `mode` as `link`.
+ *
+ * @param {JsonObject} document bundled OpenAPI document
+ * @returns {void}
+ */
+function addNewsletterDiscriminator(document) {
+  const schemas = /** @type {Record<string, JsonObject>} */ (
+    document.components.schemas
+  );
+  const union = schemas.PortablePublicationNewsletter;
+  if (!Array.isArray(union?.oneOf)) {
+    throw new Error('PortablePublicationNewsletter is not a union');
+  }
+  /** @type {Record<string, string>} */
+  const mapping = {};
+  for (const member of union.oneOf) {
+    const reference = String(member?.$ref ?? '');
+    const mode =
+      schemas[reference.replace('#/components/schemas/', '')]?.properties
+        ?.mode?.['x-gala-const'];
+    if (typeof mode !== 'string') {
+      throw new Error(`Newsletter variant ${reference} has no constant mode`);
+    }
+    mapping[mode] = reference;
+  }
+  union.discriminator = { mapping, propertyName: 'mode' };
 }
 
 /**

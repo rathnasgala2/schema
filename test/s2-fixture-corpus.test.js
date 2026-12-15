@@ -528,7 +528,9 @@ test('legacy generated fixtures remain byte-exact outside the S2 subtree', async
     // for an array with an inline string item type (`embeds.allowedOrigins`)
     // now repeats one valid item instead of two nulls, so the two validators
     // agree; two cases files changed, no file added or removed (944).
-    '1b8b8af6649b3ba25e610cd42f509b250ca013313405f2907a60897bd4715a68',
+    //
+    // 3.65.1 (reviewed 2026-12-15): the flattened newsletter union regenerated the schema-rule fixtures and the manifest; no file added or removed (944).
+    '010b508a42768a83858dd471ad506b1096fe00c2311f1d5f30aea6104457304b',
   );
 });
 

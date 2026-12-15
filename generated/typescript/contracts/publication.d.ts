@@ -63,24 +63,27 @@ export type PublicationListing = Readonly<{
 }>;
 
 export type PublicationNewsletter =
-  | Readonly<{
-      readonly afterSignupUrl?: PublicationUrlHttps;
-      readonly emailContent: 'card' | 'full';
-      readonly mode: 'galascribe';
-      readonly replyToOwner: boolean;
-      readonly text: PublicationPlainText;
-      readonly title: PublicationPlainLabel;
-      readonly welcome?: Readonly<{
-        readonly body: PublicationPlainText;
-        readonly subject: PublicationPlainText;
-      }>;
-    }>
-  | Readonly<{
-      readonly mode?: 'link';
-      readonly text: PublicationPlainText;
-      readonly title: PublicationPlainLabel;
-      readonly url: PublicationUrlHttps;
-    }>;
+  PublicationNewsletterGalascribe | PublicationNewsletterLink;
+
+export type PublicationNewsletterGalascribe = Readonly<{
+  readonly afterSignupUrl?: PublicationUrlHttps;
+  readonly emailContent: 'card' | 'full';
+  readonly mode: 'galascribe';
+  readonly replyToOwner: boolean;
+  readonly text: PublicationPlainText;
+  readonly title: PublicationPlainLabel;
+  readonly welcome?: Readonly<{
+    readonly body: PublicationPlainText;
+    readonly subject: PublicationPlainText;
+  }>;
+}>;
+
+export type PublicationNewsletterLink = Readonly<{
+  readonly mode?: 'link';
+  readonly text: PublicationPlainText;
+  readonly title: PublicationPlainLabel;
+  readonly url: PublicationUrlHttps;
+}>;
 
 export type PublicationPackageExact = string;
 

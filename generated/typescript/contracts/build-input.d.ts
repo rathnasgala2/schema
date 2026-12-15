@@ -366,24 +366,27 @@ export type BuildInputNavigationNormalized = Readonly<{
 }>;
 
 export type BuildInputNewsletter =
-  | Readonly<{
-      readonly afterSignupUrl?: BuildInputUrlHttps;
-      readonly emailContent: 'card' | 'full';
-      readonly mode: 'galascribe';
-      readonly replyToOwner: boolean;
-      readonly text: BuildInputPlainText;
-      readonly title: BuildInputPlainLabel;
-      readonly welcome?: Readonly<{
-        readonly body: BuildInputPlainText;
-        readonly subject: BuildInputPlainText;
-      }>;
-    }>
-  | Readonly<{
-      readonly mode?: 'link';
-      readonly text: BuildInputPlainText;
-      readonly title: BuildInputPlainLabel;
-      readonly url: BuildInputUrlHttps;
-    }>;
+  BuildInputNewsletterGalascribe | BuildInputNewsletterLink;
+
+export type BuildInputNewsletterGalascribe = Readonly<{
+  readonly afterSignupUrl?: BuildInputUrlHttps;
+  readonly emailContent: 'card' | 'full';
+  readonly mode: 'galascribe';
+  readonly replyToOwner: boolean;
+  readonly text: BuildInputPlainText;
+  readonly title: BuildInputPlainLabel;
+  readonly welcome?: Readonly<{
+    readonly body: BuildInputPlainText;
+    readonly subject: BuildInputPlainText;
+  }>;
+}>;
+
+export type BuildInputNewsletterLink = Readonly<{
+  readonly mode?: 'link';
+  readonly text: BuildInputPlainText;
+  readonly title: BuildInputPlainLabel;
+  readonly url: BuildInputUrlHttps;
+}>;
 
 export type BuildInputNormalizedSource =
   | Readonly<{
