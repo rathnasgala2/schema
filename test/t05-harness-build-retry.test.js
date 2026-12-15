@@ -41,10 +41,13 @@ test('a transient failure is retried with a growing pause and reports the winnin
     { status: 1, output: RATE_LIMITED },
     { status: 0, output: '' },
   ];
+  /** @type {number[]} */
   const pauses = [];
+  /** @type {string[]} */
   const lines = [];
   const result = runHarnessBuildWithRetry({
-    run: () => outcomes.shift(),
+    run: () =>
+      outcomes.shift() ?? { status: 1, output: 'unexpected extra attempt' },
     sleep: (ms) => pauses.push(ms),
     log: (line) => lines.push(line),
   });
