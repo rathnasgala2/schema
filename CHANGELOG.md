@@ -65,6 +65,10 @@ operations, one new problem code (`PATH_INVALID`), no new capability.
   (`postOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettings`):
   creates an author from `{ displayName }` and answers the new author as the
   author settings read shows it (`SiteAuthor`, with `id`).
+- App route catalog: the ads settings pair is bound to Settings and the ads
+  settings read to Domain; the author create to Settings and Posts (import);
+  Posts also binds the preview-context read, the content change plan, the change
+  read and the change confirm that the import dialog calls.
 
 ## [3.63.0] - 2026-12-13
 
