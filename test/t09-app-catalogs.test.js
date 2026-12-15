@@ -497,7 +497,6 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdMenuLinks',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdOverview',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdPostActionSettings',
-    'getOrganizationsByOrganizationIdPublicationsByPublicationIdRepositoryChanges',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdSiteHostingCheck',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdTransfersByTransferId',
     'getPlatformAssistanceRequests',
