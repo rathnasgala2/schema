@@ -194,7 +194,9 @@ paths:
       description: >
         The site's post plan with its facts, questions and planned posts. `404
         RESOURCE_NOT_FOUND` when the site has none. Poll it while `state` is
-        `READING`.
+        `READING` or `REVIEWING`. A non-null `failure` can accompany
+        `AWAITING_QUESTIONS` (the review failed; the uploaded lines are kept)
+        and, on a post, `QUEUED` or `READY`.
       operationId: getOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlan
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -223,7 +225,7 @@ paths:
                   summary: Nominal successful response
                   value:
                     id: 018f0000-0000-7000-8000-000000000001
-                    state: REVIEWING
+                    state: PLAN_REVIEW
                     version: 4
                     websiteUrl: https://example.com
                     offer: &a1
@@ -268,6 +270,7 @@ paths:
                         answers: &a7 []
                         draft: null
                         contentId: null
+                        failure: null
                     failure: null
                     createdAt: 2026-12-15T12:00:00.000Z
                     updatedAt: 2026-12-15T12:00:00.000Z
@@ -446,10 +449,11 @@ paths:
         Starts the site's plan from exactly one of `websiteUrl` (an https
         address the service reads) or `offerText` (what the writer sells,
         typed). Answers `201` with the plan in `READING`; poll `GET
-        .../post-plan` until `CONFIRM_READING` or `FAILED`. One plan per site:
-        `409 INVALID_SOURCE_STATE` when one exists (delete it first). The plan
-        must be `PRO` (sold as Basic) or above: `409 PLAN_REQUIRED` below `PRO`.
-        `503 CAPABILITY_UNAVAILABLE` when the post plan is off.
+        .../post-plan` until `CONFIRM_READING` or `FAILED`. A plan in `FAILED`
+        cannot be retried: delete it and create again. One plan per site: `409
+        INVALID_SOURCE_STATE` when one exists (delete it first). The plan must
+        be `PRO` (sold as Basic) or above: `409 PLAN_REQUIRED` below `PRO`. `503
+        CAPABILITY_UNAVAILABLE` when the post plan is off.
       operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlan
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -770,9 +774,10 @@ paths:
     delete:
       description: >
         Deletes the site's plan with its facts, questions and planned posts, so
-        the writer can start again. Interviews already started from it, and
-        posts already accepted, stay. Deleting a plan that is already gone
-        answers 204 as well.
+        the writer can start again. This is the writer's way out of `FAILED`:
+        delete, then create. Interviews already started from it, and posts
+        already accepted, stay. Deleting a plan that is already gone answers 204
+        as well.
       operationId: deleteOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlan
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -1278,9 +1283,15 @@ paths:
       description: >
         Saves the questions the writer's readers ask, one per line, and plans
         one post per kept question. Only from `AWAITING_QUESTIONS`; moves the
-        plan to `REVIEWING`. A question the planner drops answers `fate:
-        DROPPED` with a `reason`. `412 STALE_AGGREGATE_VERSION` when `version`
-        is not current; `409 INVALID_SOURCE_STATE` from any other state.
+        plan to `REVIEWING`, where a worker reviews the list against what the
+        writer sells: it merges duplicates, drops misfits and topics already
+        covered, and ranks. The writer waits and polls `GET .../post-plan`. When
+        the review works the plan becomes `PLAN_REVIEW`. When it fails the plan
+        goes back to `AWAITING_QUESTIONS` with `failure` set and the uploaded
+        lines kept; the writer can send them again. A question the review drops
+        has `fate: DROPPED` with a `reason`. `412 STALE_AGGREGATE_VERSION` when
+        `version` is not current; `409 INVALID_SOURCE_STATE` from any other
+        state.
       operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanQuestions
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -1618,9 +1629,12 @@ paths:
         `restoredQuestionIds` the dropped questions they want back, and
         `cadence` when the posts go out (`weekdays` are unique ISO weekday
         numbers, 1 Monday to 7 Sunday, and there are exactly `postsPerWeek` of
-        them). Only from `REVIEWING` or `PLAN_REVIEW`; the plan becomes `ACTIVE`
-        and every post gets its `plannedDate`. `412 STALE_AGGREGATE_VERSION`
-        when `version` is not current; `409 INVALID_SOURCE_STATE` from any other
+        them). Only from `PLAN_REVIEW` or `ACTIVE`; the plan becomes `ACTIVE`.
+        In `PLAN_REVIEW` every post gets its `plannedDate`. In `ACTIVE` the
+        writer may change the cadence or drop or restore a post: posts not yet
+        drafted are dated again, drafted posts keep their dates. A post in
+        `FAILED` can only be dropped here. `412 STALE_AGGREGATE_VERSION` when
+        `version` is not current; `409 INVALID_SOURCE_STATE` from any other
         state; `400 VALIDATION_FAILED` for a post or question that is not in the
         plan or a `weekdays` count that is not `postsPerWeek`.
       operationId: putOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReview
@@ -1934,8 +1948,8 @@ paths:
         - VALIDATION_FAILED
       x-gala-replay-identity: idempotency-key
       x-gala-state-guards:
-        - PostPlan:REVIEWING
         - PostPlan:PLAN_REVIEW
+        - PostPlan:ACTIVE
       x-gala-success-category: protocol
       x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
       requestBody:
@@ -1965,9 +1979,10 @@ paths:
       description: >
         Replaces the writer's answers to the asks of one post. `suggestionIndex`
         names the suggestion (0 to 2) the writer started from. The post becomes
-        `READY` once every ask has an answer. Only while the post is
-        `NEEDS_ANSWERS` or `READY`; `409 INVALID_SOURCE_STATE` otherwise. An
-        `askId` that is not an ask of the post is `400 VALIDATION_FAILED`.
+        `READY` once every ask has an answer (a post with no asks goes straight
+        to `READY`). Only while the post is `NEEDS_ANSWERS` or `READY`; `409
+        INVALID_SOURCE_STATE` otherwise. An `askId` that is not an ask of the
+        post is `400 VALIDATION_FAILED`.
       operationId: putOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdAnswers
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -2019,6 +2034,7 @@ paths:
                         suggestionIndex: 0
                     draft: null
                     contentId: null
+                    failure: null
               schema:
                 $ref:
                   "#/components/schemas/PutOrganizationsByOrganizationIdPublicationsByPubli\
@@ -2293,7 +2309,9 @@ paths:
         `409 PLAN_REQUIRED`. `429 QUOTA_EXHAUSTED` with `Retry-After` when no
         draft is left this period; `503 BUDGET_EXHAUSTED` when the platform's
         optional monthly spend cap is reached; `503 CAPABILITY_UNAVAILABLE` when
-        the post plan is off. `202`.
+        the post plan is off. `202`. When the draft fails the post returns to
+        `READY` with `failure` set and the month's allowance is not charged; the
+        writer may ask again.
       operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanPostsByPostIdDraft
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -2342,6 +2360,7 @@ paths:
                       interviewId: 018f0000-0000-7000-8000-000000000005
                       state: WRITING
                     contentId: null
+                    failure: null
               schema:
                 $ref:
                   "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPubl\

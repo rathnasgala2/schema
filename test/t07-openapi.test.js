@@ -5038,6 +5038,12 @@ test('SCHEMA-3.65.0: the post plan operations and the plan interview kinds', asy
     'FAILED',
   ]);
   assert.ok(schemas.PostPlan.required.includes('version'));
+  assert.deepEqual(
+    bundle.paths[`${base}/post-plan/review`].put['x-gala-state-guards'],
+    ['PostPlan:PLAN_REVIEW', 'PostPlan:ACTIVE'],
+  );
+  assert.ok(schemas.PostPlan.required.includes('failure'));
+  assert.ok(schemas.PostPlanPost.required.includes('failure'));
   assert.equal(schemas.PostPlanQuestions.properties.lines.maxItems, 200);
   assert.equal(schemas.PostPlanReading.properties.facts.maxItems, 120);
   assert.equal(schemas.PostPlanCreate.oneOf.length, 2);

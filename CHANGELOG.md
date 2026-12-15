@@ -28,10 +28,18 @@ capability and no new problem code.
   `POST .../post-plan/questions` and `PUT .../post-plan/review`: the plan
   (`PostPlan`, one per site, `404 RESOURCE_NOT_FOUND` when none) moves
   `READING`, `CONFIRM_READING`, `AWAITING_QUESTIONS`, `REVIEWING`,
-  `PLAN_REVIEW`, `ACTIVE` or `FAILED`. Every write that changes the plan carries
-  the plan's `version`; a stale one is `412 STALE_AGGREGATE_VERSION`, a command
-  in the wrong state `409 INVALID_SOURCE_STATE`. `POST .../post-plan` takes
-  exactly one of `websiteUrl` or `offerText` and answers `201`.
+  `PLAN_REVIEW`, `ACTIVE` or `FAILED`. A worker reads the site (`READING`) and
+  reviews the uploaded questions (`REVIEWING`). A failed read is `FAILED`; the
+  writer deletes the plan and creates it again. A failed review returns the plan
+  to `AWAITING_QUESTIONS` with `failure` set and the lines kept.
+  `PUT .../post-plan/review` is allowed in `PLAN_REVIEW` and `ACTIVE`.
+  `PostPlan.failure` and `PostPlanPost.failure` are required and nullable; a
+  non-null `failure` can accompany `AWAITING_QUESTIONS` (plan) and `QUEUED` or
+  `READY` (post). A post whose asking failed repeatedly is `FAILED`; the writer
+  can drop it in the review. Every write that changes the plan carries the
+  plan's `version`; a stale one is `412 STALE_AGGREGATE_VERSION`, a command in
+  the wrong state `409 INVALID_SOURCE_STATE`. `POST .../post-plan` takes exactly
+  one of `websiteUrl` or `offerText` and answers `201`.
 - `PUT .../post-plan/posts/{postId}/answers` saves the writer's answers to one
   post's asks; `POST .../post-plan/posts/{postId}:draft` starts the interview
   that writes it and answers `202` with the post in `DRAFTING` and

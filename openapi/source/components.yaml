@@ -15210,12 +15210,16 @@ components:
       type: object
     PostPlanState:
       description:
-        SCHEMA-3.65.0. `READING` (the site or the typed offer is being read) ->
+        SCHEMA-3.65.0. `READING` (a worker reads the site or the typed offer) ->
         `CONFIRM_READING` (the writer checks what was read) ->
         `AWAITING_QUESTIONS` (the writer lists the questions their readers ask)
-        -> `REVIEWING` (the writer keeps, drops and orders the planned posts) ->
-        `PLAN_REVIEW` (the writer sets the cadence) -> `ACTIVE`; `FAILED` is
-        terminal (`failure`).
+        -> `REVIEWING` (a worker reviews the list, it merges duplicates, drops
+        misfits and topics already covered, and ranks) -> `PLAN_REVIEW` (the
+        writer sees kept and dropped posts, may restore or drop, and sets the
+        cadence) -> `ACTIVE`. A failed read is `FAILED` with `failure`; the
+        writer starts over by deleting the plan and creating it again. A failed
+        review returns the plan to `AWAITING_QUESTIONS` with `failure` set and
+        the uploaded lines kept. `failure` clears on the next step that works.
       enum:
         - READING
         - CONFIRM_READING
@@ -15227,10 +15231,16 @@ components:
       type: string
     PostPlanPostState:
       description:
-        SCHEMA-3.65.0. `QUEUED` (waiting its turn) -> `ASKING` (the asks are
-        being written) -> `NEEDS_ANSWERS` (the writer answers the asks) ->
-        `READY` (answered, not yet drafted) -> `DRAFTING` (an interview is
-        writing it) -> `DRAFT_READY`; `FAILED` is terminal for the post.
+        SCHEMA-3.65.0. `QUEUED` (waiting its turn) -> `ASKING` (a worker decides
+        what, if anything, to ask) -> `NEEDS_ANSWERS` (one or more asks; the
+        writer answers) or straight to `READY` (no asks) -> `READY` (answered,
+        not yet drafted) -> `DRAFTING` (an interview is writing it, after the
+        writer asks for the draft) -> `DRAFT_READY`. A failed ask step returns
+        the post to `QUEUED` with `failure` set; the worker retries on its own.
+        After repeated failures the post is `FAILED`, as the server gave up on
+        asking, and the writer can drop the post in the review. A failed draft
+        returns the post to `READY` with `failure` set; the month's allowance is
+        not charged and the writer may ask again.
       enum:
         - QUEUED
         - ASKING
@@ -15573,6 +15583,13 @@ components:
               pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
               type: string
             - type: 'null'
+        failure:
+          description:
+            The last failure of this post, or null. A non-null `failure` can
+            accompany `QUEUED` or `READY`, not only `FAILED`.
+          oneOf:
+            - $ref: '#/components/schemas/PostPlanFailure'
+            - type: 'null'
         draft:
           oneOf:
             - additionalProperties: false
@@ -15619,6 +15636,7 @@ components:
         - answers
         - draft
         - contentId
+        - failure
       type: object
     PostPlanFailure:
       additionalProperties: false
@@ -15656,6 +15674,10 @@ components:
           maxItems: 120
           type: array
         failure:
+          description:
+            The last failure of the plan, or null. A non-null `failure` can
+            accompany `AWAITING_QUESTIONS` (the review failed), not only
+            `FAILED`.
           oneOf:
             - $ref: '#/components/schemas/PostPlanFailure'
             - type: 'null'
@@ -15783,9 +15805,10 @@ components:
     PostPlanReview:
       additionalProperties: false
       description:
-        "SCHEMA-3.65.0. The review, from `REVIEWING`: `postIds` are the kept
-        posts in the writer's order, `restoredQuestionIds` the dropped questions
-        the writer wants back, `cadence` when the posts go out."
+        "SCHEMA-3.65.0. The review, from `PLAN_REVIEW` or `ACTIVE`: `postIds`
+        are the kept posts in the writer's order, `restoredQuestionIds` the
+        dropped questions the writer wants back, `cadence` when the posts go
+        out."
       properties:
         cadence:
           $ref: '#/components/schemas/PostPlanCadence'
@@ -16045,9 +16068,10 @@ components:
     PutOrganizationsByOrganizationIdPublicationsByPublicationIdPostPlanReviewRequest:
       additionalProperties: false
       description:
-        "SCHEMA-3.65.0. The review, from `REVIEWING`: `postIds` are the kept
-        posts in the writer's order, `restoredQuestionIds` the dropped questions
-        the writer wants back, `cadence` when the posts go out."
+        "SCHEMA-3.65.0. The review, from `PLAN_REVIEW` or `ACTIVE`: `postIds`
+        are the kept posts in the writer's order, `restoredQuestionIds` the
+        dropped questions the writer wants back, `cadence` when the posts go
+        out."
       properties:
         cadence:
           $ref: '#/components/schemas/PostPlanCadence'
