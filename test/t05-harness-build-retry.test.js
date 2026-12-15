@@ -53,8 +53,8 @@ test('a transient failure is retried with a growing pause and reports the winnin
   });
   assert.equal(result.attempts, 3);
   assert.equal(pauses.length, 2);
-  assert.ok(pauses[1] > pauses[0]);
-  assert.match(lines.at(-1), /succeeded on attempt 3 of 3/u);
+  assert.ok((pauses[1] ?? 0) > (pauses[0] ?? 0));
+  assert.match(lines.at(-1) ?? '', /succeeded on attempt 3 of 3/u);
 });
 
 test('a compile failure stops at the first attempt', () => {
