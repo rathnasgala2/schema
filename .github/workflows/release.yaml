@@ -56,7 +56,18 @@ jobs:
   publish:
     name: Validate and publish the declared package version
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Job limit = the sum of the step limits below, so it can only fire after a
+    # step has already been cut by its own limit.
+    # Measured (runs 45948723282 to 49634446065, 2026-11-27 to 2026-12-15):
+    #   checkout, setup, version check: 2 minutes at most; npm ci 60 s
+    #   gate on a cold cache: 1476 s (24.6 minutes) at most, 918 s warm
+    #   pack and publish: 10 s
+    #   registry wait: 516 s observed, 570 s plus the npm view calls at most
+    #   tarball wait: 1 s observed, 290 s at most
+    # Step limits: early steps without their own limit 10 + install 10 + gate
+    # 35 + pack 5 + publish 5 + tag 3 + registry wait 20 + tarball wait 15 =
+    # 103, rounded up to 105.
+    timeout-minutes: 105
     environment: npm
     permissions:
       contents: write
@@ -122,7 +133,7 @@ jobs:
       # an E404 document means "never published"; any other failure stops the
       # run instead of reading as "new". Runs after any wait behind an earlier
       # run (the concurrency group above), so it sees what that run published.
-      # The tag step at the end consumes this step's two outputs. `should_publish`
+      # The tag step consumes this step's two outputs. `should_publish`
       # is always `true` once this step has passed: a version that is not new
       # fails the run instead of being skipped.
       - name: Fail unless this version is new on npm
@@ -243,9 +254,11 @@ jobs:
           fi
 
       - name: Install locked dependencies
+        timeout-minutes: 10
         run: npm ci --ignore-scripts
 
       - name: Run the complete release gate
+        timeout-minutes: 35
         run: npm run verify
 
       - name: Verify the package payload
@@ -255,6 +268,7 @@ jobs:
       # after publishing.
       - name: Pack the reviewed bytes
         id: pack
+        timeout-minutes: 5
         shell: bash
         run: |
           set -euo pipefail
@@ -266,6 +280,7 @@ jobs:
       # The first publish of a package needs the owner's npm trusted-publisher
       # registration. Without it this step must fail loudly, never skip.
       - name: Publish with trusted provenance
+        timeout-minutes: 5
         shell: bash
         env:
           PACKAGE_NAME: ${{ steps.identity.outputs.name }}
@@ -277,7 +292,29 @@ jobs:
             exit 1
           fi
 
+      # Runs right after the publish, before the waits. The version exists on
+      # npm once `npm publish` succeeded, however long the registry takes to
+      # list it, so a slow or failed wait must not leave the release without
+      # its tag. The tag marks the commit that was published; the waits and
+      # the digest check afterwards only report on that publish.
+      - name: Tag the release
+        timeout-minutes: 3
+        if: steps.version-check.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="${{ steps.version-check.outputs.package_version }}"
+          tag="v${version}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "${tag}" -m "Release ${tag}"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "refs/tags/${tag}"
+
+      # At most 20 attempts, 30 seconds apart: 570 s of pauses, plus up to 20 s
+      # for each npm view call, 970 s (16.2 minutes) in all; the limit is 20.
       - name: Wait until the registry lists the version
+        timeout-minutes: 20
         shell: bash
         env:
           PACKAGE_NAME: ${{ steps.identity.outputs.name }}
@@ -285,7 +322,7 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 20); do
-            if npm view "${PACKAGE_NAME}@${PACKAGE_VERSION}" version >/dev/null 2>&1; then
+            if timeout 20 npm view "${PACKAGE_NAME}@${PACKAGE_VERSION}" version >/dev/null 2>&1; then
               echo "${PACKAGE_NAME}@${PACKAGE_VERSION} is listed."
               exit 0
             fi
@@ -299,7 +336,10 @@ jobs:
 
       # Print the registry's digest and refuse a mismatch with the reviewed
       # bytes.
+      # At most 30 attempts, 10 seconds apart: 290 s of pauses, plus the curl
+      # calls, each cut at 60 s; the limit is 15 minutes.
       - name: Record the registry digest
+        timeout-minutes: 15
         shell: bash
         env:
           PACKAGE_NAME: ${{ steps.identity.outputs.name }}
@@ -307,14 +347,14 @@ jobs:
           LOCAL_SHA256: ${{ steps.pack.outputs.sha256 }}
         run: |
           set -euo pipefail
-          url="$(npm view "${PACKAGE_NAME}@${PACKAGE_VERSION}" dist.tarball)"
+          url="$(timeout 20 npm view "${PACKAGE_NAME}@${PACKAGE_VERSION}" dist.tarball)"
           # The registry can list a version before it serves the tarball, so
           # a 404 right after publish is waited out; any other failure is final.
           attempts="${TARBALL_WAIT_ATTEMPTS:-30}"
           pause="${TARBALL_WAIT_SECONDS:-10}"
           fetched=false
           for attempt in $(seq 1 "${attempts}"); do
-            status="$(curl --proto '=https' --tlsv1.2 --silent --show-error --location --retry 3 \
+            status="$(curl --proto '=https' --tlsv1.2 --silent --show-error --location --retry 3 --max-time 60 \
               --output "${RUNNER_TEMP}/registry.tgz" --write-out '%{http_code}' "${url}" || true)"
             if [ "${status}" = "200" ]; then
               fetched=true
@@ -344,16 +384,3 @@ jobs:
             exit 1
           fi
           echo "Registry digest equals the reviewed pack: ${registry_sha256}"
-
-      - name: Tag the release
-        if: steps.version-check.outputs.should_publish == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          version="${{ steps.version-check.outputs.package_version }}"
-          tag="v${version}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "${tag}" -m "Release ${tag}"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "refs/tags/${tag}"
