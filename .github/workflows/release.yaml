@@ -81,6 +81,23 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # The release gate builds the Java parity harness, which downloads every
+      # jar from Maven Central. The cache keeps one rate limit or network blip
+      # from failing a release. It uses the same key as ci.yml and nightly.yml.
+      - name: Cache the Java parity harness build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key:
+            gradle-${{ runner.os }}-${{ hashFiles('parity/java/gradle.lockfile',
+            'parity/java/build.gradle.kts', 'parity/java/settings.gradle.kts',
+            'parity/java/gradle/wrapper/gradle-wrapper.properties',
+            'parity/java/gradle/verification-metadata.xml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Verify toolchain pins
         shell: bash
         run: |

@@ -1134,22 +1134,107 @@ export function createScalarRequest(fixture) {
   return { caseId, kind: 'scalar', operation, ...input };
 }
 
+const HARNESS_BUILD_ATTEMPTS = 3;
+const HARNESS_BUILD_PAUSES_MS = [5000, 20000];
+
+const NETWORK_FAILURE_PATTERNS = [
+  /Could not (?:GET|HEAD) /u,
+  /\b429\b|Too Many Requests/iu,
+  /\b50[234]\b|Bad Gateway|Service Unavailable|Gateway Time-?out/iu,
+  /Connection reset|Connection refused|Connection closed|Premature EOF/iu,
+  /(?:Read|Connect|Connection) timed out|SocketTimeoutException/iu,
+  /UnknownHostException|Temporary failure in name resolution/iu,
+];
+
+const BUILD_FAILURE_PATTERNS = [
+  /Compilation failed/u,
+  /Execution failed for task ':(?:compile|test|check)/u,
+  /\.java:\d+: error:/u,
+  /Checksum verification failed|Dependency verification failed/iu,
+];
+
+/**
+ * Decide whether a failed Gradle build output is a transient network failure
+ * worth one more attempt. A compile, test or dependency-verification failure
+ * never retries, even when its text also mentions a network word.
+ *
+ * @param {string} output combined Gradle stdout and stderr
+ * @returns {boolean} true when the build may be retried
+ */
+export function isTransientHarnessBuildFailure(output) {
+  if (BUILD_FAILURE_PATTERNS.some((pattern) => pattern.test(output))) {
+    return false;
+  }
+  return NETWORK_FAILURE_PATTERNS.some((pattern) => pattern.test(output));
+}
+
+/**
+ * Run a build up to three times, retrying only transient network failures.
+ *
+ * @param {{run: () => {status: number | null, output: string}, sleep?: (ms: number) => void, log?: (line: string) => void}} steps build runner and hooks
+ * @returns {{attempts: number}} attempt number that succeeded
+ */
+export function runHarnessBuildWithRetry({
+  run,
+  sleep = pauseSynchronously,
+  log = (line) => console.log(line),
+}) {
+  for (let attempt = 1; ; attempt += 1) {
+    const result = run();
+    if (result.status === 0) {
+      log(
+        `Networknt harness build succeeded on attempt ${attempt} of ${HARNESS_BUILD_ATTEMPTS}.`,
+      );
+      return { attempts: attempt };
+    }
+    if (
+      attempt >= HARNESS_BUILD_ATTEMPTS ||
+      !isTransientHarnessBuildFailure(result.output)
+    ) {
+      throw new Error(
+        `Networknt harness build failed on attempt ${attempt} of ${HARNESS_BUILD_ATTEMPTS}:\n${result.output}`,
+      );
+    }
+    const pause = HARNESS_BUILD_PAUSES_MS[attempt - 1] ?? 20000;
+    log(
+      `Networknt harness build hit a network failure on attempt ${attempt}; trying again in ${pause / 1000} seconds.`,
+    );
+    sleep(pause);
+  }
+}
+
+/**
+ * Block the thread for a fixed time.
+ *
+ * @param {number} milliseconds pause length
+ * @returns {void}
+ */
+function pauseSynchronously(milliseconds) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
+}
+
 /**
  * Compile the Java 21 Networknt harness into its reproducible application image.
+ * A network failure while Gradle downloads a dependency is retried up to three
+ * times; any other failure stops at once.
  *
  * @returns {void}
  */
 function buildNetworkntHarness() {
   const wrapper = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
-  const result = spawnSync(wrapper, ['--no-daemon', '--quiet', 'installDist'], {
-    cwd: JAVA_PROJECT,
-    encoding: 'utf8',
+  runHarnessBuildWithRetry({
+    run: () => {
+      const result = spawnSync(
+        wrapper,
+        ['--no-daemon', '--quiet', 'installDist'],
+        { cwd: JAVA_PROJECT, encoding: 'utf8' },
+      );
+      return {
+        status: result.status,
+        output: `${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}`,
+      };
+    },
   });
-  if (result.status !== 0) {
-    throw new Error(
-      `Networknt harness build failed:\n${result.stdout}${result.stderr}`,
-    );
-  }
 }
 
 /**
