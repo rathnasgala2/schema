@@ -39,8 +39,8 @@ capability and no new problem code.
   can drop it in the review. Every write that changes the plan carries the
   plan's `version`; a stale one is `412 STALE_AGGREGATE_VERSION`, a command in
   the wrong state `409 INVALID_SOURCE_STATE`. `POST .../post-plan` takes exactly
-  one of `websiteUrl` or `offerText` and answers `201`. Every tier may start
-  and review a plan; only the draft operation is refused below `PRO`.
+  one of `websiteUrl` or `offerText` and answers `201`. Every tier may start and
+  review a plan; only the draft operation is refused below `PRO`.
 - `PUT .../post-plan/posts/{postId}/answers` saves the writer's answers to one
   post's asks; `POST .../post-plan/posts/{postId}:draft` starts the interview
   that writes it and answers `202` with the post in `DRAFTING` and
