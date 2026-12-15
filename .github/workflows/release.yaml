@@ -292,25 +292,6 @@ jobs:
             exit 1
           fi
 
-      # Runs right after the publish, before the waits. The version exists on
-      # npm once `npm publish` succeeded, however long the registry takes to
-      # list it, so a slow or failed wait must not leave the release without
-      # its tag. The tag marks the commit that was published; the waits and
-      # the digest check afterwards only report on that publish.
-      - name: Tag the release
-        timeout-minutes: 3
-        if: steps.version-check.outputs.should_publish == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          version="${{ steps.version-check.outputs.package_version }}"
-          tag="v${version}"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "${tag}" -m "Release ${tag}"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "refs/tags/${tag}"
-
       # At most 20 attempts, 30 seconds apart: 570 s of pauses, plus up to 20 s
       # for each npm view call, 970 s (16.2 minutes) in all; the limit is 20.
       - name: Wait until the registry lists the version
@@ -384,3 +365,22 @@ jobs:
             exit 1
           fi
           echo "Registry digest equals the reviewed pack: ${registry_sha256}"
+
+      # The tag is set last, only after the registry digest equals the reviewed
+      # pack: a release whose published bytes do not verify must not carry a
+      # tag that others pin. The job and step limits above leave room for both
+      # waits at their full bounds, so a slow registry no longer cuts the run
+      # before this step (the cause of the two untagged releases of 15 December).
+      - name: Tag the release
+        timeout-minutes: 3
+        if: steps.version-check.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="${{ steps.version-check.outputs.package_version }}"
+          tag="v${version}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "${tag}" -m "Release ${tag}"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "refs/tags/${tag}"

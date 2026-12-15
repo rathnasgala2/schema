@@ -189,9 +189,7 @@ test('release workflow refuses version reuse before the gate, publishes with pro
   const tagIndex = names.indexOf('Tag the release');
   assert.ok(reuseIndex >= 0 && installIndex > reuseIndex);
   assert.ok(gateIndex > installIndex && publishIndex > gateIndex);
-  // The tag follows the publish at once: the version exists on npm however
-  // long the registry takes to list it, so the waits must not gate the tag.
-  assert.ok(tagIndex > publishIndex && digestIndex > tagIndex);
+  assert.ok(digestIndex > publishIndex && tagIndex > digestIndex);
   assert.match(
     publish.steps[installIndex]?.run ?? '',
     /npm ci --ignore-scripts/u,
