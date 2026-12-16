@@ -23498,7 +23498,7 @@ components:
       type: string
     PostPlanSuggestion:
       additionalProperties: false
-      description: SCHEMA-3.65.0. A starting answer for an ask, built from a fact or from an earlier answer (`source.ref` is its id).
+      description: SCHEMA-3.65.0. A starting answer for an ask, built from a fact or from an earlier answer (`source.ref` is its id). SCHEMA-3.66.0 adds the kind `DRAFT`, a starting answer the model drafted itself, not taken from the writer's site or from an earlier answer; the app shows it with the label "Not from your site". `source.ref` is present for `FACT` and `ANSWER` and absent for `DRAFT`.
       properties:
         source:
           additionalProperties: false
@@ -23507,6 +23507,7 @@ components:
               enum:
                 - FACT
                 - ANSWER
+                - DRAFT
               type: string
             ref:
               maxLength: 100
@@ -23514,7 +23515,6 @@ components:
               type: string
           required:
             - kind
-            - ref
           type: object
         text:
           maxLength: 4000

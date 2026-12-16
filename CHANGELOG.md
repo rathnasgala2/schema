@@ -8,6 +8,21 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.66.0] - 2026-12-16
+
+A starting answer for a post plan ask can now be a draft the model wrote itself.
+`PostPlanSuggestion.source.kind` gains `DRAFT`: a starting answer that is not
+taken from the writer's site or from an earlier answer. The app shows it with
+the label "Not from your site". `source.ref` stays in the schema and is no
+longer required: it is present for `FACT` and `ANSWER` and absent for `DRAFT`.
+Additive for a reader that handles an unknown kind; a 3.65 client that always
+sends or reads `ref` still validates every body it validated before.
+
+### Changed
+
+- `PostPlanSuggestion.source.kind` is `FACT`, `ANSWER` or `DRAFT`; `source.ref`
+  is optional (`required: [kind]`).
+
 ## [3.65.1] - 2026-12-15
 
 A patch for client generators. `PortablePublicationNewsletter` (the `newsletter`
@@ -5077,7 +5092,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.65.1...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.66.0...HEAD
+[3.66.0]: https://github.com/rathnasgala2/schema/compare/v3.65.1...v3.66.0
 [3.65.1]: https://github.com/rathnasgala2/schema/compare/v3.65.0...v3.65.1
 [3.65.0]: https://github.com/rathnasgala2/schema/compare/v3.64.0...v3.65.0
 [3.64.0]: https://github.com/rathnasgala2/schema/compare/v3.63.0...v3.64.0

@@ -2314,6 +2314,17 @@ test('workload unions carry explicit discriminator mappings a generated model ca
   }
 });
 
+test('SCHEMA-3.66.0: a post plan suggestion may be a DRAFT with no source ref', async () => {
+  const { bundle } = await readProjections();
+  const source = /** @type {JsonObject} */ (
+    bundle.components.schemas.PostPlanSuggestion.properties.source
+  );
+  assert.deepEqual(source.properties.kind.enum, ['FACT', 'ANSWER', 'DRAFT']);
+  // `ref` stays defined but is optional, so a 3.65 body that sends it validates.
+  assert.deepEqual(source.required, ['kind']);
+  assert.equal(source.properties.ref.type, 'string');
+});
+
 test('SCHEMA-3.65.1: the publication newsletter is two named variants discriminated on mode', async () => {
   const { bundle } = await readProjections();
   const union = /** @type {JsonObject} */ (
