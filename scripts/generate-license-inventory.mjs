@@ -5,9 +5,9 @@ import { runIfMain } from './run-if-main.mjs';
 import { PINNED_SOURCE_DATA } from './verify-pinned-source-data.mjs';
 
 const OUTPUT_PATH = path.resolve('THIRD_PARTY_LICENSES.json');
-const SEMVER_ORACLE_ID = 'semver-7.8.5-tarball';
+const SEMVER_ORACLE_ID = 'semver-7.8.6-tarball';
 const SEMVER_ORACLE_NAME = 'semver';
-const SEMVER_ORACLE_VERSION = '7.8.5';
+const SEMVER_ORACLE_VERSION = '7.8.6';
 
 /**
  * Resolve the accepted license identifier for one retained source artifact.

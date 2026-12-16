@@ -131,11 +131,11 @@ test('the duplicate-free SPDX graph has the exact accepted node counts', async (
 test('the installed SemVer oracle matches the accepted version and integrity', async () => {
   const packageDefinition = JSON.parse(await readFile('package.json', 'utf8'));
   const lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
-  assert.equal(packageDefinition.devDependencies.semver, '7.8.5');
-  assert.equal(lock.packages['node_modules/semver'].version, '7.8.5');
+  assert.equal(packageDefinition.devDependencies.semver, '7.8.6');
+  assert.equal(lock.packages['node_modules/semver'].version, '7.8.6');
   assert.equal(
     lock.packages['node_modules/semver'].integrity,
-    'sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==',
+    'sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==',
   );
 });
 
@@ -185,24 +185,24 @@ test('the generated license inventory covers every retained input and the oracle
   const oracle = readSemverOracle(JSON.parse(lockSource));
   assert.deepEqual(oracle, {
     name: 'semver',
-    version: '7.8.5',
+    version: '7.8.6',
     license: 'ISC',
     development: true,
-    resolved: 'https://registry.npmjs.org/semver/-/semver-7.8.5.tgz',
+    resolved: 'https://registry.npmjs.org/semver/-/semver-7.8.6.tgz',
     integrity:
-      'sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==',
-    sha256: 'd85045d4300d7d57c891336b95df532e73f34c22ffcd222452b6d08b9d127d5d',
+      'sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==',
+    sha256: 'c6584c324e8b1e5d0403c6c16ee2b25dd61567c13f0449a58820350c21cd71bf',
     sha512:
-      'Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==',
+      '9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==',
   });
   assert.deepEqual(
     inventory.dependencies.filter(
-      ({ name, version }) => name === 'semver' && version === '7.8.5',
+      ({ name, version }) => name === 'semver' && version === '7.8.6',
     ),
     [
       {
         name: 'semver',
-        version: '7.8.5',
+        version: '7.8.6',
         license: 'ISC',
         development: true,
         optional: false,
@@ -268,11 +268,11 @@ test('the generated CycloneDX SBOM covers every retained input and the oracle', 
     );
   }
 
-  const oracle = components.get('pkg:npm/semver@7.8.5');
+  const oracle = components.get('pkg:npm/semver@7.8.6');
   assert.ok(oracle);
   assert.equal(oracle.type, 'library');
   assert.equal(oracle.scope, 'excluded');
-  assert.equal(oracle.purl, 'pkg:npm/semver@7.8.5');
+  assert.equal(oracle.purl, 'pkg:npm/semver@7.8.6');
   assert.deepEqual(oracle.licenses, [{ license: { id: 'ISC' } }]);
   assert.equal(
     oracle.properties.find(({ name }) => name === 'gala:supply-chain:role')
@@ -287,7 +287,7 @@ test('the generated CycloneDX SBOM covers every retained input and the oracle', 
   assert.ok(rootDependency);
   const requiredReferences = [
     ...retained.map(({ id }) => `urn:gala:source-data:${id}`),
-    'pkg:npm/semver@7.8.5',
+    'pkg:npm/semver@7.8.6',
   ];
   assert.ok(Array.isArray(rootDependency.dependsOn));
   for (const reference of requiredReferences) {

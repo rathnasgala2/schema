@@ -142,13 +142,13 @@ export const PINNED_SOURCE_DATA = Object.freeze([
     graphCounts: { licenses: 727, exceptions: 84, crossReferences: 972 },
   },
   {
-    id: 'semver-7.8.5-tarball',
-    path: 'npm/semver/7.8.5/semver-7.8.5.tgz',
-    url: 'https://registry.npmjs.org/semver/-/semver-7.8.5.tgz',
-    bytes: 29_399,
-    sha256: 'd85045d4300d7d57c891336b95df532e73f34c22ffcd222452b6d08b9d127d5d',
+    id: 'semver-7.8.6-tarball',
+    path: 'npm/semver/7.8.6/semver-7.8.6.tgz',
+    url: 'https://registry.npmjs.org/semver/-/semver-7.8.6.tgz',
+    bytes: 33_566,
+    sha256: 'c6584c324e8b1e5d0403c6c16ee2b25dd61567c13f0449a58820350c21cd71bf',
     sha512:
-      'Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==',
+      '9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==',
     text: false,
   },
 ]);
