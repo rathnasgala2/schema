@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "sourceDesignRevision": "a53052955ceb6c1aa10c886289dc832eedfe6de0a00004df07d353ac19c4403a",
-  "openApiDigest": "sha256:7dddc98e9dc49fef93472bae84c50c9e7358548665ba287518de096b0a676ad0",
+  "openApiDigest": "sha256:e0b9c62c89287c193feb4ca0e7acf74706d6331f34548b51e66691dfc170a762",
   "operations": [
     {
       "operationId": "getInternalHealth",
@@ -314,6 +314,97 @@
       "actionGrant": "none",
       "apiKeyScope": null,
       "sourceFragment": "membership-invitations"
+    },
+    {
+      "operationId": "getOauthAuthorizationRequestsByRequestId",
+      "method": "GET",
+      "path": "/v2/oauth/authorization-requests/{requestId}",
+      "purpose": "read a pending connector authorization request",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "oauth"
+    },
+    {
+      "operationId": "postOauthAuthorizationRequestsByRequestIdApprove",
+      "method": "POST",
+      "path": "/v2/oauth/authorization-requests/{requestId}:approve",
+      "purpose": "approve a connector authorization request",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "oauth"
+    },
+    {
+      "operationId": "postOauthAuthorizationRequestsByRequestIdDeny",
+      "method": "POST",
+      "path": "/v2/oauth/authorization-requests/{requestId}:deny",
+      "purpose": "deny a connector authorization request",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "oauth"
+    },
+    {
+      "operationId": "getOauthAuthorize",
+      "method": "GET",
+      "path": "/v2/oauth/authorize",
+      "purpose": "start an OAuth authorization for a connector client",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "oauth"
+    },
+    {
+      "operationId": "postOauthRegister",
+      "method": "POST",
+      "path": "/v2/oauth/register",
+      "purpose": "register a connector client",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "oauth"
+    },
+    {
+      "operationId": "postOauthRevoke",
+      "method": "POST",
+      "path": "/v2/oauth/revoke",
+      "purpose": "revoke a connector token",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "oauth"
+    },
+    {
+      "operationId": "postOauthToken",
+      "method": "POST",
+      "path": "/v2/oauth/token",
+      "purpose": "exchange a code or a refresh token for connector tokens",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "oauth"
     },
     {
       "operationId": "getOrganizations",
@@ -1125,7 +1216,7 @@
       "activationGate": "MVP",
       "assuranceClass": "SESSION",
       "actionGrant": "none",
-      "apiKeyScope": null,
+      "apiKeyScope": "read",
       "sourceFragment": "organizations"
     },
     {
@@ -2256,7 +2347,7 @@
       "activationGate": "MVP",
       "assuranceClass": "SESSION",
       "actionGrant": "none",
-      "apiKeyScope": null,
+      "apiKeyScope": "content:write",
       "sourceFragment": "post-plan"
     },
     {
@@ -2282,7 +2373,7 @@
       "activationGate": "MVP",
       "assuranceClass": "SESSION",
       "actionGrant": "none",
-      "apiKeyScope": null,
+      "apiKeyScope": "content:write",
       "sourceFragment": "post-plan"
     },
     {
@@ -4454,6 +4545,32 @@
       "sourceFragment": "self"
     },
     {
+      "operationId": "getSelfConnectedApps",
+      "method": "GET",
+      "path": "/v2/self/connected-apps",
+      "purpose": "list the apps this person has connected",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "self"
+    },
+    {
+      "operationId": "postSelfConnectedAppsByConnectionIdRevoke",
+      "method": "POST",
+      "path": "/v2/self/connected-apps/{connectionId}:revoke",
+      "purpose": "disconnect one connected app",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "self"
+    },
+    {
       "operationId": "postSelfContactEmailGrant",
       "method": "POST",
       "path": "/v2/self/contact-email:grant",
@@ -5130,5 +5247,5 @@
       "sourceFragment": "workloads"
     }
   ],
-  "digest": "sha256:cb04c35d3ace87acceb45e4007f5f5603091ea2fafc111f6acd0c766dbe7128c"
+  "digest": "sha256:ec0ed230b99ba11b71090a0e0c3e6ffa83b99c85f690d9ff463bc2b9118a4090"
 }

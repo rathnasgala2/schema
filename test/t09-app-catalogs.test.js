@@ -114,8 +114,9 @@ test('reviewed source ledgers validate without invented entries', async () => {
   // 3.52.0 adds the two operator Affiliates routes (64 routes).
   // 3.53.0 adds the sequence editor and Webhooks settings routes (66 routes).
   // 3.65.0 adds the post plan route (67 routes).
+  // 3.67.0 adds the connector consent route (68 routes).
   assert.equal(validateAppComponentSource(componentSourceValue).length, 1);
-  assert.equal(validateAppRouteSource(routeSourceValue).length, 67);
+  assert.equal(validateAppRouteSource(routeSourceValue).length, 68);
   const paths = new Set(
     /** @type {JsonObject[]} */ (
       /** @type {JsonObject} */ (routeSourceValue).routes
@@ -179,7 +180,7 @@ test('reviewed source ledgers validate without invented entries', async () => {
   ]) {
     assert.ok(paths.has(path), path);
   }
-  assert.equal(paths.size, 67);
+  assert.equal(paths.size, 68);
 });
 
 test('generated catalogs match the committed projection', async () => {
@@ -220,7 +221,8 @@ test('generated catalogs match the committed projection', async () => {
   // 3.52.0 (reviewed 2026-11-19): the two operator Affiliates routes (833 to 862).
   // 3.53.0 (reviewed 2026-11-22): the sequence editor and Webhooks settings routes (862 to 891).
   // 3.65.0 (reviewed 2026-12-15): the post plan route (891 to 904).
-  assert.equal(authoredMessageCount, 904);
+  // 3.67.0 (reviewed 2026-12-17): the connector consent route (904 to 917).
+  assert.equal(authoredMessageCount, 917);
 });
 
 test('every route references only registered componentIds and contentKeyIds', async () => {
@@ -486,6 +488,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'deleteReaderTokensCurrent',
     'getGithubAccountsByAccountLogin',
     'getInternalHealth',
+    // 3.67.0: the connector's own OAuth client calls these, never a screen.
+    'getOauthAuthorize',
     'getOrganizationsByOrganizationIdMembershipInvitationsByInvitationId',
     'getOrganizationsByOrganizationIdPlan',
     'getOrganizationsByOrganizationIdPublicationImports',
@@ -522,6 +526,9 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postCallbacksBrevo',
     'postCallbacksGithubApp',
     'postCallbacksStripe',
+    'postOauthRegister',
+    'postOauthRevoke',
+    'postOauthToken',
     'postOrganizationsByOrganizationIdPublicationImportsByImportIdRetry',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdAssistanceRequests',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdConfigurationChangesPlan',

@@ -54,6 +54,20 @@
       ]
     },
     {
+      "pathTemplate": "/connect/claude",
+      "originClass": "APP",
+      "authenticationClass": "SESSION_REQUIRED",
+      "mutation": true,
+      "collection": false,
+      "screenJob": "Connect Claude; See which app asks to act on your sites, the host it returns to, the scopes it asks for and your sites, then allow or refuse it.",
+      "apiOperationIds": [
+        "getOauthAuthorizationRequestsByRequestId",
+        "getSession",
+        "postOauthAuthorizationRequestsByRequestIdApprove",
+        "postOauthAuthorizationRequestsByRequestIdDeny"
+      ]
+    },
+    {
       "pathTemplate": "/start",
       "originClass": "APP",
       "authenticationClass": "SESSION_REQUIRED",
@@ -667,7 +681,7 @@
       "authenticationClass": "SESSION_REQUIRED",
       "mutation": true,
       "collection": true,
-      "screenJob": "Account; See and manage how you sign in (passkeys, recovery codes and sessions), your GitHub and reader connections, your contact email, a copy of your data, and closing your account.",
+      "screenJob": "Account; See and manage how you sign in (passkeys, recovery codes and sessions), your GitHub, reader and connected-app connections (and disconnect an app), your contact email, a copy of your data, and closing your account.",
       "apiOperationIds": [
         "deleteSelfIdentityLinksByIdentityLinkId",
         "deleteSelfPasskeysByPasskeyId",
@@ -680,6 +694,7 @@
         "getOrganizations",
         "getSelfAuthenticators",
         "getSelfClosure",
+        "getSelfConnectedApps",
         "getSelfExports",
         "getSelfNotificationPreferences",
         "getSelfPostalAddress",
@@ -691,6 +706,7 @@
         "postSelfClosure",
         "postSelfClosureCancel",
         "postSelfClosurePreview",
+        "postSelfConnectedAppsByConnectionIdRevoke",
         "postSelfContactEmailGrant",
         "postSelfContactEmailWithdraw",
         "postSelfExports",

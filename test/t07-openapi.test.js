@@ -12,6 +12,8 @@ import {
   BINARY_RESPONSE_CONTENT_TYPES,
   BINARY_RESPONSE_OPERATIONS,
   EVENT_STREAM_RESPONSE_OPERATIONS,
+  OAUTH_ERROR_OPERATIONS,
+  OAUTH_FORM_REQUEST_OPERATIONS,
   CAPABILITY_KEY_PATTERN,
   CONDITIONAL_CAPABILITY_KEY_CONDITIONS,
   createOpenApiArtifacts,
@@ -444,7 +446,11 @@ test('request and success components follow the frozen mechanical names', async 
     const stem = `${row.operationId.charAt(0).toUpperCase()}${row.operationId.slice(1)}`;
     if (operation.requestBody !== undefined) {
       assert.equal(
-        operation.requestBody.content['application/json'].schema.$ref,
+        operation.requestBody.content[
+          OAUTH_FORM_REQUEST_OPERATIONS.includes(row.operationId)
+            ? 'application/x-www-form-urlencoded'
+            : 'application/json'
+        ].schema.$ref,
         `#/components/schemas/${stem}Request`,
       );
       assert.ok(bundle.components.schemas[`${stem}Request`]);
@@ -469,7 +475,7 @@ test('request and success components follow the frozen mechanical names', async 
         `#/components/schemas/${stem}Response`,
       );
       assert.equal(bundle.components.schemas[`${stem}Response`].type, 'string');
-    } else if (!['204', '303'].includes(status)) {
+    } else if (!['204', '302', '303'].includes(status)) {
       assert.equal(
         response.content['application/json'].schema.$ref,
         `#/components/schemas/${stem}Response`,
@@ -499,6 +505,9 @@ test('Gala JSON request bodies are closed and the raw GitHub callback is the sol
   for (const row of catalog.operations) {
     const operation = operationAt(bundle, row.method, row.path);
     if (operation.requestBody === undefined) continue;
+    // SCHEMA-3.67.0: the OAuth routes are RFC 6749 / 7591 / 7009 bodies whose
+    // 400 is the RFC error object; the dedicated 3.67.0 test covers them.
+    if (OAUTH_ERROR_OPERATIONS.includes(row.operationId)) continue;
     assert.deepEqual(Object.keys(operation.requestBody.content), [
       'application/json',
     ]);
@@ -583,6 +592,13 @@ test('every declared problem response uses RFC 9457 media and rate limits carry 
     for (const [status, rawResponse] of Object.entries(operation.responses)) {
       if (Number(status) < 400) continue;
       const response = resolveLocalComponent(bundle, rawResponse, 'responses');
+      // SCHEMA-3.67.0: the OAuth routes answer 400 with the RFC error object.
+      if (
+        status === '400' &&
+        OAUTH_ERROR_OPERATIONS.includes(row.operationId)
+      ) {
+        continue;
+      }
       assert.deepEqual(Object.keys(response.content), [
         'application/problem+json',
       ]);
@@ -700,6 +716,8 @@ test('success categories enforce statuses and required response headers', async 
     async: '202',
     'receipt-exchange': '200',
     'oauth-callback': '303',
+    'oauth-redirect': '302',
+    'oauth-registration': '201',
     'provider-callback': '202',
     'billing-callback': '200',
   });
@@ -726,7 +744,7 @@ test('success categories enforce statuses and required response headers', async 
     });
     assert.equal(
       response.headers.Location !== undefined,
-      ['create', 'oauth-callback'].includes(category),
+      ['create', 'oauth-callback', 'oauth-redirect'].includes(category),
     );
     // SCHEMA-3.28.0: the overview read is a query that carries an ETag (it honours
     // If-None-Match with 304); every other ETag-bearing operation is an update.
@@ -1032,6 +1050,7 @@ test('capability annotations are closed and only the eight documented conjunctio
       row.path.startsWith('/v2/self/') ||
       row.path.startsWith('/v2/public/') ||
       row.path.startsWith('/v2/reader/') ||
+      row.path.startsWith('/v2/oauth/') ||
       row.path.startsWith('/v2/session') ||
       row.path.startsWith('/v2/authentication/') ||
       row.path.startsWith('/v2/callbacks/') ||
@@ -5144,4 +5163,113 @@ test('SCHEMA-3.65.0: the post plan operations and the plan interview kinds', asy
   assert.equal(schemas.Interview.properties.plannedDate.format, 'date');
   assert.equal(schemas.InterviewListItem.properties.plannedDate.format, 'date');
   assert.ok(!schemas.Interview.required.includes('plannedDate'));
+});
+
+test('SCHEMA-3.67.0: the OAuth connector operations, scopes and connected apps', async () => {
+  const { bundle, catalog } = await readProjections();
+  const rows = /** @type {JsonObject[]} */ (catalog.operations);
+  /**
+   * @param {string} operationId operation ID
+   * @returns {JsonObject} its catalog row
+   */
+  const rowOf = (operationId) => {
+    const row = rows.find((candidate) => candidate.operationId === operationId);
+    assert.ok(row, operationId);
+    return row;
+  };
+  /** @type {Array<[string, string, string, string, string]>} */
+  const expected = [
+    [
+      'getOauthAuthorize',
+      'GET',
+      '/v2/oauth/authorize',
+      'oauth-redirect',
+      '302',
+    ],
+    [
+      'getOauthAuthorizationRequestsByRequestId',
+      'GET',
+      '/v2/oauth/authorization-requests/{requestId}',
+      'query',
+      '200',
+    ],
+    [
+      'postOauthAuthorizationRequestsByRequestIdApprove',
+      'POST',
+      '/v2/oauth/authorization-requests/{requestId}:approve',
+      'protocol',
+      '200',
+    ],
+    [
+      'postOauthAuthorizationRequestsByRequestIdDeny',
+      'POST',
+      '/v2/oauth/authorization-requests/{requestId}:deny',
+      'protocol',
+      '200',
+    ],
+    ['postOauthToken', 'POST', '/v2/oauth/token', 'protocol', '200'],
+    [
+      'postOauthRegister',
+      'POST',
+      '/v2/oauth/register',
+      'oauth-registration',
+      '201',
+    ],
+    ['postOauthRevoke', 'POST', '/v2/oauth/revoke', 'delete', '204'],
+    ['getSelfConnectedApps', 'GET', '/v2/self/connected-apps', 'query', '200'],
+    [
+      'postSelfConnectedAppsByConnectionIdRevoke',
+      'POST',
+      '/v2/self/connected-apps/{connectionId}:revoke',
+      'delete',
+      '204',
+    ],
+  ];
+  for (const [operationId, method, route, category, status] of expected) {
+    const row = rowOf(operationId);
+    assert.equal(row.method, method);
+    assert.equal(row.path, route);
+    assert.equal(row.capabilityKey, null);
+    assert.equal(row.assuranceClass, 'SESSION');
+    assert.equal(row.actionGrant, 'none');
+    assert.equal(row.apiKeyScope, null);
+    const operation = operationAt(bundle, method, route);
+    assert.equal(operation['x-gala-success-category'], category);
+    assert.ok(operation.responses[status], operationId);
+  }
+  /** @type {Array<[string, number]>} */
+  const securityCounts = [
+    ['getOauthAuthorize', 0],
+    ['postOauthToken', 0],
+    ['postOauthRegister', 0],
+    ['postOauthRevoke', 0],
+    ['postOauthAuthorizationRequestsByRequestIdApprove', 1],
+    ['getSelfConnectedApps', 1],
+  ];
+  for (const [operationId, count] of securityCounts) {
+    const row = rowOf(operationId);
+    const operation = operationAt(bundle, String(row.method), String(row.path));
+    assert.equal(operation.security.length, count, operationId);
+  }
+  for (const operationId of [
+    'postOauthToken',
+    'postOauthRegister',
+    'postOauthRevoke',
+  ]) {
+    const row = rowOf(operationId);
+    const operation = operationAt(bundle, String(row.method), String(row.path));
+    assert.equal(
+      operation.responses['400'].content['application/json'].schema.$ref,
+      '#/components/schemas/OAuthError',
+    );
+  }
+  assert.deepEqual(bundle.components.schemas.ConnectorScope.enum, [
+    'read',
+    'content:write',
+    'publish',
+  ]);
+  const base = 'OrganizationsByOrganizationIdPublicationsByPublicationId';
+  assert.equal(rowOf(`get${base}ContentDocuments`).apiKeyScope, 'read');
+  assert.equal(rowOf(`get${base}PostPlan`).apiKeyScope, 'content:write');
+  assert.equal(rowOf(`get${base}PostPlanPolicy`).apiKeyScope, 'content:write');
 });

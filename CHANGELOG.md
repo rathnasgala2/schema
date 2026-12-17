@@ -8,6 +8,40 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.67.0] - 2026-12-17
+
+The contract for connecting a person's own Claude to their sites. Galascribe
+becomes an OAuth 2.0 authorization server (authorization code with PKCE S256,
+rotated refresh tokens, dynamic client registration) so a connector can act as
+the person who approved it. This release is the contract only; no API or App
+code ships here. Additive: no existing operation, schema or code changes
+meaning.
+
+### Added
+
+- Seven `oauth` operations. `GET /v2/oauth/authorize` answers 302 to the App
+  consent route or to the client's redirect with an OAuth error.
+  `GET /v2/oauth/authorization-requests/{requestId}` reads a pending request for
+  the signed-in person; `POST ...:approve` and `...:deny` answer the redirect
+  URL (with `code` and `state`, or `error=access_denied`).
+  `POST /v2/oauth/token` (form), `POST /v2/oauth/register` (RFC 7591 JSON) and
+  `POST /v2/oauth/revoke` (form) are public and answer the RFC 6749 error object
+  (`OAuthError`) on 400.
+- `GET /v2/self/connected-apps` and
+  `POST /v2/self/connected-apps/{connectionId}:revoke`: the apps a person
+  connected, and how they disconnect one.
+- `ConnectorScope`: `read`, `content:write`, `publish` (never `demo:setup`).
+- Success categories `oauth-redirect` (302) and `oauth-registration` (201), the
+  `x-gala-oauth-error-codes` response extension, and the `OAuthRedirectLocation`
+  header.
+- App routes `/connect/claude` (consent) and, on `/account`, the connected apps.
+
+### Changed
+
+- API key scope `read` on `GET .../content/documents`, and `content:write` on
+  `GET .../post-plan` and `GET .../post-plan-policy`. The `post-plan` tag is now
+  key-reachable. A connector token carries the same scopes.
+
 ## [3.66.0] - 2026-12-16
 
 A starting answer for a post plan ask can now be a draft the model wrote itself.
@@ -5092,7 +5126,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.66.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.67.0...HEAD
+[3.67.0]: https://github.com/rathnasgala2/schema/compare/v3.66.0...v3.67.0
 [3.66.0]: https://github.com/rathnasgala2/schema/compare/v3.65.1...v3.66.0
 [3.65.1]: https://github.com/rathnasgala2/schema/compare/v3.65.0...v3.65.1
 [3.65.0]: https://github.com/rathnasgala2/schema/compare/v3.64.0...v3.65.0

@@ -1,0 +1,1178 @@
+paths:
+  /v2/oauth/authorization-requests/{requestId}:
+    get:
+      description:
+        "What the consent page shows: the client name, the host the client will
+        be sent back to, the scopes it asks for and the signed-in person's
+        sites. Only the person the request was started for may read it. `410
+        CAPABILITY_EXPIRED` when the request is older than ten minutes."
+      operationId: getOauthAuthorizationRequestsByRequestId
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: requestId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    clientName: Claude
+                    expiresAt: 2026-12-17T12:10:00.000Z
+                    redirectHost: claude.ai
+                    requestId: 018f0000-0000-7000-8000-000000000001
+                    scopes:
+                      - read
+                      - content:write
+                      - publish
+                    sites:
+                      - name: Example Blog
+                        organizationId: 018f0000-0000-7000-8000-000000000002
+                        publicationId: 018f0000-0000-7000-8000-000000000003
+              schema:
+                $ref: '#/components/schemas/GetOauthAuthorizationRequestsByRequestIdResponse'
+          description: read a pending connector authorization request succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        '401':
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        '404':
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        '410':
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_EXPIRED:
+                  summary: CAPABILITY_EXPIRED
+                  value:
+                    code: CAPABILITY_EXPIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 410
+                    title: CAPABILITY_EXPIRED
+                    type: urn:gala:problem:capability-expired
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: CAPABILITY_EXPIRED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - CAPABILITY_EXPIRED
+      security:
+        - browserSession: []
+      summary: read a pending connector authorization request
+      tags:
+        - oauth
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read a pending connector authorization request
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - CAPABILITY_EXPIRED
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/oauth/authorization-requests/{requestId}:approve:
+    post:
+      description:
+        "The signed-in person lets the client act on their sites with the
+        requested scopes. The answer carries `redirectUrl`, the client's
+        registered `redirect_uri` with the one-time `code` (60 seconds) and the
+        client's `state`; the browser navigates to it. The consent time starts
+        the connection's publish window: it is the time of the sign-in the
+        authorize route forced, and a refresh never renews it."
+      operationId: postOauthAuthorizationRequestsByRequestIdApprove
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: requestId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XCsrfToken'
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    redirectUrl: https://claude.ai/api/mcp/auth_callback?code=FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF&state=EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+              schema:
+                $ref: '#/components/schemas/PostOauthAuthorizationRequestsByRequestIdApproveResponse'
+          description: approve a connector authorization request succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        '401':
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        '404':
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        '409':
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+        '410':
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_EXPIRED:
+                  summary: CAPABILITY_EXPIRED
+                  value:
+                    code: CAPABILITY_EXPIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 410
+                    title: CAPABILITY_EXPIRED
+                    type: urn:gala:problem:capability-expired
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: CAPABILITY_EXPIRED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - CAPABILITY_EXPIRED
+      security:
+        - browserSession: []
+      summary: approve a connector authorization request
+      tags:
+        - oauth
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: single-use-capability
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: approve a connector authorization request
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - CAPABILITY_EXPIRED
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - OAuthAuthorizationRequest:PENDING -> APPROVED
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: NONE
+  /v2/oauth/authorization-requests/{requestId}:deny:
+    post:
+      description:
+        The signed-in person refuses. The answer carries `redirectUrl`, the
+        client's registered `redirect_uri` with `error=access_denied` and the
+        client's `state`.
+      operationId: postOauthAuthorizationRequestsByRequestIdDeny
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: requestId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XCsrfToken'
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    redirectUrl: https://claude.ai/api/mcp/auth_callback?error=access_denied&state=EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+              schema:
+                $ref: '#/components/schemas/PostOauthAuthorizationRequestsByRequestIdDenyResponse'
+          description: deny a connector authorization request succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        '401':
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        '404':
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        '409':
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+        '410':
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_EXPIRED:
+                  summary: CAPABILITY_EXPIRED
+                  value:
+                    code: CAPABILITY_EXPIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 410
+                    title: CAPABILITY_EXPIRED
+                    type: urn:gala:problem:capability-expired
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: CAPABILITY_EXPIRED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - CAPABILITY_EXPIRED
+      security:
+        - browserSession: []
+      summary: deny a connector authorization request
+      tags:
+        - oauth
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: single-use-capability
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: deny a connector authorization request
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - CAPABILITY_EXPIRED
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - OAuthAuthorizationRequest:PENDING -> DENIED
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: NONE
+  /v2/oauth/authorize:
+    get:
+      description:
+        "RFC 6749 section 4.1.1 authorization request with RFC 7636 PKCE (S256
+        only). A browser route: the person's browser navigates here, so the
+        answer is always a redirect. The API forces a fresh sign-in, records a
+        pending authorization request and answers 302 with `Location` set to the
+        App consent route `/connect/claude?request=<requestId>`. When the
+        `client_id` is registered and the `redirect_uri` matches one of its
+        registered URIs but another parameter is wrong, it answers 302 to that
+        `redirect_uri` with the RFC 6749 `error` and `state`. When the client or
+        redirect URI cannot be trusted it answers 400 and never redirects.
+        `scope` is a space-delimited list of `read`, `content:write` and
+        `publish`; an absent `scope` asks for `read` only. `resource` is the RFC
+        8707 resource indicator (the MCP server URL) and, when present, must
+        name this deployment's MCP server. No API-key scope: a key never reaches
+        this route."
+      operationId: getOauthAuthorize
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - example: code
+          in: query
+          name: response_type
+          required: true
+          schema:
+            enum:
+              - code
+            type: string
+        - example: gc_example0client0id
+          in: query
+          name: client_id
+          required: true
+          schema:
+            maxLength: 128
+            minLength: 1
+            pattern: ^[A-Za-z0-9._~-]+$
+            type: string
+        - example: https://claude.ai/api/mcp/auth_callback
+          in: query
+          name: redirect_uri
+          required: true
+          schema:
+            maxLength: 2048
+            minLength: 1
+            pattern: ^(?:https://[^\s#]+|http://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?(?:/[^\s#]*)?)$
+            type: string
+        - example: DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+          in: query
+          name: code_challenge
+          required: true
+          schema:
+            maxLength: 43
+            minLength: 43
+            pattern: ^[A-Za-z0-9_-]+$
+            type: string
+        - example: S256
+          in: query
+          name: code_challenge_method
+          required: true
+          schema:
+            enum:
+              - S256
+            type: string
+        - example: read content:write publish
+          in: query
+          name: scope
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern:
+              '^(?:read|content:write|publish)(?:
+              (?:read|content:write|publish))*$'
+            type: string
+        - example: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+          in: query
+          name: state
+          required: false
+          schema:
+            maxLength: 512
+            minLength: 1
+            pattern: ^[\x21-\x7e]+$
+            type: string
+        - example: https://api.galascribe.com/mcp
+          in: query
+          name: resource
+          required: false
+          schema:
+            maxLength: 2048
+            minLength: 1
+            pattern: ^https://[^\s#]+$
+            type: string
+      responses:
+        '302':
+          description:
+            start an OAuth authorization for a connector client succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            Location:
+              $ref: '#/components/headers/OAuthRedirectLocation'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        '429':
+          content:
+            application/problem+json:
+              examples:
+                RATE_LIMITED:
+                  summary: RATE_LIMITED
+                  value:
+                    code: RATE_LIMITED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 429
+                    title: RATE_LIMITED
+                    type: urn:gala:problem:rate-limited
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: RATE_LIMITED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - RATE_LIMITED
+      security: []
+      summary: start an OAuth authorization for a connector client
+      tags:
+        - oauth
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: single-use-transaction
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: start an OAuth authorization for a connector client
+      x-gala-reachable-problems:
+        - RATE_LIMITED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: oauth-state
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: oauth-redirect
+      x-gala-tenant-scope: NONE
+  /v2/oauth/register:
+    post:
+      description:
+        'RFC 7591 dynamic client registration for a public client. Only
+        `token_endpoint_auth_method` `none` is accepted, so no client secret is
+        issued. Every `redirect_uris` entry is https, or http on a loopback
+        host, with no fragment. Public: no session, no CSRF token. The answer is
+        201 and carries no `Location`.'
+      operationId: postOauthRegister
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  client_name: Claude
+                  grant_types:
+                    - authorization_code
+                    - refresh_token
+                  redirect_uris:
+                    - https://claude.ai/api/mcp/auth_callback
+                  token_endpoint_auth_method: none
+            schema:
+              $ref: '#/components/schemas/PostOauthRegisterRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    client_id: gc_example0client0id
+                    client_id_issued_at: 1797465600
+                    client_name: Claude
+                    grant_types:
+                      - authorization_code
+                      - refresh_token
+                    redirect_uris:
+                      - https://claude.ai/api/mcp/auth_callback
+                    response_types:
+                      - code
+                    token_endpoint_auth_method: none
+              schema:
+                $ref: '#/components/schemas/PostOauthRegisterResponse'
+          description: register a connector client succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          content:
+            application/json:
+              examples:
+                invalid_client_metadata:
+                  summary: invalid_client_metadata
+                  value:
+                    error: invalid_client_metadata
+                    error_description:
+                      A field of the registration is not accepted.
+                invalid_redirect_uri:
+                  summary: invalid_redirect_uri
+                  value:
+                    error: invalid_redirect_uri
+                    error_description:
+                      A redirect URI is not https or a loopback http URI, or has
+                      a fragment.
+              schema:
+                $ref: '#/components/schemas/OAuthError'
+          description: invalid_redirect_uri, invalid_client_metadata
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-oauth-error-codes:
+            - invalid_redirect_uri
+            - invalid_client_metadata
+        '429':
+          content:
+            application/problem+json:
+              examples:
+                RATE_LIMITED:
+                  summary: RATE_LIMITED
+                  value:
+                    code: RATE_LIMITED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 429
+                    title: RATE_LIMITED
+                    type: urn:gala:problem:rate-limited
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: RATE_LIMITED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - RATE_LIMITED
+      security: []
+      summary: register a connector client
+      tags:
+        - oauth
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: register a connector client
+      x-gala-reachable-problems:
+        - RATE_LIMITED
+      x-gala-replay-identity: natural-idempotent-state
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: oauth-registration
+      x-gala-tenant-scope: NONE
+  /v2/oauth/revoke:
+    post:
+      description:
+        'RFC 7009 token revocation. Revoking a refresh token ends the whole
+        connection and every access token under it. An unknown or already
+        revoked token is answered as success, so the call never tells a caller
+        whether a token existed. The answer is 204 with no body. Public: no
+        session, no CSRF token.'
+      operationId: postOauthRevoke
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  token: gcr_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+                  token_type_hint: refresh_token
+            schema:
+              $ref: '#/components/schemas/PostOauthRevokeRequest'
+        required: true
+      responses:
+        '204':
+          description: revoke a connector token succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          content:
+            application/json:
+              examples:
+                invalid_request:
+                  summary: invalid_request
+                  value:
+                    error: invalid_request
+                    error_description: The token parameter is missing.
+                unsupported_token_type:
+                  summary: unsupported_token_type
+                  value:
+                    error: unsupported_token_type
+                    error_description:
+                      The token_type_hint is not access_token or refresh_token.
+              schema:
+                $ref: '#/components/schemas/OAuthError'
+          description: invalid_request, unsupported_token_type
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-oauth-error-codes:
+            - invalid_request
+            - unsupported_token_type
+        '429':
+          content:
+            application/problem+json:
+              examples:
+                RATE_LIMITED:
+                  summary: RATE_LIMITED
+                  value:
+                    code: RATE_LIMITED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 429
+                    title: RATE_LIMITED
+                    type: urn:gala:problem:rate-limited
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: RATE_LIMITED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - RATE_LIMITED
+      security: []
+      summary: revoke a connector token
+      tags:
+        - oauth
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: revoke a connector token
+      x-gala-reachable-problems:
+        - RATE_LIMITED
+      x-gala-replay-identity: natural-idempotent-state
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: delete
+      x-gala-tenant-scope: NONE
+  /v2/oauth/token:
+    post:
+      description:
+        'RFC 6749 section 3.2 token endpoint, public client (no client secret).
+        `grant_type=authorization_code` takes `code`, `redirect_uri`,
+        `client_id` and the RFC 7636 `code_verifier`; `grant_type=refresh_token`
+        takes `refresh_token` and `client_id`. The access token lasts one hour.
+        The refresh token lasts 30 days and is rotated on every use; presenting
+        a refresh token that was already used revokes the whole connection
+        (`invalid_grant`). Errors are the RFC 6749 section 5.2 JSON object.
+        Public: no session, no CSRF token.'
+      operationId: postOauthToken
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  client_id: gc_example0client0id
+                  code: FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+                  code_verifier: VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+                  grant_type: authorization_code
+                  redirect_uri: https://claude.ai/api/mcp/auth_callback
+            schema:
+              $ref: '#/components/schemas/PostOauthTokenRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    access_token: gca_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                    expires_in: 3600
+                    refresh_token: gcr_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+                    scope: read content:write publish
+                    token_type: Bearer
+              schema:
+                $ref: '#/components/schemas/PostOauthTokenResponse'
+          description:
+            exchange a code or a refresh token for connector tokens succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          content:
+            application/json:
+              examples:
+                invalid_client:
+                  summary: invalid_client
+                  value:
+                    error: invalid_client
+                    error_description: The client_id is not registered.
+                invalid_grant:
+                  summary: invalid_grant
+                  value:
+                    error: invalid_grant
+                    error_description:
+                      The code or refresh token is invalid, expired, used or
+                      does not match.
+                invalid_request:
+                  summary: invalid_request
+                  value:
+                    error: invalid_request
+                    error_description:
+                      A required parameter is missing or malformed.
+                invalid_scope:
+                  summary: invalid_scope
+                  value:
+                    error: invalid_scope
+                    error_description:
+                      The scope is not one this client may hold.
+                unauthorized_client:
+                  summary: unauthorized_client
+                  value:
+                    error: unauthorized_client
+                    error_description: The client may not use this grant type.
+                unsupported_grant_type:
+                  summary: unsupported_grant_type
+                  value:
+                    error: unsupported_grant_type
+                    error_description:
+                      Only authorization_code and refresh_token are supported.
+              schema:
+                $ref: '#/components/schemas/OAuthError'
+          description:
+            invalid_request, invalid_client, invalid_grant, unauthorized_client,
+            unsupported_grant_type, invalid_scope
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-oauth-error-codes:
+            - invalid_request
+            - invalid_client
+            - invalid_grant
+            - unauthorized_client
+            - unsupported_grant_type
+            - invalid_scope
+        '429':
+          content:
+            application/problem+json:
+              examples:
+                RATE_LIMITED:
+                  summary: RATE_LIMITED
+                  value:
+                    code: RATE_LIMITED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 429
+                    title: RATE_LIMITED
+                    type: urn:gala:problem:rate-limited
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: RATE_LIMITED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - RATE_LIMITED
+      security: []
+      summary: exchange a code or a refresh token for connector tokens
+      tags:
+        - oauth
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: single-use-transaction
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: exchange a code or a refresh token for connector tokens
+      x-gala-reachable-problems:
+        - RATE_LIMITED
+      x-gala-replay-identity: single-use-code
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: NONE

@@ -54,6 +54,12 @@ components:
       schema:
         pattern: ^"[0-9]+"$
         type: string
+    OAuthRedirectLocation:
+      required: true
+      schema:
+        maxLength: 4096
+        minLength: 1
+        type: string
     Location:
       required: true
       schema:
@@ -24533,6 +24539,378 @@ components:
         - authorBio
         - suggestedImageUrl
         - source
+      type: object
+    ConnectorRedirectUrl:
+      maxLength: 4096
+      minLength: 1
+      pattern: ^(?:https://[^\s#]+|http://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?(?:/[^\s#]*)?)$
+      type: string
+    ConnectorScope:
+      description:
+        'SCHEMA-3.67.0: a scope a connector token may carry. `demo:setup` is
+        never one of them.'
+      enum:
+        - read
+        - content:write
+        - publish
+      type: string
+    GetOauthAuthorizationRequestsByRequestIdResponse:
+      additionalProperties: false
+      properties:
+        clientName:
+          maxLength: 120
+          minLength: 1
+          type: string
+        expiresAt:
+          format: date-time
+          pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{3}Z$
+          type: string
+        redirectHost:
+          maxLength: 255
+          minLength: 1
+          type: string
+        requestId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        scopes:
+          items:
+            $ref: '#/components/schemas/ConnectorScope'
+          maxItems: 3
+          minItems: 1
+          type: array
+          uniqueItems: true
+        sites:
+          items:
+            additionalProperties: false
+            properties:
+              name:
+                maxLength: 120
+                minLength: 1
+                type: string
+              organizationId:
+                format: uuid
+                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+                type: string
+              publicationId:
+                format: uuid
+                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+                type: string
+            required:
+              - organizationId
+              - publicationId
+              - name
+            type: object
+          maxItems: 500
+          type: array
+      required:
+        - requestId
+        - clientName
+        - redirectHost
+        - scopes
+        - expiresAt
+        - sites
+      type: object
+    GetSelfConnectedAppsResponse:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            additionalProperties: false
+            properties:
+              clientName:
+                maxLength: 120
+                minLength: 1
+                type: string
+              connectedAt:
+                format: date-time
+                pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{3}Z$
+                type: string
+              connectionId:
+                format: uuid
+                pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+                type: string
+              lastUsedAt:
+                oneOf:
+                  - format: date-time
+                    pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{3}Z$
+                    type: string
+                  - type: 'null'
+              scopes:
+                items:
+                  $ref: '#/components/schemas/ConnectorScope'
+                maxItems: 3
+                minItems: 1
+                type: array
+                uniqueItems: true
+            required:
+              - connectionId
+              - clientName
+              - scopes
+              - connectedAt
+              - lastUsedAt
+            type: object
+          maxItems: 500
+          type: array
+      required:
+        - items
+      type: object
+    OAuthError:
+      additionalProperties: false
+      description:
+        'SCHEMA-3.67.0: the RFC 6749 section 5.2 error object of the token,
+        registration and revocation routes.'
+      properties:
+        error:
+          enum:
+            - invalid_request
+            - invalid_client
+            - invalid_grant
+            - unauthorized_client
+            - unsupported_grant_type
+            - invalid_scope
+            - invalid_redirect_uri
+            - invalid_client_metadata
+            - unsupported_token_type
+          type: string
+        error_description:
+          maxLength: 500
+          minLength: 1
+          type: string
+      required:
+        - error
+      type: object
+    PostOauthAuthorizationRequestsByRequestIdApproveResponse:
+      additionalProperties: false
+      properties:
+        redirectUrl:
+          $ref: '#/components/schemas/ConnectorRedirectUrl'
+      required:
+        - redirectUrl
+      type: object
+    PostOauthAuthorizationRequestsByRequestIdDenyResponse:
+      additionalProperties: false
+      properties:
+        redirectUrl:
+          $ref: '#/components/schemas/ConnectorRedirectUrl'
+      required:
+        - redirectUrl
+      type: object
+    PostOauthRegisterRequest:
+      additionalProperties: false
+      properties:
+        client_name:
+          maxLength: 120
+          minLength: 1
+          type: string
+        grant_types:
+          items:
+            enum:
+              - authorization_code
+              - refresh_token
+            type: string
+          maxItems: 2
+          minItems: 1
+          type: array
+          uniqueItems: true
+        redirect_uris:
+          items:
+            maxLength: 2048
+            minLength: 1
+            pattern: ^(?:https://[^\s#]+|http://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?(?:/[^\s#]*)?)$
+            type: string
+          maxItems: 10
+          minItems: 1
+          type: array
+          uniqueItems: true
+        response_types:
+          items:
+            enum:
+              - code
+            type: string
+          maxItems: 1
+          minItems: 1
+          type: array
+        token_endpoint_auth_method:
+          enum:
+            - none
+          type: string
+      required:
+        - client_name
+        - redirect_uris
+      type: object
+    PostOauthRegisterResponse:
+      additionalProperties: false
+      properties:
+        client_id:
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9._~-]+$
+          type: string
+        client_id_issued_at:
+          minimum: 0
+          type: integer
+        client_name:
+          maxLength: 120
+          minLength: 1
+          type: string
+        grant_types:
+          items:
+            enum:
+              - authorization_code
+              - refresh_token
+            type: string
+          maxItems: 2
+          minItems: 1
+          type: array
+          uniqueItems: true
+        redirect_uris:
+          items:
+            maxLength: 2048
+            minLength: 1
+            pattern: ^(?:https://[^\s#]+|http://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?(?:/[^\s#]*)?)$
+            type: string
+          maxItems: 10
+          minItems: 1
+          type: array
+          uniqueItems: true
+        response_types:
+          items:
+            enum:
+              - code
+            type: string
+          maxItems: 1
+          minItems: 1
+          type: array
+        token_endpoint_auth_method:
+          enum:
+            - none
+          type: string
+      required:
+        - client_id
+        - client_id_issued_at
+        - client_name
+        - redirect_uris
+        - grant_types
+        - response_types
+        - token_endpoint_auth_method
+      type: object
+    PostOauthRevokeRequest:
+      additionalProperties: false
+      description: 'SCHEMA-3.67.0: sent as `application/x-www-form-urlencoded`.'
+      properties:
+        client_id:
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9._~-]+$
+          type: string
+        token:
+          maxLength: 2048
+          minLength: 1
+          type: string
+        token_type_hint:
+          enum:
+            - access_token
+            - refresh_token
+          type: string
+      required:
+        - token
+      type: object
+    PostOauthTokenRequest:
+      additionalProperties: false
+      allOf:
+        - if:
+            properties:
+              grant_type:
+                enum:
+                  - authorization_code
+            required:
+              - grant_type
+          then:
+            required:
+              - code
+              - redirect_uri
+              - code_verifier
+        - if:
+            properties:
+              grant_type:
+                enum:
+                  - refresh_token
+            required:
+              - grant_type
+          then:
+            required:
+              - refresh_token
+      description:
+        'SCHEMA-3.67.0: sent as `application/x-www-form-urlencoded`.
+        `authorization_code` requires `code`, `redirect_uri` and
+        `code_verifier`; `refresh_token` requires `refresh_token`.'
+      properties:
+        client_id:
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9._~-]+$
+          type: string
+        code:
+          maxLength: 128
+          minLength: 1
+          pattern: ^[A-Za-z0-9_-]+$
+          type: string
+        code_verifier:
+          maxLength: 128
+          minLength: 43
+          pattern: ^[A-Za-z0-9._~-]+$
+          type: string
+        grant_type:
+          enum:
+            - authorization_code
+            - refresh_token
+          type: string
+        redirect_uri:
+          maxLength: 2048
+          minLength: 1
+          pattern: ^(?:https://[^\s#]+|http://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?(?:/[^\s#]*)?)$
+          type: string
+        refresh_token:
+          maxLength: 2048
+          minLength: 1
+          type: string
+      required:
+        - grant_type
+        - client_id
+      type: object
+    PostOauthTokenResponse:
+      additionalProperties: false
+      properties:
+        access_token:
+          maxLength: 2048
+          minLength: 1
+          type: string
+        expires_in:
+          maximum: 86400
+          minimum: 1
+          type: integer
+        refresh_token:
+          maxLength: 2048
+          minLength: 1
+          type: string
+        scope:
+          maxLength: 200
+          minLength: 1
+          pattern:
+            '^(?:read|content:write|publish)(?:
+            (?:read|content:write|publish))*$'
+          type: string
+        token_type:
+          enum:
+            - Bearer
+          type: string
+      required:
+        - access_token
+        - token_type
+        - expires_in
+        - refresh_token
+        - scope
       type: object
   securitySchemes:
     adminApiKey:

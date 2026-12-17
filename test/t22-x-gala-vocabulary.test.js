@@ -52,6 +52,7 @@ const CLOSED_OPENAPI_X_GALA_EXTENSIONS = new Set([
   'x-gala-maxCanonicalBytes',
   'x-gala-maximum',
   'x-gala-nullability',
+  'x-gala-oauth-error-codes',
   'x-gala-problem-codes',
   'x-gala-purpose',
   'x-gala-query-constraints',

@@ -65,6 +65,32 @@ export const BINARY_RESPONSE_CONTENT_TYPES =
 export const BINARY_RESPONSE_OPERATIONS = Object.freeze(
   Object.keys(BINARY_RESPONSE_CONTENT_TYPES),
 );
+// SCHEMA-3.67.0: the OAuth protocol endpoints a connector client calls. Their
+// request bodies are RFC 6749 / RFC 7009 forms (token, revoke) or RFC 7591 JSON
+// (register), and their 400 answers are the RFC error object, not a Gala
+// problem, because an OAuth client library parses exactly that shape.
+export const OAUTH_FORM_REQUEST_OPERATIONS = Object.freeze([
+  'postOauthToken',
+  'postOauthRevoke',
+]);
+export const OAUTH_ERROR_OPERATIONS = Object.freeze([
+  'postOauthToken',
+  'postOauthRegister',
+  'postOauthRevoke',
+]);
+// Closed `error` vocabulary of those answers (RFC 6749 section 5.2, RFC 7591
+// section 3.2.2, RFC 7009 section 2.2.1).
+export const OAUTH_ERROR_CODES = Object.freeze([
+  'invalid_request',
+  'invalid_client',
+  'invalid_grant',
+  'unauthorized_client',
+  'unsupported_grant_type',
+  'invalid_scope',
+  'invalid_redirect_uri',
+  'invalid_client_metadata',
+  'unsupported_token_type',
+]);
 export const EVENT_STREAM_RESPONSE_OPERATIONS = Object.freeze([
   'getOrganizationsByOrganizationIdPublicationsByPublicationIdReviewsEvents',
 ]);
@@ -115,6 +141,11 @@ const SUCCESS_STATUSES = /** @type {Readonly<Record<string, string>>} */ (
     create: '201',
     delete: '204',
     'oauth-callback': '303',
+    // SCHEMA-3.67.0: the OAuth authorize route answers a bare 302 (RFC 6749
+    // section 4.1.2), and dynamic client registration answers 201 with the
+    // client metadata and no Location (RFC 7591 section 3.2.1).
+    'oauth-redirect': '302',
+    'oauth-registration': '201',
     'provider-callback': '202',
     protocol: '200',
     query: '200',
@@ -313,8 +344,13 @@ function validateOperation(record, schemas) {
   }
   const stem = componentStem(operation.operationId);
   if (operation.requestBody !== undefined) {
+    const requestMediaType = OAUTH_FORM_REQUEST_OPERATIONS.includes(
+      operation.operationId,
+    )
+      ? 'application/x-www-form-urlencoded'
+      : 'application/json';
     const requestReference =
-      operation.requestBody.content?.['application/json']?.schema?.$ref;
+      operation.requestBody.content?.[requestMediaType]?.schema?.$ref;
     if (
       requestReference !== `#/components/schemas/${stem}Request` ||
       schemas[`${stem}Request`] === undefined
@@ -350,7 +386,7 @@ function validateOperation(record, schemas) {
         `${identity}: event-stream response component naming drift`,
       );
     }
-  } else if (!['204', '303'].includes(status)) {
+  } else if (!['204', '302', '303'].includes(status)) {
     const responseReference =
       success.content?.['application/json']?.schema?.$ref;
     if (
@@ -602,7 +638,9 @@ function validateContractClosure(records, components) {
         );
       }
     }
-    const requestMedia = operation.requestBody?.content?.['application/json'];
+    const requestMedia =
+      operation.requestBody?.content?.['application/json'] ??
+      operation.requestBody?.content?.['application/x-www-form-urlencoded'];
     if (
       requestMedia !== undefined &&
       requestMedia.examples?.nominal?.value === undefined
@@ -645,6 +683,29 @@ function validateContractClosure(records, components) {
         'responses',
         components,
       );
+      if (
+        status === '400' &&
+        OAUTH_ERROR_OPERATIONS.includes(operation.operationId)
+      ) {
+        const oauthMedia = response?.content?.['application/json'];
+        const oauthCodes = response?.['x-gala-oauth-error-codes'];
+        const oauthExamples = oauthMedia?.examples;
+        if (
+          oauthMedia?.schema?.$ref !== '#/components/schemas/OAuthError' ||
+          !Array.isArray(oauthCodes) ||
+          oauthCodes.length === 0 ||
+          oauthCodes.some((code) => !OAUTH_ERROR_CODES.includes(code)) ||
+          oauthExamples === undefined ||
+          Object.keys(oauthExamples).sort().join('\0') !==
+            [...oauthCodes].sort().join('\0') ||
+          Object.entries(oauthExamples).some(
+            ([code, example]) => example?.value?.error !== code,
+          )
+        ) {
+          throw new Error(`${identity}: 400 OAuth error mapping drift`);
+        }
+        continue;
+      }
       if (
         response?.content?.['application/problem+json']?.schema?.$ref !==
         '#/components/schemas/Problem'

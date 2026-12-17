@@ -16,6 +16,8 @@ const KEY_REACHABLE_TAGS = Object.freeze([
   'interaction-settings',
   'organizations',
   'platform',
+  // SCHEMA-3.67.0: the post plan reads are key-callable (`content:write`).
+  'post-plan',
 ]);
 // Path fragments that name a human-only act. Each is matched against the route.
 const HUMAN_ONLY_PATH_RULES = /** @type {ReadonlyArray<[string, RegExp]>} */ ([
