@@ -3651,6 +3651,9 @@ components:
           description: "Canonical Gala instant: the UTC millisecond subset of RFC 3339, exactly `YYYY-MM-DDThh:mm:ss.sssZ`. Stated here rather than as a `pattern` because a generated `OffsetDateTime` cannot carry one (LOCAL-56)."
           format: date-time
           type: string
+        recentSignIn:
+          description: "SCHEMA-3.67.0: true when the caller's sign-in is at most 10 minutes old, so Allow will be accepted without a fresh sign-in."
+          type: boolean
         redirectHost:
           maxLength: 255
           minLength: 1
@@ -3692,6 +3695,7 @@ components:
       required:
         - requestId
         - clientName
+        - recentSignIn
         - redirectHost
         - scopes
         - expiresAt
@@ -34852,6 +34856,7 @@ paths:
                   value:
                     clientName: Claude
                     expiresAt: "2026-12-17T12:10:00.000Z"
+                    recentSignIn: true
                     redirectHost: claude.ai
                     requestId: 018f0000-0000-7000-8000-000000000001
                     scopes:
@@ -35079,9 +35084,22 @@ paths:
                     status: 401
                     title: AUTHENTICATION_REQUIRED
                     type: urn:gala:problem:authentication-required
+                REAUTH_REQUIRED:
+                  summary: REAUTH_REQUIRED
+                  value:
+                    code: REAUTH_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: REAUTH_REQUIRED
+                    type: urn:gala:problem:reauth-required
               schema:
                 $ref: "#/components/schemas/Problem"
-          description: AUTHENTICATION_REQUIRED
+          description: AUTHENTICATION_REQUIRED, REAUTH_REQUIRED
           headers:
             Cache-Control:
               $ref: "#/components/headers/CacheControlNoStore"
@@ -35089,6 +35107,7 @@ paths:
               $ref: "#/components/headers/XCorrelationId"
           x-gala-problem-codes:
             - AUTHENTICATION_REQUIRED
+            - REAUTH_REQUIRED
         "404":
           content:
             application/problem+json:
@@ -35203,6 +35222,7 @@ paths:
         - CAPABILITY_EXPIRED
         - COMMAND_REPLAY_CONFLICT
         - INVALID_SOURCE_STATE
+        - REAUTH_REQUIRED
         - RESOURCE_NOT_FOUND
         - VALIDATION_FAILED
       x-gala-replay-identity: idempotency-key

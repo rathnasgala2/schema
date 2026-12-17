@@ -35,6 +35,10 @@ meaning.
   `x-gala-oauth-error-codes` response extension, and the `OAuthRedirectLocation`
   header.
 - App routes `/connect/claude` (consent) and, on `/account`, the connected apps.
+- `GetOauthAuthorizationRequestsByRequestIdResponse` gains the required boolean
+  `recentSignIn`: true when the caller's sign-in is at most 10 minutes old, so
+  Allow will be accepted without a fresh sign-in. The approve operation's 401
+  also documents `REAUTH_REQUIRED`.
 
 ### Changed
 
