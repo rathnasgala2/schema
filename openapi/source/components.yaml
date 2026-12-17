@@ -24697,7 +24697,10 @@ components:
         - redirectUrl
       type: object
     PostOauthRegisterRequest:
-      additionalProperties: false
+      additionalProperties: true
+      description:
+        'SCHEMA-3.67.0: RFC 7591 section 2: client metadata this server does not
+        use (scope, client_uri, logo_uri and others) is accepted and ignored.'
       properties:
         client_name:
           maxLength: 120
@@ -24873,6 +24876,21 @@ components:
           type: string
         refresh_token:
           maxLength: 2048
+          minLength: 1
+          type: string
+        resource:
+          description:
+            "SCHEMA-3.67.0: RFC 8707 resource indicator; the MCP authorization
+            spec has clients send it. When present it must name this server's
+            MCP address."
+          maxLength: 2048
+          minLength: 1
+          type: string
+        scope:
+          description:
+            'SCHEMA-3.67.0: on a refresh, a space-separated subset of the
+            granted scopes; ignored on a code exchange.'
+          maxLength: 256
           minLength: 1
           type: string
       required:
