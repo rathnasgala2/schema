@@ -10874,6 +10874,10 @@ components:
       description: SCHEMA-3.68.0. The model key an organization stored. The key is stored encrypted, is never returned, and is used only for this organization's model calls; only its last four characters appear here.
       properties:
         addedAt:
+          description: |-
+            When the key was saved.
+
+            Canonical Gala instant: the UTC millisecond subset of RFC 3339, exactly `YYYY-MM-DDThh:mm:ss.sssZ`. Stated here rather than as a `pattern` because a generated `OffsetDateTime` cannot carry one (LOCAL-56).
           format: date-time
           type: string
         hint:
@@ -10884,7 +10888,10 @@ components:
         provider:
           $ref: "#/components/schemas/ModelKeyProvider"
         refusedAt:
-          description: When the provider refused the key. Present with `REFUSED`.
+          description: |-
+            When the provider refused the key. Present with `REFUSED`.
+
+            Canonical Gala instant: the UTC millisecond subset of RFC 3339, exactly `YYYY-MM-DDThh:mm:ss.sssZ`. Stated here rather than as a `pattern` because a generated `OffsetDateTime` cannot carry one (LOCAL-56).
           format: date-time
           type: string
         state:
