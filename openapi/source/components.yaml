@@ -14305,6 +14305,8 @@ components:
             False when the platform switch is off or the provider is not
             configured.
           type: boolean
+        modelSource:
+          $ref: '#/components/schemas/ModelSource'
         plan:
           additionalProperties: false
           properties:
@@ -15294,6 +15296,88 @@ components:
         - used
         - remaining
       type: object
+    ModelKeyProvider:
+      description:
+        SCHEMA-3.68.0. The model provider a stored key belongs to. More
+        providers may be added later.
+      enum:
+        - ANTHROPIC
+      type: string
+    ModelSource:
+      description:
+        "SCHEMA-3.68.0. What runs a model feature for this organization.
+        `OWN_KEY`: the organization's own key runs it and no allowance is
+        counted. `PLATFORM`: Galascribe's configured model. `NONE`: there is no
+        model."
+      enum:
+        - OWN_KEY
+        - PLATFORM
+        - NONE
+      type: string
+    OrganizationModelKey:
+      additionalProperties: false
+      description:
+        SCHEMA-3.68.0. The model key an organization stored. The key is stored
+        encrypted, is never returned, and is used only for this organization's
+        model calls; only its last four characters appear here.
+      properties:
+        addedAt:
+          format: date-time
+          type: string
+        hint:
+          description: The last four characters of the key.
+          maxLength: 4
+          minLength: 4
+          type: string
+        provider:
+          $ref: '#/components/schemas/ModelKeyProvider'
+        refusedAt:
+          description:
+            When the provider refused the key. Present with `REFUSED`.
+          format: date-time
+          type: string
+        state:
+          description:
+            '`ACTIVE`: the provider accepted the key. `REFUSED`: the provider
+            later rejected it during use; store a new key.'
+          enum:
+            - ACTIVE
+            - REFUSED
+          type: string
+      required:
+        - provider
+        - hint
+        - state
+        - addedAt
+      type: object
+    OrganizationModelKeyRequest:
+      additionalProperties: false
+      description:
+        SCHEMA-3.68.0. A model key to store, or to replace the one stored. The
+        server checks it with the provider before saving. It is stored
+        encrypted, is never returned, and is used only for this organization's
+        model calls.
+      properties:
+        apiKey:
+          description: The provider's API key. Write only; never returned.
+          maxLength: 400
+          minLength: 20
+          type: string
+          writeOnly: true
+        provider:
+          $ref: '#/components/schemas/ModelKeyProvider'
+      required:
+        - provider
+        - apiKey
+      type: object
+    GetOrganizationsByOrganizationIdModelKeyResponse:
+      allOf:
+        - $ref: '#/components/schemas/OrganizationModelKey'
+    PutOrganizationsByOrganizationIdModelKeyResponse:
+      allOf:
+        - $ref: '#/components/schemas/OrganizationModelKey'
+    PutOrganizationsByOrganizationIdModelKeyRequest:
+      $ref: '#/components/schemas/OrganizationModelKeyRequest'
     PostPlanPolicy:
       additionalProperties: false
       description:
@@ -15310,6 +15394,8 @@ components:
           type: boolean
         modelConfigured:
           type: boolean
+        modelSource:
+          $ref: '#/components/schemas/ModelSource'
         planAllowed:
           type: boolean
         quota:

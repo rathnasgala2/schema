@@ -5273,3 +5273,78 @@ test('SCHEMA-3.67.0: the OAuth connector operations, scopes and connected apps',
   assert.equal(rowOf(`get${base}PostPlan`).apiKeyScope, 'content:write');
   assert.equal(rowOf(`get${base}PostPlanPolicy`).apiKeyScope, 'content:write');
 });
+
+test('SCHEMA-3.68.0: the organization model key operations and the policy modelSource', async () => {
+  const { bundle, catalog } = await readProjections();
+  const rows = /** @type {JsonObject[]} */ (catalog.operations);
+  const route = '/v2/organizations/{organizationId}/model-key';
+  const stem = 'OrganizationsByOrganizationIdModelKey';
+  /** @type {Array<[string, string, string, string]>} */
+  const expected = [
+    ['get', `get${stem}`, 'query', '200'],
+    ['put', `put${stem}`, 'protocol', '200'],
+    ['delete', `delete${stem}`, 'delete', '204'],
+  ];
+  for (const [method, operationId, category, success] of expected) {
+    const operation = bundle.paths[route][method];
+    assert.equal(operation.operationId, operationId);
+    assert.equal(
+      operation['x-gala-capability-key'],
+      'organization.settings.manage',
+    );
+    assert.equal(operation['x-gala-success-category'], category);
+    assert.ok(operation.responses[success], operationId);
+    // Session only: no admin API key, no scope, no step-up beyond the session.
+    assert.deepEqual(operation.security, [{ browserSession: [] }]);
+    assert.equal(operation['x-gala-api-key-scope'], undefined);
+    const row = rows.find((candidate) => candidate.operationId === operationId);
+    assert.ok(row, operationId);
+    assert.equal(row.apiKeyScope, null);
+    assert.equal(row.assuranceClass, 'SESSION');
+    assert.equal(row.capabilityKey, 'organization.settings.manage');
+  }
+  const put = bundle.paths[route].put;
+  assert.deepEqual(put.responses['422']['x-gala-problem-codes'], [
+    'MODEL_KEY_REJECTED',
+  ]);
+  assert.deepEqual(put.responses['503']['x-gala-problem-codes'], [
+    'PROVIDER_UNAVAILABLE',
+  ]);
+  assert.deepEqual(
+    bundle.paths[route].get.responses['404']['x-gala-problem-codes'],
+    ['MODEL_KEY_NOT_FOUND', 'RESOURCE_NOT_FOUND'],
+  );
+  assert.ok(bundle.paths[route].delete.responses['404']);
+  const schemas = bundle.components.schemas;
+  assert.deepEqual(schemas.ModelKeyProvider.enum, ['ANTHROPIC']);
+  assert.deepEqual(schemas.ModelSource.enum, ['OWN_KEY', 'PLATFORM', 'NONE']);
+  assert.deepEqual(schemas.OrganizationModelKey.properties.state.enum, [
+    'ACTIVE',
+    'REFUSED',
+  ]);
+  assert.deepEqual(
+    Object.keys(schemas.OrganizationModelKey.properties).sort(),
+    ['addedAt', 'hint', 'provider', 'refusedAt', 'state'],
+  );
+  assert.deepEqual(schemas.OrganizationModelKey.required, [
+    'provider',
+    'hint',
+    'state',
+    'addedAt',
+  ]);
+  const apiKey = schemas.OrganizationModelKeyRequest.properties.apiKey;
+  assert.equal(apiKey.writeOnly, true);
+  assert.equal(apiKey.minLength, 20);
+  assert.equal(apiKey.maxLength, 400);
+  assert.deepEqual(schemas.OrganizationModelKeyRequest.required, [
+    'provider',
+    'apiKey',
+  ]);
+  for (const policy of ['PostPlanPolicy', 'InterviewPolicy']) {
+    assert.equal(
+      schemas[policy].properties.modelSource.$ref,
+      '#/components/schemas/ModelSource',
+    );
+    assert.ok(!schemas[policy].required.includes('modelSource'), policy);
+  }
+});

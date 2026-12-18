@@ -8,6 +8,37 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.68.0] - 2026-12-17
+
+An organization may store its own Anthropic API key, and every model feature
+(post plan, interviews, site profile reading, video scripts, comment moderation)
+then runs on that key. The key is stored encrypted, is never returned, and is
+used only for this organization's model calls. Additive: no existing operation,
+schema or code changes meaning.
+
+### Added
+
+- Three `organizations` operations on
+  `/v2/organizations/{organizationId}/model-key`: `GET` answers
+  `OrganizationModelKey` (`404 MODEL_KEY_NOT_FOUND` when there is no key); `PUT`
+  takes `OrganizationModelKeyRequest` and stores or replaces the key, after the
+  server checks it with the provider (`422 MODEL_KEY_REJECTED` when the provider
+  refuses it, `503 PROVIDER_UNAVAILABLE` when the check could not run, and
+  nothing is saved); `DELETE` answers `204`, or `404 MODEL_KEY_NOT_FOUND` when
+  there was none. All three need `organization.settings.manage`, are
+  session-only (an admin API key never reaches them) and send no `If-Match`.
+- `OrganizationModelKey`: `provider`, `hint` (the last four characters only),
+  `state` (`ACTIVE`, or `REFUSED` when the provider later rejected the key
+  during use), `addedAt` and the optional `refusedAt`. No field carries the key.
+  `OrganizationModelKeyRequest.apiKey` is write-only, 20 to 400 characters.
+- `ModelKeyProvider` (`ANTHROPIC`) and `ModelSource` (`OWN_KEY`, `PLATFORM`,
+  `NONE`).
+- `PostPlanPolicy` and `InterviewPolicy` gain the optional `modelSource`:
+  `OWN_KEY` when the organization's own key runs the feature and no allowance is
+  counted, `PLATFORM` when Galascribe's configured model does, `NONE` when there
+  is no model.
+- Problem codes `MODEL_KEY_NOT_FOUND` (404) and `MODEL_KEY_REJECTED` (422).
+
 ## [3.67.0] - 2026-12-17
 
 The contract for connecting a person's own Claude to their sites. Galascribe
@@ -5130,7 +5161,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.67.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.68.0...HEAD
+[3.68.0]: https://github.com/rathnasgala2/schema/compare/v3.67.0...v3.68.0
 [3.67.0]: https://github.com/rathnasgala2/schema/compare/v3.66.0...v3.67.0
 [3.66.0]: https://github.com/rathnasgala2/schema/compare/v3.65.1...v3.66.0
 [3.65.1]: https://github.com/rathnasgala2/schema/compare/v3.65.0...v3.65.1

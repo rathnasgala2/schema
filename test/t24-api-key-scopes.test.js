@@ -138,6 +138,13 @@ test('the checker rejects every human-only operation class', () => {
         'API key management',
         { path: '/v2/platform/api-keys', tags: ['platform'] },
       ],
+      [
+        'model key',
+        {
+          path: '/v2/organizations/{organizationId}/model-key',
+          method: 'put',
+        },
+      ],
       ['claims', { path: '/v2/claims/{token}', tags: ['claims'] }],
       [
         'claim callback',

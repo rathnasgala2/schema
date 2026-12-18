@@ -481,6 +481,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
   // Since 3.63.0 also the menu-links pair and the site-profile read until the
   // App binds them to the site settings.
   assert.deepEqual(unbound, [
+    // 3.68.0: the organization model key, until the App binds it to settings.
+    'deleteOrganizationsByOrganizationIdModelKey',
     'deletePublicCommentsByCommentId',
     'deletePublicCommentsByCommentIdLike',
     'deletePublicPublicationsByPublicationIdAuthorsByAuthorIdFollow',
@@ -491,6 +493,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     // 3.67.0: the connector's own OAuth client calls these, never a screen.
     'getOauthAuthorize',
     'getOrganizationsByOrganizationIdMembershipInvitationsByInvitationId',
+    'getOrganizationsByOrganizationIdModelKey',
     'getOrganizationsByOrganizationIdPlan',
     'getOrganizationsByOrganizationIdPublicationImports',
     'getOrganizationsByOrganizationIdPublicationsByPublicationIdAssistanceRequests',
@@ -568,6 +571,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postWorkloadsVideoRendersByVideoIdFail',
     'postWorkloadsVideoRendersByVideoIdHeartbeat',
     'postWorkloadsVideoRendersClaim',
+    'putOrganizationsByOrganizationIdModelKey',
     'putOrganizationsByOrganizationIdPublicationsByPublicationIdDestination',
     'putOrganizationsByOrganizationIdPublicationsByPublicationIdIndexnowSettings',
     'putOrganizationsByOrganizationIdPublicationsByPublicationIdMenuLinks',

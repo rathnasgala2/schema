@@ -157,6 +157,9 @@ export const HTTP_PROBLEM_EXAMPLE_RULES =
       VIDEO_STATE_CONFLICT: { statuses: [409], retryable: false },
       // SCHEMA-3.37.0: syndication.
       SYNDICATION_CONNECTION_LIMIT: { statuses: [409], retryable: false },
+      // SCHEMA-3.68.0: the organization's own model key.
+      MODEL_KEY_NOT_FOUND: { statuses: [404], retryable: false },
+      MODEL_KEY_REJECTED: { statuses: [422], retryable: false },
       // SCHEMA-3.43.0: Today, the finite daily feed.
       SIGNALS_NOT_CONSENTED: { statuses: [403], retryable: false },
       TODAY_DISABLED: { statuses: [404], retryable: false },
