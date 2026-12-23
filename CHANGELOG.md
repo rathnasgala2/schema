@@ -38,6 +38,12 @@ and no existing theme's rules or composition change.
   `template-composition` and `theme-contract` stay `2.0.0` (additive enum
   members never change them).
 
+### Security
+
+- Development dependency `parse5` (reached through `jsdom`) is held at 8.1.1
+  through an exact npm override, past GHSA-wp8c-jm64-5g84, which `npm audit`
+  reports at level high for 8.0.1.
+
 ## [3.68.0] - 2026-12-17
 
 An organization may store its own Anthropic API key, and every model feature
