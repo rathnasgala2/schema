@@ -90,6 +90,17 @@ export const TEMPLATE_COMPOSITIONS = Object.freeze({
     mediaRatio: 'landscape',
     density: 'compact',
   }),
+  reader: Object.freeze({
+    profile: 'reader',
+    homeLayout: 'chronological',
+    articleLayout: 'book',
+    authorLayout: 'biography',
+    listingLayout: 'dated-rows',
+    headerLayout: 'compact',
+    footerLayout: 'compact',
+    mediaRatio: 'landscape',
+    density: 'spacious',
+  }),
 });
 
 /** The one generation-4 profile each package identity owns. */
@@ -100,4 +111,5 @@ export const THEME_COMPOSITION_PROFILES = Object.freeze({
   flashy: 'visual',
   minimal: 'personal',
   zebra: 'developer',
+  storybook: 'reader',
 });

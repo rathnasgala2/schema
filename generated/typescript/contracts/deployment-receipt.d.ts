@@ -1429,7 +1429,8 @@ export type DeploymentReceiptRecordReproducibleBuildRecord = Readonly<{
         | '@rathnasgala2/theme-editorial'
         | '@rathnasgala2/theme-flashy'
         | '@rathnasgala2/theme-minimal'
-        | '@rathnasgala2/theme-zebra';
+        | '@rathnasgala2/theme-zebra'
+        | '@rathnasgala2/theme-storybook';
     }>;
   readonly workflowIdentity: DeploymentReceiptDigest;
 }>;

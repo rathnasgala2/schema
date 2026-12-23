@@ -199,9 +199,15 @@ const RUNNER_EVIDENCE_KEYS = ['runner', 'records'];
 
 const THEME_IDENTITIES = Object.freeze(
   Object.fromEntries(
-    ['default', 'amaze', 'editorial', 'flashy', 'minimal', 'zebra'].map(
-      (themeId) => [themeId, `@rathnasgala2/theme-${themeId}`],
-    ),
+    [
+      'default',
+      'amaze',
+      'editorial',
+      'flashy',
+      'minimal',
+      'zebra',
+      'storybook',
+    ].map((themeId) => [themeId, `@rathnasgala2/theme-${themeId}`]),
   ),
 );
 const STYLESHEET_VARIANTS = Object.freeze([
@@ -952,7 +958,12 @@ export function validateThemeContract(value) {
   if (identity.name !== THEME_IDENTITIES[theme.themeId]) invalid(code);
   requireSemver(theme.contractVersion, code);
   requireSemverRange(theme.templateRange, code);
-  if (theme.themeId === 'editorial' && !generation4) invalid(code);
+  if (
+    (theme.themeId === 'editorial' || theme.themeId === 'storybook') &&
+    !generation4
+  ) {
+    invalid(code);
+  }
   if (generation4) {
     const admittedRanges =
       theme.contractVersion === '4.1.0' ? ['^4.4.0'] : ['^4.0.0', '^4.1.0'];

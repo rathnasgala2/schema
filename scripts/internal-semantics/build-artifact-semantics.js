@@ -61,6 +61,7 @@ const THEME_TO_ID = /** @type {Readonly<Record<string, string>>} */ (
     '@rathnasgala2/theme-flashy': 'flashy',
     '@rathnasgala2/theme-minimal': 'minimal',
     '@rathnasgala2/theme-zebra': 'zebra',
+    '@rathnasgala2/theme-storybook': 'storybook',
   })
 );
 

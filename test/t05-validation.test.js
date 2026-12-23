@@ -436,6 +436,66 @@ test('the immutable roots admit complete generation-4 Editorial contracts', asyn
   assert.equal(validateGalaDocument(theme.schemaId, theme).valid, false);
 });
 
+test('the immutable roots admit the generation-4 Storybook reader contract and keep profiles unmixed', async () => {
+  const reader = {
+    schemaId: 'urn:gala:schema:template-composition:2.0.0',
+    schemaVersion: '2.0.0',
+    profile: 'reader',
+    homeLayout: 'chronological',
+    articleLayout: 'book',
+    authorLayout: 'biography',
+    listingLayout: 'dated-rows',
+    headerLayout: 'compact',
+    footerLayout: 'compact',
+    mediaRatio: 'landscape',
+    density: 'spacious',
+  };
+  const personal = {
+    ...reader,
+    profile: 'personal',
+    articleLayout: 'prose',
+  };
+  assert.equal(validateGalaDocument(reader.schemaId, reader).valid, true);
+  assert.equal(
+    validateGalaDocument(reader.schemaId, {
+      ...personal,
+      articleLayout: 'book',
+    }).valid,
+    false,
+  );
+  assert.equal(
+    validateGalaDocument(reader.schemaId, { ...reader, articleLayout: 'prose' })
+      .valid,
+    false,
+  );
+
+  const theme = async (
+    /** @type {string} */ themeId,
+    /** @type {Record<string, unknown>} */ composition,
+  ) => {
+    const document = await readJson(
+      'examples/valid/theme-contract/canonical.json',
+    );
+    document.themeId = themeId;
+    document.package = `@rathnasgala2/theme-${themeId}@4.0.0`;
+    document.contractVersion = '4.0.0';
+    document.templateRange = '^4.0.0';
+    document.composition = composition;
+    return document;
+  };
+  const storybook = await theme('storybook', reader);
+  assert.deepEqual(validateGalaDocument(storybook.schemaId, storybook), {
+    valid: true,
+    diagnostics: [],
+  });
+  for (const mixed of [
+    await theme('storybook', personal),
+    await theme('minimal', reader),
+  ]) {
+    assert.equal(validateGalaDocument(mixed.schemaId, mixed).valid, false);
+  }
+});
+
 test('publication admits the optional closed policies member', async () => {
   const base = await readJson('examples/valid/publication/canonical.json');
   const page = { title: 'Terms', body: 'gala/theme-pages/terms.md' };

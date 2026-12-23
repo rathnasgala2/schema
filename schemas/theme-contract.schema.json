@@ -37,7 +37,8 @@
               "type": "string",
               "pattern": "^@rathnasgala2/theme-(?:default|amaze|flashy|minimal|zebra)@"
             },
-            { "type": "string", "pattern": "^@rathnasgala2/theme-editorial@" }
+            { "type": "string", "pattern": "^@rathnasgala2/theme-editorial@" },
+            { "type": "string", "pattern": "^@rathnasgala2/theme-storybook@" }
           ]
         }
       ]
@@ -1709,6 +1710,38 @@
             "density": { "const": "compact" }
           },
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "schemaId",
+            "schemaVersion",
+            "profile",
+            "homeLayout",
+            "articleLayout",
+            "authorLayout",
+            "listingLayout",
+            "headerLayout",
+            "footerLayout",
+            "mediaRatio",
+            "density"
+          ],
+          "properties": {
+            "schemaId": {
+              "const": "urn:gala:schema:template-composition:2.0.0"
+            },
+            "schemaVersion": { "const": "2.0.0" },
+            "profile": { "const": "reader" },
+            "homeLayout": { "const": "chronological" },
+            "articleLayout": { "const": "book" },
+            "authorLayout": { "const": "biography" },
+            "listingLayout": { "const": "dated-rows" },
+            "headerLayout": { "const": "compact" },
+            "footerLayout": { "const": "compact" },
+            "mediaRatio": { "const": "landscape" },
+            "density": { "const": "spacious" }
+          },
+          "additionalProperties": false
         }
       ]
     },
@@ -2266,6 +2299,12 @@
             "themeId": { "const": "editorial" },
             "package": { "pattern": "^@rathnasgala2\\/theme-editorial@" }
           }
+        },
+        {
+          "properties": {
+            "themeId": { "const": "storybook" },
+            "package": { "pattern": "^@rathnasgala2\\/theme-storybook@" }
+          }
         }
       ]
     },
@@ -2415,6 +2454,20 @@
               "required": ["contractVersion"]
             },
             "then": { "properties": { "templateRange": { "const": "^4.4.0" } } }
+          },
+          {
+            "if": {
+              "properties": { "themeId": { "const": "storybook" } },
+              "required": ["themeId"]
+            },
+            "then": {
+              "properties": {
+                "composition": {
+                  "properties": { "profile": { "const": "reader" } },
+                  "required": ["profile"]
+                }
+              }
+            }
           }
         ]
       },
@@ -2423,6 +2476,15 @@
     {
       "if": {
         "properties": { "themeId": { "const": "editorial" } },
+        "required": ["themeId"]
+      },
+      "then": {
+        "properties": { "contractVersion": { "enum": ["4.0.0", "4.1.0"] } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "themeId": { "const": "storybook" } },
         "required": ["themeId"]
       },
       "then": {

@@ -452,6 +452,7 @@ test('the request rebuild record restates the retained record with four Gala-own
       '@rathnasgala2/theme-flashy',
       '@rathnasgala2/theme-minimal',
       '@rathnasgala2/theme-zebra',
+      '@rathnasgala2/theme-storybook',
     ],
   );
   assert.deepEqual(

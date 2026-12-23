@@ -482,6 +482,7 @@ function stringValue(schema, pointer, variant = 0) {
     '@rathnasgala2/theme-flashy@2.0.0',
     '@rathnasgala2/theme-minimal@2.0.0',
     '@rathnasgala2/theme-zebra@2.0.0',
+    '@rathnasgala2/theme-storybook@4.0.0',
     '@rathnasgala2/publish-action@2.0.0',
     '@rathnasgala2/publish-kernel@2.0.0',
     '@rathnasgala2/adapter-protocol@2.0.0',

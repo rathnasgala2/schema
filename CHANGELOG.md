@@ -8,6 +8,33 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.69.0] - 2026-12-22
+
+A seventh reader theme, Storybook, an e-reader reading view. It exists only in
+generation 4. Additive: every document that validated before still validates,
+and no existing theme's rules or composition change.
+
+### Added
+
+- The theme identity `storybook` (package `@rathnasgala2/theme-storybook`) in
+  `AppearanceThemeId`, the theme package enums of the build input, lock,
+  artifact manifest, build provenance, deployment intent and deployment receipt
+  schemas, the theme contract `themeId` and package rules, and the theme catalog
+  example. A generation-4 contract only: a storybook contract with a
+  pre-generation-4 `contractVersion` is rejected, as for `editorial`.
+- The `template-composition` profile `reader`, owned only by `storybook`:
+  `homeLayout` `chronological`, `articleLayout` `book`, `authorLayout`
+  `biography`, `listingLayout` `dated-rows`, `headerLayout` `compact`,
+  `footerLayout` `compact`, `mediaRatio` `landscape`, `density` `spacious`.
+- The article layout `book`, valid only in the `reader` profile. Fields from
+  different profiles still cannot be mixed: `storybook` is valid only with
+  `reader`, and `reader` only with `storybook`.
+- Regenerated valid, boundary, invalid and unknown-field fixtures for the
+  affected roots, plus the diagnostics, parity expectations, TypeScript types
+  and browser validator. The `schemaId` and `schemaVersion` of
+  `template-composition` and `theme-contract` stay `2.0.0` (additive enum
+  members never change them).
+
 ## [3.68.0] - 2026-12-17
 
 An organization may store its own Anthropic API key, and every model feature
@@ -5161,7 +5188,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.68.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.69.0...HEAD
+[3.69.0]: https://github.com/rathnasgala2/schema/compare/v3.68.0...v3.69.0
 [3.68.0]: https://github.com/rathnasgala2/schema/compare/v3.67.0...v3.68.0
 [3.67.0]: https://github.com/rathnasgala2/schema/compare/v3.66.0...v3.67.0
 [3.66.0]: https://github.com/rathnasgala2/schema/compare/v3.65.1...v3.66.0

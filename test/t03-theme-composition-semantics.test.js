@@ -53,6 +53,7 @@ const THEME_IDENTITIES = [
   ['flashy', '@rathnasgala2/theme-flashy'],
   ['minimal', '@rathnasgala2/theme-minimal'],
   ['zebra', '@rathnasgala2/theme-zebra'],
+  // storybook is generation 4 only and is covered by its own test below.
 ];
 
 const spdxTable = /** @type {{ licenses: [string, string][] }} */ (
@@ -751,6 +752,70 @@ test('generation-4 theme contracts require their exact package composition while
   };
   assertDiagnostic(
     () => validateThemeContract(legacyWithComposition),
+    'THEME_CONTRACT_INVALID',
+  );
+});
+
+test('storybook owns only the closed reader composition and exists only in generation 4', () => {
+  assert.equal(THEME_COMPOSITION_PROFILES.storybook, 'reader');
+  assert.deepEqual(TEMPLATE_COMPOSITIONS.reader, {
+    profile: 'reader',
+    homeLayout: 'chronological',
+    articleLayout: 'book',
+    authorLayout: 'biography',
+    listingLayout: 'dated-rows',
+    headerLayout: 'compact',
+    footerLayout: 'compact',
+    mediaRatio: 'landscape',
+    density: 'spacious',
+  });
+  const composition = (/** @type {Record<string, unknown>} */ fields) => ({
+    schemaId: TEMPLATE_COMPOSITION_SCHEMA_ID,
+    schemaVersion: TEMPLATE_COMPOSITION_SCHEMA_VERSION,
+    ...fields,
+  });
+  const theme = (
+    /** @type {string} */ themeId,
+    /** @type {Record<string, unknown>} */ fields,
+  ) => {
+    const candidate = structuredClone(completeFixture().theme);
+    candidate.themeId = themeId;
+    candidate.package = `@rathnasgala2/theme-${themeId}@4.0.0`;
+    candidate.contractVersion = '4.0.0';
+    candidate.templateRange = '^4.0.0';
+    candidate.composition = composition(fields);
+    return candidate;
+  };
+  assert.doesNotThrow(() =>
+    validateThemeContract(theme('storybook', TEMPLATE_COMPOSITIONS.reader)),
+  );
+  assert.doesNotThrow(() =>
+    validateTemplateComposition(composition(TEMPLATE_COMPOSITIONS.reader)),
+  );
+  assertDiagnostic(
+    () =>
+      validateThemeContract(theme('storybook', TEMPLATE_COMPOSITIONS.personal)),
+    'THEME_CONTRACT_INVALID',
+  );
+  assertDiagnostic(
+    () => validateThemeContract(theme('minimal', TEMPLATE_COMPOSITIONS.reader)),
+    'THEME_CONTRACT_INVALID',
+  );
+  assertDiagnostic(
+    () =>
+      validateTemplateComposition(
+        composition({
+          ...TEMPLATE_COMPOSITIONS.personal,
+          articleLayout: 'book',
+        }),
+      ),
+    'TEMPLATE_COMPOSITION_INVALID',
+  );
+  const legacy = structuredClone(completeFixture().theme);
+  legacy.themeId = 'storybook';
+  legacy.package = '@rathnasgala2/theme-storybook@2.0.0';
+  assertDiagnostic(
+    () => validateThemeContract(legacy),
     'THEME_CONTRACT_INVALID',
   );
 });

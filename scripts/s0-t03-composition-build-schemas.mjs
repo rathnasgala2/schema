@@ -97,6 +97,7 @@ const LEGACY_THEME_PACKAGES = [
 const THEME_PACKAGES = [
   ...LEGACY_THEME_PACKAGES,
   '@rathnasgala2/theme-editorial',
+  '@rathnasgala2/theme-storybook',
 ];
 
 const ADAPTER_PACKAGES = [
@@ -1817,6 +1818,10 @@ export function createCompositionBuildSchemas(language) {
                 type: 'string',
                 pattern: '^@rathnasgala2/theme-editorial@',
               },
+              {
+                type: 'string',
+                pattern: '^@rathnasgala2/theme-storybook@',
+              },
             ],
           },
         ],
@@ -2710,6 +2715,10 @@ export function createCompositionBuildSchemas(language) {
                   type: 'string',
                   pattern: '^@rathnasgala2/theme-editorial@',
                 },
+                {
+                  type: 'string',
+                  pattern: '^@rathnasgala2/theme-storybook@',
+                },
               ],
             },
           ],
@@ -2838,8 +2847,9 @@ export function createCompositionBuildSchemas(language) {
               },
               required: ['composition'],
               allOf: [
-                ...Object.entries(THEME_COMPOSITION_PROFILES).map(
-                  ([themeId, profile]) => ({
+                ...Object.entries(THEME_COMPOSITION_PROFILES)
+                  .filter(([themeId]) => themeId !== 'storybook')
+                  .map(([themeId, profile]) => ({
                     if: {
                       properties: { themeId: { const: themeId } },
                       required: ['themeId'],
@@ -2852,8 +2862,7 @@ export function createCompositionBuildSchemas(language) {
                         },
                       },
                     },
-                  }),
-                ),
+                  })),
                 {
                   if: {
                     properties: { contractVersion: { const: '4.0.0' } },
@@ -2874,6 +2883,24 @@ export function createCompositionBuildSchemas(language) {
                     properties: { templateRange: { const: '^4.4.0' } },
                   },
                 },
+                // SCHEMA-3.69.0: appended after the contract-version branches
+                // so the established pointers stay where they were.
+                ...Object.entries(THEME_COMPOSITION_PROFILES)
+                  .filter(([themeId]) => themeId === 'storybook')
+                  .map(([themeId, profile]) => ({
+                    if: {
+                      properties: { themeId: { const: themeId } },
+                      required: ['themeId'],
+                    },
+                    then: {
+                      properties: {
+                        composition: {
+                          properties: { profile: { const: profile } },
+                          required: ['profile'],
+                        },
+                      },
+                    },
+                  })),
               ],
             },
             else: { not: { required: ['composition'] } },
@@ -2881,6 +2908,17 @@ export function createCompositionBuildSchemas(language) {
           {
             if: {
               properties: { themeId: { const: 'editorial' } },
+              required: ['themeId'],
+            },
+            then: {
+              properties: { contractVersion: { enum: ['4.0.0', '4.1.0'] } },
+            },
+          },
+          // SCHEMA-3.69.0: storybook is generation 4 only, like editorial.
+          // Appended last so every established pointer stays where it was.
+          {
+            if: {
+              properties: { themeId: { const: 'storybook' } },
               required: ['themeId'],
             },
             then: {

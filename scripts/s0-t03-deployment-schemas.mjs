@@ -98,6 +98,7 @@ const THEME_PACKAGES = [
   '@rathnasgala2/theme-flashy',
   '@rathnasgala2/theme-minimal',
   '@rathnasgala2/theme-zebra',
+  '@rathnasgala2/theme-storybook',
 ];
 
 const MANAGED_FAILURE_CODES = [

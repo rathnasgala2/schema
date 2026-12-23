@@ -107,6 +107,19 @@ export type ThemeContractStableId = string;
 
 export type ThemeContractTemplateComposition =
   | Readonly<{
+      readonly articleLayout: 'book';
+      readonly authorLayout: 'biography';
+      readonly density: 'spacious';
+      readonly footerLayout: 'compact';
+      readonly headerLayout: 'compact';
+      readonly homeLayout: 'chronological';
+      readonly listingLayout: 'dated-rows';
+      readonly mediaRatio: 'landscape';
+      readonly profile: 'reader';
+      readonly schemaId: 'urn:gala:schema:template-composition:2.0.0';
+      readonly schemaVersion: '2.0.0';
+    }>
+  | Readonly<{
       readonly articleLayout: 'editorial';
       readonly authorLayout: 'portrait';
       readonly density: 'comfortable';
@@ -358,6 +371,10 @@ export type ThemeContractDocument = (
     | Readonly<{
         readonly package?: unknown;
         readonly themeId?: 'minimal';
+      }>
+    | Readonly<{
+        readonly package?: unknown;
+        readonly themeId?: 'storybook';
       }>
     | Readonly<{
         readonly package?: unknown;

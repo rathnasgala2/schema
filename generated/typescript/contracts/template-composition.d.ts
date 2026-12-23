@@ -43,6 +43,17 @@ export type TemplateCompositionUrn = string;
 
 export type TemplateCompositionDocument = (
   | Readonly<{
+      readonly articleLayout: 'book';
+      readonly authorLayout: 'biography';
+      readonly density: 'spacious';
+      readonly footerLayout: 'compact';
+      readonly headerLayout: 'compact';
+      readonly homeLayout: 'chronological';
+      readonly listingLayout: 'dated-rows';
+      readonly mediaRatio: 'landscape';
+      readonly profile: 'reader';
+    }>
+  | Readonly<{
       readonly articleLayout: 'editorial';
       readonly authorLayout: 'portrait';
       readonly density: 'comfortable';
@@ -101,7 +112,7 @@ export type TemplateCompositionDocument = (
 ) &
   Readonly<{
     readonly articleLayout?:
-      'editorial' | 'issue' | 'full-bleed' | 'prose' | 'technical';
+      'editorial' | 'issue' | 'full-bleed' | 'prose' | 'technical' | 'book';
     readonly authorLayout?: 'portrait' | 'profile' | 'portfolio' | 'biography';
     readonly density?: 'comfortable' | 'spacious' | 'compact';
     readonly footerLayout?: 'expanded' | 'compact';
@@ -112,7 +123,12 @@ export type TemplateCompositionDocument = (
     readonly listingLayout?: 'rows' | 'issues' | 'image-grid' | 'dated-rows';
     readonly mediaRatio?: 'landscape' | 'mixed';
     readonly profile?:
-      'editorial' | 'newsletter' | 'visual' | 'personal' | 'developer';
+      | 'editorial'
+      | 'newsletter'
+      | 'visual'
+      | 'personal'
+      | 'developer'
+      | 'reader';
     readonly schemaId: 'urn:gala:schema:template-composition:2.0.0';
     readonly schemaVersion: '2.0.0';
   }>;
