@@ -31291,7 +31291,7 @@ paths:
   /v2/authentication/google/transactions:
     post:
       description: |
-        Starts Google's OpenID Connect authorization-code flow with the scopes `openid email profile`. The response carries the Google `authorizationUrl` the browser is sent to and the single-use `transactionId`; Google returns the person to `GET /v2/callbacks/google/sign-in`. `purpose`, `continuationId` and `selectAccount` mean what they mean on `POST /v2/authentication/github/transactions`, and `selectAccount` asks Google to show its account chooser (`prompt=select_account`). Only an address Google reports as verified can sign a person in.
+        Starts Google's OpenID Connect authorization-code flow with the scopes `openid email profile`. The response carries the Google `authorizationUrl` the browser is sent to and the single-use `transactionId`; Google returns the person to `GET /v2/callbacks/google/sign-in`. `purpose`, `continuationId` and `selectAccount` mean what they mean on `POST /v2/authentication/github/transactions`, and `selectAccount` asks Google to show its account chooser (`prompt=select_account`). Only an address Google reports as verified can sign a person in. `503 CAPABILITY_UNAVAILABLE` when sign-in with Google is not configured on this server (nothing is started); `422 VALIDATION_FAILED` with the field error `PURPOSE_NOT_SUPPORTED` at `/purpose` for the purposes `LINK` and `RECOVERY`, which Google does not serve. The limit on new Google sign-ups is not applied here: a sign-up the limiter refuses is answered at the callback, `GET /v2/callbacks/google/sign-in`, as `outcome=rejected`, never as a problem on this operation.
       operationId: postAuthenticationGoogleTransactions
       parameters:
         - $ref: "#/components/parameters/XCorrelationId"
@@ -31407,6 +31407,33 @@ paths:
               $ref: "#/components/headers/XCorrelationId"
           x-gala-problem-codes:
             - VALIDATION_FAILED
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
       security:
         - {}
         - browserSession: []
@@ -31415,7 +31442,7 @@ paths:
         - authentication
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
-        - NONE
+        - Configured Google OAuth client identity for this deployment
       x-gala-capability-key: null
       x-gala-concurrency: single-use-transaction
       x-gala-conditional-capabilities: []
@@ -31424,6 +31451,7 @@ paths:
       x-gala-purpose: start a Google sign-in, signup, link or reauthentication transaction
       x-gala-reachable-problems:
         - AUTHENTICATION_REQUIRED
+        - CAPABILITY_UNAVAILABLE
         - REQUEST_FIELD_UNKNOWN
         - VALIDATION_FAILED
       x-gala-replay-identity: authentication-transaction
@@ -32437,7 +32465,7 @@ paths:
   /v2/callbacks/google/sign-in:
     get:
       description: |
-        The address Google sends the person back to after the consent screen of a sign-in started with `POST /v2/authentication/google/transactions`. It never answers with a problem document for what the provider sends: every outcome is a `303` to the App at `/sign-in?outcome=signed_in|email_not_verified|denied|rejected|error` (to `/sign-in` with `outcome=error` when the transaction cannot be identified). `email_not_verified` means the Google account's email address is not verified, so no one is signed in and nothing is created. `rejected` is a sign-in the server refuses for any other reason. `code`, `state`, `error`, `scope` and `iss` are never logged or echoed. Only a value longer than its limit is refused as `400 VALIDATION_FAILED`, before any transaction is touched.
+        The address Google sends the person back to after the consent screen of a sign-in started with `POST /v2/authentication/google/transactions`. It never answers with a problem document for what the provider sends: every outcome is a `303` with `Cache-Control: no-store`. On success the `303` goes to the App at the transaction's server-owned continuation path (a path on the App, with nothing added to it) and the browser session is set; no `outcome` is added. Every failure is a `303` to the App at `/sign-in?outcome=<value>`, and no one is signed in: `denied` when the person declined at Google, Google sent an `error`, or no `code` came back; `email_not_verified` when the Google account's email address is not verified (nothing is created); `rejected` when the server refuses the sign-in for any other reason, including a token that did not verify, a different Google account on a re-authentication, an unsupported or invalid continuation, and a new sign-up the limiter refuses (sign-in with Google switched off or not configured, too many new sign-ups from the caller's address in the last two hours, or the platform's daily sign-up limit reached; no message is sent to the person); `error` when the transaction cannot be identified, is gone or was already used, the `state` is missing, the browser session is not the one that started it, or a dependency failed. `code`, `state`, `error`, `scope` and `iss` are never logged or echoed. Only a value longer than its limit is refused as `400 VALIDATION_FAILED`, before any transaction is touched.
       operationId: getCallbacksGoogleSignIn
       parameters:
         - $ref: "#/components/parameters/XCorrelationId"
@@ -60247,7 +60275,7 @@ paths:
   /v2/organizations/{organizationId}/publications/{publicationId}/held-repository:
     post:
       description: |
-        Galascribe keeps this site's repository for the person until they move it to their own GitHub account. The server creates the repository under Galascribe's own GitHub account, binds it to this publication and starts the set-up and first publish. `202` carries the same progress shape `GET .../repository/setup` returns; the client reads that route again until `state` is `SET_UP`. The person needs the capability that creates the repository binding (`publication.integrations.manage`) and a recent authentication. `Idempotency-Key` is required; the body is empty or `{}`. `503 HELD_SITE_UNAVAILABLE` while the feature is switched off, `409 HELD_SITE_ALREADY_EXISTS` when this person already has a held site, `429 HELD_SITE_DAILY_CAP_REACHED` when today's quota of held sites is used, and `403 HELD_SITE_ACCOUNT_RESTRICTED` for an account Galascribe does not host.
+        Galascribe keeps this site's repository for the person until they move it to their own GitHub account. The server creates the repository under Galascribe's own GitHub account, binds it to this publication and starts the set-up and first publish. `202` carries the same progress shape `GET .../repository/setup` returns; the client reads that route again until `state` is `SET_UP`. The person needs the capability that creates the repository binding (`publication.integrations.manage`) and a recent authentication. `Idempotency-Key` is required; the body is empty or `{}`. `503 HELD_SITE_UNAVAILABLE` while the feature is switched off or when the platform's total limit of held sites (`heldSites.totalLimit`) is reached, `400 VALIDATION_FAILED` with the field error `RESERVED_PUBLICATION_NAME` at `/slug` when the publication's short name is one Galascribe keeps for itself (the repository would be named from it), `409 HELD_SITE_ALREADY_EXISTS` when this person already has a held site, `429 HELD_SITE_DAILY_CAP_REACHED` when today's quota of held sites is used, and `403 HELD_SITE_ACCOUNT_RESTRICTED` for an account Galascribe does not host, which includes a person whose held site was taken down. `409 INVALID_SOURCE_STATE` (field error `SITE_TAKEN_DOWN` at `/reason`) when this publication's held site was taken down.
       operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepository
       parameters:
         - $ref: "#/components/parameters/XCorrelationId"

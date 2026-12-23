@@ -8,6 +8,41 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.71.0] - 2026-12-23
+
+The contract now describes what the API does for Google sign-in and the held
+first-site repository. Additive: no operation, schema, enum value, required
+field or pointer is added, removed or tightened; only responses and
+descriptions.
+
+### Added
+
+- `postAuthenticationGoogleTransactions` declares `503 CAPABILITY_UNAVAILABLE`
+  (sign-in with Google is not configured on the server). Its description names
+  the `422` field error `PURPOSE_NOT_SUPPORTED` at `/purpose` (purposes `LINK`
+  and `RECOVERY`) and says the limit on new Google sign-ups is not applied at
+  the start: a refused sign-up is answered at the callback as
+  `outcome=rejected`.
+- `getCallbacksGoogleSignIn` describes the success `303` (the transaction's
+  continuation path on the App, no `outcome`) and each failure `303` to
+  `/sign-in?outcome=denied|email_not_verified|rejected|error` and when each
+  applies. `signed_in` is not an `outcome` value the server sends.
+- The held-repository operation's description names `503 HELD_SITE_UNAVAILABLE`
+  when the total limit (`heldSites.totalLimit`) is reached, the
+  `400 VALIDATION_FAILED` field error `RESERVED_PUBLICATION_NAME` at `/slug`,
+  `HELD_SITE_ACCOUNT_RESTRICTED` for a person whose site was taken down, and
+  `409 INVALID_SOURCE_STATE` with `SITE_TAKEN_DOWN` at `/reason`.
+
+### Corrected
+
+- The 3.70.0 entry lists the platform setting key `heldSites.perPersonLimit`.
+  The server never implemented it and does not define it; it is not a setting.
+  The key the server defines is `heldSites.totalLimit` (default 500). The 3.70.0
+  text stays as released.
+- `AuthenticatorSummary.kind` has no Google value on purpose: the server never
+  reports a Google link as an authenticator row; it reports it only through
+  `signInProvider`.
+
 ## [3.70.0] - 2026-12-22
 
 A person can sign in with Google, and Galascribe can keep a first site's
@@ -5239,7 +5274,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.70.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.71.0...HEAD
+[3.71.0]: https://github.com/rathnasgala2/schema/compare/v3.70.0...v3.71.0
 [3.70.0]: https://github.com/rathnasgala2/schema/compare/v3.69.0...v3.70.0
 [3.69.0]: https://github.com/rathnasgala2/schema/compare/v3.68.0...v3.69.0
 [3.68.0]: https://github.com/rathnasgala2/schema/compare/v3.67.0...v3.68.0

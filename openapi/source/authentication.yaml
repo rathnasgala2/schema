@@ -146,7 +146,7 @@ paths:
   /v2/authentication/google/transactions:
     post:
       description: |
-        Starts Google's OpenID Connect authorization-code flow with the scopes `openid email profile`. The response carries the Google `authorizationUrl` the browser is sent to and the single-use `transactionId`; Google returns the person to `GET /v2/callbacks/google/sign-in`. `purpose`, `continuationId` and `selectAccount` mean what they mean on `POST /v2/authentication/github/transactions`, and `selectAccount` asks Google to show its account chooser (`prompt=select_account`). Only an address Google reports as verified can sign a person in.
+        Starts Google's OpenID Connect authorization-code flow with the scopes `openid email profile`. The response carries the Google `authorizationUrl` the browser is sent to and the single-use `transactionId`; Google returns the person to `GET /v2/callbacks/google/sign-in`. `purpose`, `continuationId` and `selectAccount` mean what they mean on `POST /v2/authentication/github/transactions`, and `selectAccount` asks Google to show its account chooser (`prompt=select_account`). Only an address Google reports as verified can sign a person in. `503 CAPABILITY_UNAVAILABLE` when sign-in with Google is not configured on this server (nothing is started); `422 VALIDATION_FAILED` with the field error `PURPOSE_NOT_SUPPORTED` at `/purpose` for the purposes `LINK` and `RECOVERY`, which Google does not serve. The limit on new Google sign-ups is not applied here: a sign-up the limiter refuses is answered at the callback, `GET /v2/callbacks/google/sign-in`, as `outcome=rejected`, never as a problem on this operation.
       operationId: postAuthenticationGoogleTransactions
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -264,6 +264,33 @@ paths:
               $ref: '#/components/headers/XCorrelationId'
           x-gala-problem-codes:
             - VALIDATION_FAILED
+        '503':
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
       security:
         - {}
         - browserSession: []
@@ -273,7 +300,7 @@ paths:
         - authentication
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
-        - NONE
+        - Configured Google OAuth client identity for this deployment
       x-gala-capability-key: null
       x-gala-concurrency: single-use-transaction
       x-gala-conditional-capabilities: []
@@ -283,6 +310,7 @@ paths:
         start a Google sign-in, signup, link or reauthentication transaction
       x-gala-reachable-problems:
         - AUTHENTICATION_REQUIRED
+        - CAPABILITY_UNAVAILABLE
         - REQUEST_FIELD_UNKNOWN
         - VALIDATION_FAILED
       x-gala-replay-identity: authentication-transaction
