@@ -5397,14 +5397,16 @@ test('SCHEMA-3.70.0: Google sign-in, the held repository and the held sites oper
   for (const [status, code] of Object.entries(codes)) {
     assert.ok(held.responses[status]['x-gala-problem-codes'].includes(code));
   }
-  for (const [route, method, operationId] of [
+  /** @type {Array<[string, string, string]>} */
+  const operators = [
     ['/v2/platform/held-sites', 'get', 'getPlatformHeldSites'],
     [
       '/v2/platform/held-sites/{publicationId}:take-down',
       'post',
       'postPlatformHeldSitesByPublicationIdTakeDown',
     ],
-  ]) {
+  ];
+  for (const [route, method, operationId] of operators) {
     const operation = bundle.paths[route][method];
     assert.equal(operation.operationId, operationId);
     assert.equal(

@@ -8,6 +8,48 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.70.0] - 2026-12-22
+
+A person can sign in with Google, and Galascribe can keep a first site's
+repository for a person who has no GitHub account until they move it to their
+own. Additive: no existing operation, schema, enum value, required field or
+pointer changes.
+
+### Added
+
+- `POST /v2/authentication/google/transactions`
+  (`postAuthenticationGoogleTransactions`) starts Google's OpenID Connect
+  authorization-code flow with the scopes `openid email profile`. Request and
+  response mirror the GitHub transaction (`purpose`, `continuationId`,
+  `selectAccount`; `transactionId`, `authorizationUrl`, `expiresAt`).
+- `GET /v2/callbacks/google/sign-in` (`getCallbacksGoogleSignIn`), the browser
+  redirect Google returns to (`code`, `state`, `error`, `iss`, `scope`, all
+  optional). It answers `303` to the App's `/sign-in` with an `outcome`. The
+  outcome is described in prose, not a contract enum, so the new outcome
+  `email_not_verified` (the Google account's email address is not verified)
+  changes no schema.
+- The optional property `signInProvider` (`github` or `google`, schema
+  `SignInProvider`) on `PrincipalSummary` (the session read) and on
+  `GetSelfAuthenticatorsResponse`. `login` stays required; for a Google-only
+  person the server supplies a generated label in it.
+- `POST /v2/organizations/{organizationId}/publications/{publicationId}/held-repository`
+  (`postOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepository`,
+  `202`, `publication.integrations.manage`, `Idempotency-Key`): Galascribe keeps
+  this site's repository for the person until they move it to their own GitHub
+  account. The response is the repository set-up read's shape. New problems
+  `HELD_SITE_UNAVAILABLE` (503, the feature is switched off),
+  `HELD_SITE_ALREADY_EXISTS` (409), `HELD_SITE_DAILY_CAP_REACHED` (429) and
+  `HELD_SITE_ACCOUNT_RESTRICTED` (403).
+- Operator tools under the new capability key `platform.heldsites.manage`:
+  `GET /v2/platform/held-sites` (`getPlatformHeldSites`, a cursor list) and
+  `POST /v2/platform/held-sites/{publicationId}:take-down`
+  (`postPlatformHeldSitesByPublicationIdTakeDown`, `202`).
+- The App route `/write` ("Start writing", public) in the route catalogue.
+- Platform setting keys the server defines for this feature (settings are keyed
+  by `PlatformSettingKey`, so no schema changes): `heldSites.enabled` (0 or 1,
+  default 0), `heldSites.perPersonLimit` (default 1), `heldSites.dailyLimit`
+  (default 25) and `heldSites.googleSignupsPerAddressHourlyLimit` (default 5).
+
 ## [3.69.0] - 2026-12-22
 
 A seventh reader theme, Storybook, an e-reader reading view. It exists only in
@@ -5197,7 +5239,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.69.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.70.0...HEAD
+[3.70.0]: https://github.com/rathnasgala2/schema/compare/v3.69.0...v3.70.0
 [3.69.0]: https://github.com/rathnasgala2/schema/compare/v3.68.0...v3.69.0
 [3.68.0]: https://github.com/rathnasgala2/schema/compare/v3.67.0...v3.68.0
 [3.67.0]: https://github.com/rathnasgala2/schema/compare/v3.66.0...v3.67.0
