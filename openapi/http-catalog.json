@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "sourceDesignRevision": "a53052955ceb6c1aa10c886289dc832eedfe6de0a00004df07d353ac19c4403a",
-  "openApiDigest": "sha256:63dc850a0faba8640ea15616eb7c6efc7b120aa50d3f6e7d4f52b52d41830815",
+  "openApiDigest": "sha256:00af5959febe15c620aa80de1b917040dc5168d320baf682a1efefb48572306b",
   "operations": [
     {
       "operationId": "getInternalHealth",
@@ -21,6 +21,19 @@
       "method": "POST",
       "path": "/v2/authentication/github/transactions",
       "purpose": "start sign-in, signup, link or reauthentication transaction",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "authentication"
+    },
+    {
+      "operationId": "postAuthenticationGoogleTransactions",
+      "method": "POST",
+      "path": "/v2/authentication/google/transactions",
+      "purpose": "start a Google sign-in, signup, link or reauthentication transaction",
       "capabilityKey": null,
       "conditionalCapabilityKeys": [],
       "activationGate": "MVP",
@@ -125,6 +138,19 @@
       "method": "GET",
       "path": "/v2/callbacks/google/claim",
       "purpose": "consume the exact Google claim callback transaction",
+      "capabilityKey": null,
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "callbacks"
+    },
+    {
+      "operationId": "getCallbacksGoogleSignIn",
+      "method": "GET",
+      "path": "/v2/callbacks/google/sign-in",
+      "purpose": "consume the exact Google sign-in callback transaction",
       "capabilityKey": null,
       "conditionalCapabilityKeys": [],
       "activationGate": "MVP",
@@ -1657,6 +1683,19 @@
       "conditionalCapabilityKeys": [],
       "activationGate": "MVP",
       "assuranceClass": "RECENT_AUTHENTICATION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "organizations"
+    },
+    {
+      "operationId": "postOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepository",
+      "method": "POST",
+      "path": "/v2/organizations/{organizationId}/publications/{publicationId}/held-repository",
+      "purpose": "create the held repository for this site",
+      "capabilityKey": "publication.integrations.manage",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
       "actionGrant": "none",
       "apiKeyScope": null,
       "sourceFragment": "organizations"
@@ -3648,6 +3687,32 @@
       "sourceFragment": "platform"
     },
     {
+      "operationId": "getPlatformHeldSites",
+      "method": "GET",
+      "path": "/v2/platform/held-sites",
+      "purpose": "list held sites",
+      "capabilityKey": "platform.heldsites.manage",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "platform"
+    },
+    {
+      "operationId": "postPlatformHeldSitesByPublicationIdTakeDown",
+      "method": "POST",
+      "path": "/v2/platform/held-sites/{publicationId}:take-down",
+      "purpose": "take down held site",
+      "capabilityKey": "platform.heldsites.manage",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "platform"
+    },
+    {
       "operationId": "getPlatformInterviewUsage",
       "method": "GET",
       "path": "/v2/platform/interview-usage",
@@ -5286,5 +5351,5 @@
       "sourceFragment": "workloads"
     }
   ],
-  "digest": "sha256:6fbdfe529ce406c040c00c67048c854ea8216a63a1c130f38e51b0729f30980b"
+  "digest": "sha256:2098cc641f81dd0bd0ea26ad0eacf7af578e9308ef03cabaf07ad19b30360ec7"
 }

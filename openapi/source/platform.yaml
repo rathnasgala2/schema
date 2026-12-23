@@ -6355,6 +6355,162 @@ paths:
         - NONE
       x-gala-success-category: query
       x-gala-tenant-scope: NONE
+  /v2/platform/held-sites:
+    get:
+      description: |
+        Operators only, with recent authentication. Keyset-paged sites that Galascribe holds for a person until they move them to their own GitHub account: the publication and organization ids, the person's label and contact email on file, the site's public address, its state and when it was created. `contactEmail` is null when none is on file.
+      operationId: getPlatformHeldSites
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - description: Only held sites in this exact state.
+          example: ACTIVE
+          in: query
+          name: state
+          required: false
+          schema:
+            $ref: '#/components/schemas/PlatformHeldSiteState'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    hasMore: false
+                    items:
+                      - contactEmail: ada@example.com
+                        createdAt: 2026-12-20T12:00:00.000Z
+                        organizationId: 018f0000-0000-7000-8000-000000000001
+                        personLabel: ada-reader
+                        publicationId: 018f0000-0000-7000-8000-000000000001
+                        siteUrl: https://ada-reader.galascribe.com/
+                        state: ACTIVE
+                    nextCursor: null
+              schema:
+                $ref: '#/components/schemas/GetPlatformHeldSitesResponse'
+          description: list held sites succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+      security:
+        - browserSession: []
+      summary: list held sites
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.heldsites.manage
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: list held sites
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/platform/held-sites/{publicationId}:take-down:
+    post:
+      description: |
+        Operators only, with recent authentication. Retires the held site named by `publicationId`: the site stops being served and its repository is retired. `202` answers at once with state `TAKING_DOWN`; the retirement finishes in the background and `GET /v2/platform/held-sites` then lists `TAKEN_DOWN`. `reason` is the non-sensitive reason code recorded in the audit event. `404 RESOURCE_NOT_FOUND` for a publication that is not a held site; a site that is already taken down is `409 INVALID_SOURCE_STATE`.
+      operationId: postPlatformHeldSitesByPublicationIdTakeDown
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XCsrfToken'
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  reason: ABUSE_REPORTED
+            schema:
+              $ref: '#/components/schemas/PostPlatformHeldSitesByPublicationIdTakeDownRequest'
+        required: true
+      responses:
+        '202':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    publicationId: 018f0000-0000-7000-8000-000000000001
+                    state: TAKING_DOWN
+              schema:
+                $ref: '#/components/schemas/PostPlatformHeldSitesByPublicationIdTakeDownResponse'
+          description: take down held site succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/RequestInvalid'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/InvalidSourceStateCommandConflict'
+      security:
+        - browserSession: []
+      summary: take down held site
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.heldsites.manage
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: take down held site
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - REAUTH_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - HeldSite:ACTIVE -> TAKING_DOWN
+      x-gala-success-category: async
+      x-gala-tenant-scope: NONE
   /v2/platform/settings/overrides/{kind}/{id}/{key}:
     delete:
       description: |

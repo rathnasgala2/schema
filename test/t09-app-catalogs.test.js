@@ -115,8 +115,9 @@ test('reviewed source ledgers validate without invented entries', async () => {
   // 3.53.0 adds the sequence editor and Webhooks settings routes (66 routes).
   // 3.65.0 adds the post plan route (67 routes).
   // 3.67.0 adds the connector consent route (68 routes).
+  // 3.70.0 adds the public Start writing route (69 routes).
   assert.equal(validateAppComponentSource(componentSourceValue).length, 1);
-  assert.equal(validateAppRouteSource(routeSourceValue).length, 68);
+  assert.equal(validateAppRouteSource(routeSourceValue).length, 69);
   const paths = new Set(
     /** @type {JsonObject[]} */ (
       /** @type {JsonObject} */ (routeSourceValue).routes
@@ -180,7 +181,7 @@ test('reviewed source ledgers validate without invented entries', async () => {
   ]) {
     assert.ok(paths.has(path), path);
   }
-  assert.equal(paths.size, 68);
+  assert.equal(paths.size, 69);
 });
 
 test('generated catalogs match the committed projection', async () => {
@@ -222,7 +223,8 @@ test('generated catalogs match the committed projection', async () => {
   // 3.53.0 (reviewed 2026-11-22): the sequence editor and Webhooks settings routes (862 to 891).
   // 3.65.0 (reviewed 2026-12-15): the post plan route (891 to 904).
   // 3.67.0 (reviewed 2026-12-17): the connector consent route (904 to 917).
-  assert.equal(authoredMessageCount, 917);
+  // 3.70.0 (reviewed 2026-12-22): the Start writing route (917 to 930).
+  assert.equal(authoredMessageCount, 930);
 });
 
 test('every route references only registered componentIds and contentKeyIds', async () => {
@@ -488,6 +490,9 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'deletePublicPublicationsByPublicationIdAuthorsByAuthorIdFollow',
     'deletePublicPublicationsByPublicationIdContentsByContentIdReactionsByReactionKey',
     'deleteReaderTokensCurrent',
+    // 3.70.0: the Google callback is a browser redirect, never a screen call;
+    // the held-site and operator operations wait for the App's screens.
+    'getCallbacksGoogleSignIn',
     'getGithubAccountsByAccountLogin',
     'getInternalHealth',
     // 3.67.0: the connector's own OAuth client calls these, never a screen.
@@ -513,6 +518,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getPlatformBillingUnlinkedSubscriptions',
     'getPlatformDemoSitesByPublicationId',
     'getPlatformDemoSitesPreflight',
+    'getPlatformHeldSites',
     'getPlatformOauthClients',
     'getPlatformUsage',
     'getPlatformUsersByPersonId',
@@ -540,6 +546,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdDomainRegistrationsCheck',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdDomainsCheckGalascribeAddress',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdDomainsClaimGalascribeAddress',
+    'postOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepository',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterIssuesSendTest',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterSubscribersBySubscriberIdResendConfirmation',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdOverviewRefresh',
@@ -550,6 +557,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdSiteProfileFromWebsite',
     'postPlatformAssistanceRequestsByRequestIdClose',
     'postPlatformDemoSites',
+    'postPlatformHeldSitesByPublicationIdTakeDown',
     'postPlatformOauthClients',
     'postPlatformOauthClientsByOauthClientIdRevoke',
     'postPlatformOrganizationsByOrganizationIdOperationsByOperationIdCancel',

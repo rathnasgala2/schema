@@ -817,7 +817,8 @@ test('every collection rejects a cursor that contradicts hasMore', async () => {
   // posts.
   // SCHEMA-3.48.0 adds the operator interview list (29); 3.49.0 removes the two Prism lists (27).
   // SCHEMA-3.54.0 adds the unlinked paid subscriptions list (28).
-  assert.equal(collections.length, 28);
+  // SCHEMA-3.70.0 adds the operator held sites list (29).
+  assert.equal(collections.length, 29);
   for (const [name, schema] of collections) {
     assert.deepEqual(
       [...schema.properties.nextCursor.type].sort(),
@@ -5346,5 +5347,73 @@ test('SCHEMA-3.68.0: the organization model key operations and the policy modelS
       '#/components/schemas/ModelSource',
     );
     assert.ok(!schemas[policy].required.includes('modelSource'), policy);
+  }
+});
+
+test('SCHEMA-3.70.0: Google sign-in, the held repository and the held sites operator tools', async () => {
+  const { bundle, catalog } = await readProjections();
+  const rows = /** @type {JsonObject[]} */ (catalog.operations);
+  const github = bundle.paths['/v2/authentication/github/transactions'].post;
+  const google = bundle.paths['/v2/authentication/google/transactions'].post;
+  assert.equal(google.operationId, 'postAuthenticationGoogleTransactions');
+  assert.deepEqual(google.security, github.security);
+  assert.deepEqual(google.parameters, github.parameters);
+  assert.deepEqual(
+    bundle.components.schemas.PostAuthenticationGoogleTransactionsRequest
+      .properties.purpose,
+    bundle.components.schemas.PostAuthenticationGithubTransactionsRequest
+      .properties.purpose,
+  );
+  const callback = bundle.paths['/v2/callbacks/google/sign-in'].get;
+  assert.equal(callback.operationId, 'getCallbacksGoogleSignIn');
+  assert.deepEqual(callback.security, []);
+  assert.ok(callback.responses['303']);
+  const schemas = bundle.components.schemas;
+  assert.deepEqual(schemas.SignInProvider.enum, ['github', 'google']);
+  assert.deepEqual(schemas.PrincipalSummary.required, ['login']);
+  for (const name of ['PrincipalSummary', 'GetSelfAuthenticatorsResponse']) {
+    assert.equal(
+      schemas[name].properties.signInProvider.$ref,
+      '#/components/schemas/SignInProvider',
+    );
+    assert.ok(!schemas[name].required.includes('signInProvider'), name);
+  }
+  const held =
+    bundle.paths[
+      '/v2/organizations/{organizationId}/publications/{publicationId}/held-repository'
+    ].post;
+  assert.equal(
+    held['x-gala-capability-key'],
+    'publication.integrations.manage',
+  );
+  assert.ok(held.responses['202']);
+  assert.deepEqual(held.security, [{ browserSession: [] }]);
+  const codes = {
+    403: 'HELD_SITE_ACCOUNT_RESTRICTED',
+    409: 'HELD_SITE_ALREADY_EXISTS',
+    429: 'HELD_SITE_DAILY_CAP_REACHED',
+    503: 'HELD_SITE_UNAVAILABLE',
+  };
+  for (const [status, code] of Object.entries(codes)) {
+    assert.ok(held.responses[status]['x-gala-problem-codes'].includes(code));
+  }
+  for (const [route, method, operationId] of [
+    ['/v2/platform/held-sites', 'get', 'getPlatformHeldSites'],
+    [
+      '/v2/platform/held-sites/{publicationId}:take-down',
+      'post',
+      'postPlatformHeldSitesByPublicationIdTakeDown',
+    ],
+  ]) {
+    const operation = bundle.paths[route][method];
+    assert.equal(operation.operationId, operationId);
+    assert.equal(
+      operation['x-gala-capability-key'],
+      'platform.heldsites.manage',
+    );
+    assert.deepEqual(operation.security, [{ browserSession: [] }]);
+    const row = rows.find((candidate) => candidate.operationId === operationId);
+    assert.ok(row, operationId);
+    assert.equal(row.capabilityKey, 'platform.heldsites.manage');
   }
 });

@@ -160,6 +160,11 @@ export const HTTP_PROBLEM_EXAMPLE_RULES =
       // SCHEMA-3.68.0: the organization's own model key.
       MODEL_KEY_NOT_FOUND: { statuses: [404], retryable: false },
       MODEL_KEY_REJECTED: { statuses: [422], retryable: false },
+      // SCHEMA-3.70.0: a first site Galascribe holds for the person.
+      HELD_SITE_ACCOUNT_RESTRICTED: { statuses: [403], retryable: false },
+      HELD_SITE_ALREADY_EXISTS: { statuses: [409], retryable: false },
+      HELD_SITE_DAILY_CAP_REACHED: { statuses: [429], retryable: true },
+      HELD_SITE_UNAVAILABLE: { statuses: [503], retryable: false },
       // SCHEMA-3.43.0: Today, the finite daily feed.
       SIGNALS_NOT_CONSENTED: { statuses: [403], retryable: false },
       TODAY_DISABLED: { statuses: [404], retryable: false },

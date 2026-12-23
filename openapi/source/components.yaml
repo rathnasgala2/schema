@@ -1824,6 +1824,8 @@ components:
             - 'null'
         recoveryCodes:
           $ref: '#/components/schemas/RecoveryCodeStatus'
+        signInProvider:
+          $ref: '#/components/schemas/SignInProvider'
       required:
         - items
         - hasMore
@@ -3636,6 +3638,53 @@ components:
         - purpose
       type: object
     PostAuthenticationGithubTransactionsResponse:
+      additionalProperties: false
+      properties:
+        authorizationUrl:
+          format: uri
+          pattern: ^https://(?![^/?#]*@)
+          type: string
+        expiresAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        transactionId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+      required:
+        - transactionId
+        - authorizationUrl
+        - expiresAt
+      type: object
+    PostAuthenticationGoogleTransactionsRequest:
+      additionalProperties: false
+      properties:
+        continuationId:
+          description: >-
+            Optional id of a server-side static continuation route, for example
+            `home`, `organizations`, `account.security` or `reader.connect` (the
+            App's `/reader/connect` route, used by the reader sign-in flow). The
+            server maps an id to a static path with no query.
+          maxLength: 80
+          minLength: 1
+          type: string
+        purpose:
+          enum:
+            - SIGN_IN
+            - SIGN_UP
+            - LINK
+            - REAUTH
+            - RECOVERY
+          type: string
+        selectAccount:
+          default: false
+          description:
+            Ask Google to show its account chooser (`prompt=select_account`)
+            instead of reusing the browser's Google session (SCHEMA-3.70.0).
+          type: boolean
+      required:
+        - purpose
+      type: object
+    PostAuthenticationGoogleTransactionsResponse:
       additionalProperties: false
       properties:
         authorizationUrl:
@@ -6181,6 +6230,14 @@ components:
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdRepositorySetUpResponse:
       allOf:
         - $ref: '#/components/schemas/GetOrganizationsByOrganizationIdPublicationsByPublicationIdRepositorySetupResponse'
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepositoryRequest:
+      additionalProperties: false
+      properties: {}
+      required: []
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepositoryResponse:
+      allOf:
+        - $ref: '#/components/schemas/GetOrganizationsByOrganizationIdPublicationsByPublicationIdRepositorySetupResponse'
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdRepositoryChangesPlanRequest:
       additionalProperties: false
       properties:
@@ -6997,12 +7054,27 @@ components:
             - string
             - 'null'
         login:
+          description:
+            The provider login, or, for a person who signed in only with Google,
+            a label the server generates, because Google reports no login.
+            Always present; a client shows it like any other login.
           maxLength: 80
           minLength: 1
           type: string
+        signInProvider:
+          $ref: '#/components/schemas/SignInProvider'
       required:
         - login
       type: object
+    SignInProvider:
+      description:
+        SCHEMA-3.70.0, the provider the person signed in with. Optional; absent
+        when the server does not report it. A Google-only person has no GitHub
+        login, so the server supplies a generated label in `login`.
+      enum:
+        - github
+        - google
+      type: string
     Problem:
       $ref: ../schemas/problem.schema.json
     PublicationState:
@@ -13007,6 +13079,121 @@ components:
         - planTier
         - expiresAt
         - reasonCode
+      type: object
+    GetPlatformHeldSitesResponse:
+      additionalProperties: false
+      allOf:
+        - else:
+            properties:
+              nextCursor:
+                type: 'null'
+          if:
+            properties:
+              hasMore:
+                const: true
+            required:
+              - hasMore
+          then:
+            properties:
+              nextCursor:
+                type: string
+            required:
+              - nextCursor
+      properties:
+        hasMore:
+          type: boolean
+        items:
+          items:
+            $ref: '#/components/schemas/PlatformHeldSite'
+          maxItems: 100
+          type: array
+        nextCursor:
+          description:
+            Opaque cursor for the next page. Present and non-null exactly when
+            `hasMore` is true; absent or null when `hasMore` is false.
+          maxLength: 2048
+          minLength: 1
+          type:
+            - string
+            - 'null'
+      required:
+        - items
+        - hasMore
+      type: object
+    PlatformHeldSite:
+      additionalProperties: false
+      description:
+        SCHEMA-3.70.0, a site Galascribe holds for a person until they move it
+        to their own GitHub account.
+      properties:
+        contactEmail:
+          description:
+            The contact email address the person agreed to share. Null when none
+            is on file.
+          maxLength: 320
+          type:
+            - string
+            - 'null'
+        createdAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        organizationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        personLabel:
+          description:
+            The label of the person, which is the display name or the generated
+            label of a Google-only person.
+          maxLength: 255
+          minLength: 1
+          type: string
+        publicationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        siteUrl:
+          description: The site's public address.
+          format: uri
+          pattern: ^https://(?![^/?#]*@)
+          type: string
+        state:
+          $ref: '#/components/schemas/PlatformHeldSiteState'
+      required:
+        - publicationId
+        - organizationId
+        - personLabel
+        - contactEmail
+        - siteUrl
+        - state
+        - createdAt
+      type: object
+    PlatformHeldSiteState:
+      enum:
+        - PROVISIONING
+        - ACTIVE
+        - TAKING_DOWN
+        - TAKEN_DOWN
+      type: string
+    PostPlatformHeldSitesByPublicationIdTakeDownRequest:
+      additionalProperties: false
+      properties:
+        reason:
+          $ref: '#/components/schemas/PlatformOperatorReasonCode'
+      required:
+        - reason
+      type: object
+    PostPlatformHeldSitesByPublicationIdTakeDownResponse:
+      additionalProperties: false
+      properties:
+        publicationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        state:
+          $ref: '#/components/schemas/PlatformHeldSiteState'
+      required:
+        - publicationId
+        - state
       type: object
     PlatformUser:
       additionalProperties: false

@@ -850,6 +850,9 @@ function validateContractClosure(records, components) {
         // SCHEMA-3.35.0: discarding a waiting change closes its pull request
         // and deletes its branch on GitHub, so an unreachable GitHub is a 503.
         'postOrganizationsByOrganizationIdPublicationsByPublicationIdRepositoryChangesByChangeIdDiscard',
+        // SCHEMA-3.70.0: the held repository is created on GitHub, so an
+        // unreachable GitHub is a 503.
+        'postOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepository',
       ].includes(operation.operationId) !==
       reachable.has('DEPENDENCY_UNAVAILABLE')
     ) {

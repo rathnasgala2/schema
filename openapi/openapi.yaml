@@ -5756,6 +5756,48 @@ components:
         - installation
         - problems
       type: object
+    GetPlatformHeldSitesResponse:
+      additionalProperties: false
+      allOf:
+        - else:
+            properties:
+              nextCursor:
+                type: "null"
+          if:
+            properties:
+              hasMore:
+                not:
+                  enum:
+                    - false
+                type: boolean
+                x-gala-const: true
+            required:
+              - hasMore
+          then:
+            properties:
+              nextCursor:
+                type: string
+            required:
+              - nextCursor
+      properties:
+        hasMore:
+          type: boolean
+        items:
+          items:
+            $ref: "#/components/schemas/PlatformHeldSite"
+          maxItems: 100
+          type: array
+        nextCursor:
+          description: Opaque cursor for the next page. Present and non-null exactly when `hasMore` is true; absent or null when `hasMore` is false.
+          maxLength: 2048
+          minLength: 1
+          type:
+            - string
+            - "null"
+      required:
+        - items
+        - hasMore
+      type: object
     GetPlatformInterviewUsageResponse:
       allOf:
         - $ref: "#/components/schemas/PlatformInterviewUsage"
@@ -6380,6 +6422,8 @@ components:
             - "null"
         recoveryCodes:
           $ref: "#/components/schemas/RecoveryCodeStatus"
+        signInProvider:
+          $ref: "#/components/schemas/SignInProvider"
       required:
         - items
         - hasMore
@@ -11989,6 +12033,54 @@ components:
         - IMPORT
         - INTERVIEW
         - VIDEO
+      type: string
+    PlatformHeldSite:
+      additionalProperties: false
+      description: SCHEMA-3.70.0, a site Galascribe holds for a person until they move it to their own GitHub account.
+      properties:
+        contactEmail:
+          description: The contact email address the person agreed to share. Null when none is on file.
+          maxLength: 320
+          type:
+            - string
+            - "null"
+        createdAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        organizationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        personLabel:
+          description: The label of the person, which is the display name or the generated label of a Google-only person.
+          maxLength: 255
+          minLength: 1
+          type: string
+        publicationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        siteUrl:
+          description: The site's public address.
+          format: uri
+          pattern: ^https://(?![^/?#]*@)
+          type: string
+        state:
+          $ref: "#/components/schemas/PlatformHeldSiteState"
+      required:
+        - publicationId
+        - organizationId
+        - personLabel
+        - contactEmail
+        - siteUrl
+        - state
+        - createdAt
+      type: object
+    PlatformHeldSiteState:
+      enum:
+        - PROVISIONING
+        - ACTIVE
+        - TAKING_DOWN
+        - TAKEN_DOWN
       type: string
     PlatformInterviewDecision:
       additionalProperties: false
@@ -20736,6 +20828,47 @@ components:
         - authorizationUrl
         - expiresAt
       type: object
+    PostAuthenticationGoogleTransactionsRequest:
+      additionalProperties: false
+      properties:
+        continuationId:
+          description: Optional id of a server-side static continuation route, for example `home`, `organizations`, `account.security` or `reader.connect` (the App's `/reader/connect` route, used by the reader sign-in flow). The server maps an id to a static path with no query.
+          maxLength: 80
+          minLength: 1
+          type: string
+        purpose:
+          enum:
+            - SIGN_IN
+            - SIGN_UP
+            - LINK
+            - REAUTH
+            - RECOVERY
+          type: string
+        selectAccount:
+          default: false
+          description: Ask Google to show its account chooser (`prompt=select_account`) instead of reusing the browser's Google session (SCHEMA-3.70.0).
+          type: boolean
+      required:
+        - purpose
+      type: object
+    PostAuthenticationGoogleTransactionsResponse:
+      additionalProperties: false
+      properties:
+        authorizationUrl:
+          format: uri
+          pattern: ^https://(?![^/?#]*@)
+          type: string
+        expiresAt:
+          $ref: "#/components/schemas/PortableProblemRfc3339"
+        transactionId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+      required:
+        - transactionId
+        - authorizationUrl
+        - expiresAt
+      type: object
     PostAuthenticationPasskeyAssertionOptionsRequest:
       additionalProperties: false
       properties:
@@ -22163,6 +22296,14 @@ components:
       type: object
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdHandoverResponse:
       $ref: "#/components/schemas/GetOrganizationsByOrganizationIdPublicationsByPublicationIdHandoverResponse"
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepositoryRequest:
+      additionalProperties: false
+      properties: {}
+      required: []
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepositoryResponse:
+      allOf:
+        - $ref: "#/components/schemas/GetOrganizationsByOrganizationIdPublicationsByPublicationIdRepositorySetupResponse"
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdInterviewsByInterviewIdAcceptResponse:
       allOf:
         - $ref: "#/components/schemas/Interview"
@@ -24174,6 +24315,27 @@ components:
         - state
         - steps
       type: object
+    PostPlatformHeldSitesByPublicationIdTakeDownRequest:
+      additionalProperties: false
+      properties:
+        reason:
+          $ref: "#/components/schemas/PlatformOperatorReasonCode"
+      required:
+        - reason
+      type: object
+    PostPlatformHeldSitesByPublicationIdTakeDownResponse:
+      additionalProperties: false
+      properties:
+        publicationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        state:
+          $ref: "#/components/schemas/PlatformHeldSiteState"
+      required:
+        - publicationId
+        - state
+      type: object
     PostPlatformOauthClientsByOauthClientIdRevokeRequest:
       additionalProperties: false
       properties:
@@ -25411,9 +25573,12 @@ components:
             - string
             - "null"
         login:
+          description: The provider login, or, for a person who signed in only with Google, a label the server generates, because Google reports no login. Always present; a client shows it like any other login.
           maxLength: 80
           minLength: 1
           type: string
+        signInProvider:
+          $ref: "#/components/schemas/SignInProvider"
       required:
         - login
       type: object
@@ -28694,6 +28859,12 @@ components:
       maxItems: 12
       type: array
       uniqueItems: true
+    SignInProvider:
+      description: SCHEMA-3.70.0, the provider the person signed in with. Optional; absent when the server does not report it. A Google-only person has no GitHub login, so the server supplies a generated label in `login`.
+      enum:
+        - github
+        - google
+      type: string
     SiteActor:
       additionalProperties: false
       description: A person named in words. The identity is the display name; no principal id is exposed on this surface.
@@ -31117,6 +31288,149 @@ paths:
         - NONE
       x-gala-success-category: protocol
       x-gala-tenant-scope: NONE
+  /v2/authentication/google/transactions:
+    post:
+      description: |
+        Starts Google's OpenID Connect authorization-code flow with the scopes `openid email profile`. The response carries the Google `authorizationUrl` the browser is sent to and the single-use `transactionId`; Google returns the person to `GET /v2/callbacks/google/sign-in`. `purpose`, `continuationId` and `selectAccount` mean what they mean on `POST /v2/authentication/github/transactions`, and `selectAccount` asks Google to show its account chooser (`prompt=select_account`). Only an address Google reports as verified can sign a person in.
+      operationId: postAuthenticationGoogleTransactions
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - $ref: "#/components/parameters/XCsrfToken"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  purpose: SIGN_IN
+            schema:
+              $ref: "#/components/schemas/PostAuthenticationGoogleTransactionsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    authorizationUrl: https://example.com/example
+                    expiresAt: "2026-09-06T00:00:00.000Z"
+                    transactionId: 018f0000-0000-7000-8000-000000000001
+              schema:
+                $ref: "#/components/schemas/PostAuthenticationGoogleTransactionsResponse"
+          description: start a Google sign-in, signup, link or reauthentication transaction succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                REQUEST_FIELD_UNKNOWN:
+                  summary: REQUEST_FIELD_UNKNOWN
+                  value:
+                    code: REQUEST_FIELD_UNKNOWN
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: REQUEST_FIELD_UNKNOWN
+                    type: urn:gala:problem:request-field-unknown
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: REQUEST_FIELD_UNKNOWN
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - REQUEST_FIELD_UNKNOWN
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 422
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+      security:
+        - {}
+        - browserSession: []
+      summary: start a Google sign-in, signup, link or reauthentication transaction
+      tags:
+        - authentication
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: single-use-transaction
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: start a Google sign-in, signup, link or reauthentication transaction
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - VALIDATION_FAILED
+      x-gala-replay-identity: authentication-transaction
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: NONE
   /v2/authentication/passkey/assertion-options:
     post:
       operationId: postAuthenticationPasskeyAssertionOptions
@@ -32113,6 +32427,85 @@ paths:
       x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
       x-gala-nullability: required-and-nullable-are-explicit
       x-gala-purpose: consume the exact Google claim callback transaction
+      x-gala-reachable-problems:
+        - VALIDATION_FAILED
+      x-gala-replay-identity: oauth-state
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: oauth-callback
+      x-gala-tenant-scope: NONE
+  /v2/callbacks/google/sign-in:
+    get:
+      description: |
+        The address Google sends the person back to after the consent screen of a sign-in started with `POST /v2/authentication/google/transactions`. It never answers with a problem document for what the provider sends: every outcome is a `303` to the App at `/sign-in?outcome=signed_in|email_not_verified|denied|rejected|error` (to `/sign-in` with `outcome=error` when the transaction cannot be identified). `email_not_verified` means the Google account's email address is not verified, so no one is signed in and nothing is created. `rejected` is a sign-in the server refuses for any other reason. `code`, `state`, `error`, `scope` and `iss` are never logged or echoed. Only a value longer than its limit is refused as `400 VALIDATION_FAILED`, before any transaction is touched.
+      operationId: getCallbacksGoogleSignIn
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: example
+          in: query
+          name: code
+          required: false
+          schema:
+            maxLength: 8192
+            minLength: 1
+            type: string
+        - example: example
+          in: query
+          name: state
+          required: false
+          schema:
+            maxLength: 8192
+            minLength: 1
+            type: string
+        - example: example
+          in: query
+          name: error
+          required: false
+          schema:
+            maxLength: 512
+            minLength: 1
+            type: string
+        - example: example
+          in: query
+          name: iss
+          required: false
+          schema:
+            maxLength: 2048
+            minLength: 1
+            type: string
+        - example: example
+          in: query
+          name: scope
+          required: false
+          schema:
+            maxLength: 8192
+            minLength: 1
+            type: string
+      responses:
+        "303":
+          description: consume the exact Google sign-in callback transaction succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            Location:
+              $ref: "#/components/headers/Location"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+      security: []
+      summary: consume the exact Google sign-in callback transaction
+      tags:
+        - callbacks
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: null
+      x-gala-concurrency: single-use-transaction
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: consume the exact Google sign-in callback transaction
       x-gala-reachable-problems:
         - VALIDATION_FAILED
       x-gala-replay-identity: oauth-state
@@ -59850,6 +60243,413 @@ paths:
       x-gala-state-guards:
         - NONE
       x-gala-success-category: update
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
+  /v2/organizations/{organizationId}/publications/{publicationId}/held-repository:
+    post:
+      description: |
+        Galascribe keeps this site's repository for the person until they move it to their own GitHub account. The server creates the repository under Galascribe's own GitHub account, binds it to this publication and starts the set-up and first publish. `202` carries the same progress shape `GET .../repository/setup` returns; the client reads that route again until `state` is `SET_UP`. The person needs the capability that creates the repository binding (`publication.integrations.manage`) and a recent authentication. `Idempotency-Key` is required; the body is empty or `{}`. `503 HELD_SITE_UNAVAILABLE` while the feature is switched off, `409 HELD_SITE_ALREADY_EXISTS` when this person already has a held site, `429 HELD_SITE_DAILY_CAP_REACHED` when today's quota of held sites is used, and `403 HELD_SITE_ACCOUNT_RESTRICTED` for an account Galascribe does not host.
+      operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepository
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value: {}
+            schema:
+              $ref: "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepositoryRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    conflicts: []
+                    missing: []
+                    state: NOT_SET_UP
+              schema:
+                $ref: "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepositoryResponse"
+          description: The held repository was created and its set-up started. No operation resource is created.
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                REQUEST_FIELD_UNKNOWN:
+                  summary: REQUEST_FIELD_UNKNOWN
+                  value:
+                    code: REQUEST_FIELD_UNKNOWN
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: REQUEST_FIELD_UNKNOWN
+                    type: urn:gala:problem:request-field-unknown
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: REQUEST_FIELD_UNKNOWN, VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - REQUEST_FIELD_UNKNOWN
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+                REAUTH_REQUIRED:
+                  summary: REAUTH_REQUIRED
+                  value:
+                    code: REAUTH_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: REAUTH_REQUIRED
+                    type: urn:gala:problem:reauth-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED, REAUTH_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+            - REAUTH_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: "GitHub refused, or the installation has not accepted the `pages: write` permission this destination needs. See the operation contract."
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+                HELD_SITE_ACCOUNT_RESTRICTED:
+                  summary: HELD_SITE_ACCOUNT_RESTRICTED
+                  value:
+                    code: HELD_SITE_ACCOUNT_RESTRICTED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: HELD_SITE_ACCOUNT_RESTRICTED
+                    type: urn:gala:problem:held-site-account-restricted
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED, HELD_SITE_ACCOUNT_RESTRICTED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+            - HELD_SITE_ACCOUNT_RESTRICTED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                HELD_SITE_ALREADY_EXISTS:
+                  summary: HELD_SITE_ALREADY_EXISTS
+                  value:
+                    code: HELD_SITE_ALREADY_EXISTS
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: HELD_SITE_ALREADY_EXISTS
+                    type: urn:gala:problem:held-site-already-exists
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: This publication already has a repository binding, or the repository has files that conflict with the user template. See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: COMMAND_REPLAY_CONFLICT, HELD_SITE_ALREADY_EXISTS, INVALID_SOURCE_STATE, TRANSFER_PENDING
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - HELD_SITE_ALREADY_EXISTS
+            - INVALID_SOURCE_STATE
+            - TRANSFER_PENDING
+        "429":
+          content:
+            application/problem+json:
+              examples:
+                HELD_SITE_DAILY_CAP_REACHED:
+                  summary: HELD_SITE_DAILY_CAP_REACHED
+                  value:
+                    code: HELD_SITE_DAILY_CAP_REACHED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 429
+                    title: HELD_SITE_DAILY_CAP_REACHED
+                    type: urn:gala:problem:held-site-daily-cap-reached
+                RATE_LIMITED:
+                  summary: RATE_LIMITED
+                  value:
+                    code: RATE_LIMITED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 429
+                    title: RATE_LIMITED
+                    type: urn:gala:problem:rate-limited
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: HELD_SITE_DAILY_CAP_REACHED, RATE_LIMITED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            Retry-After:
+              $ref: "#/components/headers/RetryAfter"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - HELD_SITE_DAILY_CAP_REACHED
+            - RATE_LIMITED
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+                DEPENDENCY_UNAVAILABLE:
+                  summary: DEPENDENCY_UNAVAILABLE
+                  value:
+                    code: DEPENDENCY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: DEPENDENCY_UNAVAILABLE
+                    type: urn:gala:problem:dependency-unavailable
+                HELD_SITE_UNAVAILABLE:
+                  summary: HELD_SITE_UNAVAILABLE
+                  value:
+                    code: HELD_SITE_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: HELD_SITE_UNAVAILABLE
+                    type: urn:gala:problem:held-site-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE, DEPENDENCY_UNAVAILABLE, HELD_SITE_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+            - DEPENDENCY_UNAVAILABLE
+            - HELD_SITE_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: create the held repository for this site
+      tags:
+        - organizations
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Held sites enabled and a configured GitHub App identity capability
+      x-gala-capability-key: publication.integrations.manage
+      x-gala-concurrency: binding-epoch
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: create the held repository for this site
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - CAPABILITY_UNAVAILABLE
+        - COMMAND_REPLAY_CONFLICT
+        - DEPENDENCY_UNAVAILABLE
+        - HELD_SITE_ACCOUNT_RESTRICTED
+        - HELD_SITE_ALREADY_EXISTS
+        - HELD_SITE_DAILY_CAP_REACHED
+        - HELD_SITE_UNAVAILABLE
+        - INVALID_SOURCE_STATE
+        - RATE_LIMITED
+        - REAUTH_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - TRANSFER_PENDING
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - RepositoryBinding:NONE -> ACTIVE
+      x-gala-success-category: async
       x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
   /v2/organizations/{organizationId}/publications/{publicationId}/history:
     get:
@@ -95957,6 +96757,162 @@ paths:
       x-gala-state-guards:
         - NONE
       x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/platform/held-sites:
+    get:
+      description: |
+        Operators only, with recent authentication. Keyset-paged sites that Galascribe holds for a person until they move them to their own GitHub account: the publication and organization ids, the person's label and contact email on file, the site's public address, its state and when it was created. `contactEmail` is null when none is on file.
+      operationId: getPlatformHeldSites
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - description: Only held sites in this exact state.
+          example: ACTIVE
+          in: query
+          name: state
+          required: false
+          schema:
+            $ref: "#/components/schemas/PlatformHeldSiteState"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    hasMore: false
+                    items:
+                      - contactEmail: ada@example.com
+                        createdAt: "2026-12-20T12:00:00.000Z"
+                        organizationId: 018f0000-0000-7000-8000-000000000001
+                        personLabel: ada-reader
+                        publicationId: 018f0000-0000-7000-8000-000000000001
+                        siteUrl: https://ada-reader.galascribe.com/
+                        state: ACTIVE
+                    nextCursor: null
+              schema:
+                $ref: "#/components/schemas/GetPlatformHeldSitesResponse"
+          description: list held sites succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/PlatformAuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AuthorizationDenied"
+      security:
+        - browserSession: []
+      summary: list held sites
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.heldsites.manage
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: list held sites
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/platform/held-sites/{publicationId}:take-down:
+    post:
+      description: |
+        Operators only, with recent authentication. Retires the held site named by `publicationId`: the site stops being served and its repository is retired. `202` answers at once with state `TAKING_DOWN`; the retirement finishes in the background and `GET /v2/platform/held-sites` then lists `TAKEN_DOWN`. `reason` is the non-sensitive reason code recorded in the audit event. `404 RESOURCE_NOT_FOUND` for a publication that is not a held site; a site that is already taken down is `409 INVALID_SOURCE_STATE`.
+      operationId: postPlatformHeldSitesByPublicationIdTakeDown
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  reason: ABUSE_REPORTED
+            schema:
+              $ref: "#/components/schemas/PostPlatformHeldSitesByPublicationIdTakeDownRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    publicationId: 018f0000-0000-7000-8000-000000000001
+                    state: TAKING_DOWN
+              schema:
+                $ref: "#/components/schemas/PostPlatformHeldSitesByPublicationIdTakeDownResponse"
+          description: take down held site succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          $ref: "#/components/responses/RequestInvalid"
+        "401":
+          $ref: "#/components/responses/PlatformAuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AuthorizationDenied"
+        "404":
+          $ref: "#/components/responses/ResourceNotFound"
+        "409":
+          $ref: "#/components/responses/InvalidSourceStateCommandConflict"
+      security:
+        - browserSession: []
+      summary: take down held site
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.heldsites.manage
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: take down held site
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - COMMAND_REPLAY_CONFLICT
+        - INVALID_SOURCE_STATE
+        - REAUTH_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - HeldSite:ACTIVE -> TAKING_DOWN
+      x-gala-success-category: async
       x-gala-tenant-scope: NONE
   /v2/platform/interview-usage:
     get:
