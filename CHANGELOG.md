@@ -8,8 +8,11 @@ and this project adheres to
 
 ## [Unreleased]
 
-The appearance contract takes one optional key. Additive: no field is required,
-removed or tightened; a file without the key is unchanged.
+## [3.72.0] - 2026-12-23
+
+The appearance contract takes one optional key, in the file and in the API.
+Additive: no field is required, removed or tightened; a file without the key is
+unchanged.
 
 ### Added
 
@@ -19,6 +22,16 @@ removed or tightened; a file without the key is unchanged.
   pictures in their own colours. Regenerated the appearance fixtures, the
   diagnostics, the parity expectations, the TypeScript types and the browser
   validator.
+- The API carries the value both ways. `ContentChangeAppearanceEntry` (the
+  `appearance` object of the content-changes plan request) takes an optional
+  `mediaColor`, `theme` or `original`; when left out the site's current value is
+  kept. `PublicationAppearanceSelected` (the selected appearance the API returns
+  for a site, also at a revision) takes the same optional `mediaColor`, left out
+  when the site's file has no such key, which means `theme`. Regenerated the
+  OpenAPI bundle and the HTTP catalog.
+- The build input carries it to the renderer. `appearanceNormalized` takes the
+  same optional `mediaColor`; without it a renderer refused the key as an
+  unknown field. Regenerated the build-input schema, its validator and types.
 
 ## [3.71.0] - 2026-12-23
 
@@ -5286,7 +5299,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.71.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.72.0...HEAD
+[3.72.0]: https://github.com/rathnasgala2/schema/compare/v3.71.0...v3.72.0
 [3.71.0]: https://github.com/rathnasgala2/schema/compare/v3.70.0...v3.71.0
 [3.70.0]: https://github.com/rathnasgala2/schema/compare/v3.69.0...v3.70.0
 [3.69.0]: https://github.com/rathnasgala2/schema/compare/v3.68.0...v3.69.0
