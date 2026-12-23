@@ -582,6 +582,11 @@ const schemas = {
       },
       footerComposition: { enum: ['profile', 'compact', 'minimal'] },
       typeScale: { enum: ['compact', 'standard', 'spacious'] },
+      mediaColor: {
+        enum: ['theme', 'original'],
+        description:
+          'How the site\'s pictures are coloured. "theme" (the default when the key is absent) shows pictures with the theme\'s own treatment; the Storybook theme shows them in grey. "original" shows a post\'s pictures in their own colours.',
+      },
       fontAssetRefs: arrayOf(ref('repoRelativePath'), 0, 8),
       tokens: ref('semanticTokens'),
       attribution: ref('attribution'),

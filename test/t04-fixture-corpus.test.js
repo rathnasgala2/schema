@@ -52,7 +52,10 @@ const T03_SCHEMA_HASHES = {
     // `{}`, becomes the closed publication palette (optional accent, canvas
     // and text, each {light, dark} of lowercase #rrggbb); `{}` stays valid.
     // Shared byte-for-byte with build-input. Additive.
-    '671a6d833f28eef653ce031c8440cf14aee1275ec3a54ea3b42285770c93c30d',
+    //
+    // Unreleased (reviewed 2026-12-23): optional `mediaColor`, `theme` or
+    // `original`. Additive.
+    '0fc49c1cc714cd0270db8d7acd0a0c6b0e86a982cbe85e1d3f6f3b9ff7fbb3f3',
   'artifact-manifest':
     // SCHEMA-2.10.0: $comment updated to note the standalone build-provenance
     // root alongside the unchanged internal #/$defs/buildProvenance nesting.

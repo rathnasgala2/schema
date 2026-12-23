@@ -8,6 +8,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+The appearance contract takes one optional key. Additive: no field is required,
+removed or tightened; a file without the key is unchanged.
+
+### Added
+
+- `appearance` takes an optional `mediaColor`, `theme` or `original`. `theme`
+  (the default when the key is absent) shows pictures with the theme's own
+  treatment; the Storybook theme shows them in grey. `original` shows a post's
+  pictures in their own colours. Regenerated the appearance fixtures, the
+  diagnostics, the parity expectations, the TypeScript types and the browser
+  validator.
+
 ## [3.71.0] - 2026-12-23
 
 The contract now describes what the API does for Google sign-in and the held

@@ -380,6 +380,22 @@ test('build input carries sharing, the newsletter union, the contact form and fo
   );
 });
 
+test('appearance admits mediaColor theme and original, and rejects any other value', async () => {
+  const base = await readJson('examples/valid/appearance/canonical.json');
+  assert.equal(validateGalaDocument(base.schemaId, base).valid, true);
+  for (const mediaColor of ['theme', 'original']) {
+    const document = { ...base, mediaColor };
+    assert.equal(validateGalaDocument(base.schemaId, document).valid, true);
+  }
+  const invalid = { ...base, mediaColor: 'grey' };
+  assert.equal(validateGalaDocument(base.schemaId, invalid).valid, false);
+  const underExtensions = { ...base, extensions: { mediaColor: 'original' } };
+  assert.equal(
+    validateGalaDocument(base.schemaId, underExtensions).valid,
+    false,
+  );
+});
+
 test('build input admits Editorial and rejects an unknown theme package', async () => {
   const editorial = await readJson('examples/valid/build-input/canonical.json');
   editorial.packages.theme.package = '@rathnasgala2/theme-editorial';

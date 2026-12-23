@@ -76,6 +76,7 @@ export type AppearanceDocument = Readonly<{
   readonly fontAssetRefs: ReadonlyArray<AppearanceRepoRelativePath>;
   readonly footerComposition: 'profile' | 'compact' | 'minimal';
   readonly headerComposition: 'mark-and-name' | 'name-only' | 'mark-only';
+  readonly mediaColor?: 'theme' | 'original';
   readonly schemaId: 'urn:gala:schema:appearance:2.0.0';
   readonly schemaVersion: '2.0.0';
   readonly theme: AppearancePackageRange;

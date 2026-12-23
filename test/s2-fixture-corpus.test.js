@@ -535,7 +535,11 @@ test('legacy generated fixtures remain byte-exact outside the S2 subtree', async
     // composition profile and the book and library layouts regenerated the
     // theme-contract, template-composition, build-input and deployment
     // schema-rule fixtures and the manifest; no file added or removed (944).
-    'e23d3de6e2b3298d74b11d51128d7ad9cbe8405095cb6de34ff410c91be7f7b1',
+    //
+    // Unreleased (reviewed 2026-12-23): the appearance root's optional
+    // `mediaColor` regenerated the appearance fixtures, the parity
+    // expectations and the manifest; no file added or removed (944).
+    '978dc2985b1ad82bf934a8b59f197a6efc24730ff2688502b1082de147478dad',
   );
 });
 
