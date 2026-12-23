@@ -760,10 +760,10 @@ test('storybook owns only the closed reader composition and exists only in gener
   assert.equal(THEME_COMPOSITION_PROFILES.storybook, 'reader');
   assert.deepEqual(TEMPLATE_COMPOSITIONS.reader, {
     profile: 'reader',
-    homeLayout: 'chronological',
+    homeLayout: 'library',
     articleLayout: 'book',
     authorLayout: 'biography',
-    listingLayout: 'dated-rows',
+    listingLayout: 'library',
     headerLayout: 'compact',
     footerLayout: 'compact',
     mediaRatio: 'landscape',
@@ -811,6 +811,18 @@ test('storybook owns only the closed reader composition and exists only in gener
       ),
     'TEMPLATE_COMPOSITION_INVALID',
   );
+  for (const member of ['homeLayout', 'listingLayout']) {
+    assertDiagnostic(
+      () =>
+        validateTemplateComposition(
+          composition({
+            ...TEMPLATE_COMPOSITIONS.personal,
+            [member]: 'library',
+          }),
+        ),
+      'TEMPLATE_COMPOSITION_INVALID',
+    );
+  }
   const legacy = structuredClone(completeFixture().theme);
   legacy.themeId = 'storybook';
   legacy.package = '@rathnasgala2/theme-storybook@2.0.0';

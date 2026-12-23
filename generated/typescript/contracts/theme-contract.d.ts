@@ -112,8 +112,8 @@ export type ThemeContractTemplateComposition =
       readonly density: 'spacious';
       readonly footerLayout: 'compact';
       readonly headerLayout: 'compact';
-      readonly homeLayout: 'chronological';
-      readonly listingLayout: 'dated-rows';
+      readonly homeLayout: 'library';
+      readonly listingLayout: 'library';
       readonly mediaRatio: 'landscape';
       readonly profile: 'reader';
       readonly schemaId: 'urn:gala:schema:template-composition:2.0.0';

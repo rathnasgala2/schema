@@ -48,8 +48,8 @@ export type TemplateCompositionDocument = (
       readonly density: 'spacious';
       readonly footerLayout: 'compact';
       readonly headerLayout: 'compact';
-      readonly homeLayout: 'chronological';
-      readonly listingLayout: 'dated-rows';
+      readonly homeLayout: 'library';
+      readonly listingLayout: 'library';
       readonly mediaRatio: 'landscape';
       readonly profile: 'reader';
     }>
@@ -119,8 +119,14 @@ export type TemplateCompositionDocument = (
     readonly headerLayout?:
       'masthead' | 'publication' | 'minimal' | 'compact' | 'utility';
     readonly homeLayout?:
-      'magazine' | 'newspaper' | 'gallery' | 'chronological' | 'topic-index';
-    readonly listingLayout?: 'rows' | 'issues' | 'image-grid' | 'dated-rows';
+      | 'magazine'
+      | 'newspaper'
+      | 'gallery'
+      | 'chronological'
+      | 'topic-index'
+      | 'library';
+    readonly listingLayout?:
+      'rows' | 'issues' | 'image-grid' | 'dated-rows' | 'library';
     readonly mediaRatio?: 'landscape' | 'mixed';
     readonly profile?:
       | 'editorial'

@@ -92,10 +92,10 @@ export const TEMPLATE_COMPOSITIONS = Object.freeze({
   }),
   reader: Object.freeze({
     profile: 'reader',
-    homeLayout: 'chronological',
+    homeLayout: 'library',
     articleLayout: 'book',
     authorLayout: 'biography',
-    listingLayout: 'dated-rows',
+    listingLayout: 'library',
     headerLayout: 'compact',
     footerLayout: 'compact',
     mediaRatio: 'landscape',

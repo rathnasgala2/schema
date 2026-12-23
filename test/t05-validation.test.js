@@ -441,10 +441,10 @@ test('the immutable roots admit the generation-4 Storybook reader contract and k
     schemaId: 'urn:gala:schema:template-composition:2.0.0',
     schemaVersion: '2.0.0',
     profile: 'reader',
-    homeLayout: 'chronological',
+    homeLayout: 'library',
     articleLayout: 'book',
     authorLayout: 'biography',
-    listingLayout: 'dated-rows',
+    listingLayout: 'library',
     headerLayout: 'compact',
     footerLayout: 'compact',
     mediaRatio: 'landscape',
@@ -453,7 +453,9 @@ test('the immutable roots admit the generation-4 Storybook reader contract and k
   const personal = {
     ...reader,
     profile: 'personal',
+    homeLayout: 'chronological',
     articleLayout: 'prose',
+    listingLayout: 'dated-rows',
   };
   assert.equal(validateGalaDocument(reader.schemaId, reader).valid, true);
   assert.equal(
@@ -463,6 +465,15 @@ test('the immutable roots admit the generation-4 Storybook reader contract and k
     }).valid,
     false,
   );
+  for (const member of ['homeLayout', 'listingLayout']) {
+    assert.equal(
+      validateGalaDocument(reader.schemaId, {
+        ...personal,
+        [member]: 'library',
+      }).valid,
+      false,
+    );
+  }
   assert.equal(
     validateGalaDocument(reader.schemaId, { ...reader, articleLayout: 'prose' })
       .valid,

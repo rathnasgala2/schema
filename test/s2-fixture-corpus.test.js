@@ -532,10 +532,10 @@ test('legacy generated fixtures remain byte-exact outside the S2 subtree', async
     // 3.65.1 (reviewed 2026-12-15): the flattened newsletter union regenerated the schema-rule fixtures and the manifest; no file added or removed (944).
     //
     // 3.69.0 (reviewed 2026-12-22): the storybook theme identity, the reader
-    // composition profile and the book article layout regenerated the
+    // composition profile and the book and library layouts regenerated the
     // theme-contract, template-composition, build-input and deployment
     // schema-rule fixtures and the manifest; no file added or removed (944).
-    '39b3d92ebdbd17c7efb1b8e8990094ab3ed395f88002212bfc64a81e24b2669f',
+    'e23d3de6e2b3298d74b11d51128d7ad9cbe8405095cb6de34ff410c91be7f7b1',
   );
 });
 

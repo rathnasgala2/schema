@@ -23,12 +23,13 @@ and no existing theme's rules or composition change.
   example. A generation-4 contract only: a storybook contract with a
   pre-generation-4 `contractVersion` is rejected, as for `editorial`.
 - The `template-composition` profile `reader`, owned only by `storybook`:
-  `homeLayout` `chronological`, `articleLayout` `book`, `authorLayout`
-  `biography`, `listingLayout` `dated-rows`, `headerLayout` `compact`,
-  `footerLayout` `compact`, `mediaRatio` `landscape`, `density` `spacious`.
-- The article layout `book`, valid only in the `reader` profile. Fields from
-  different profiles still cannot be mixed: `storybook` is valid only with
-  `reader`, and `reader` only with `storybook`.
+  `homeLayout` `library`, `articleLayout` `book`, `authorLayout` `biography`,
+  `listingLayout` `library`, `headerLayout` `compact`, `footerLayout` `compact`,
+  `mediaRatio` `landscape`, `density` `spacious`.
+- The article layout `book`, the home layout `library` and the listing layout
+  `library`, each valid only in the `reader` profile. Fields from different
+  profiles still cannot be mixed: `storybook` is valid only with `reader`, and
+  `reader` only with `storybook`.
 - Regenerated valid, boundary, invalid and unknown-field fixtures for the
   affected roots, plus the diagnostics, parity expectations, TypeScript types
   and browser validator. The `schemaId` and `schemaVersion` of
