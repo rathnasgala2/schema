@@ -468,7 +468,10 @@ test('SCHEMA-2.10.0 LOCAL-63: the receipt-exchange request family matches its pi
     // longer rides on the digest alone: the next test asserts it directly.
     // SCHEMA-3.25.0 (reviewed 2026-10-29): the only movement is the additive
     // optional `pageCount` on ReceiptExchangeDeploymentIntentRequest.
-    '302991e418ad9613d61ea8ef1160fa3f5428b967343b3c8d09597f7784ae9c46',
+    // SCHEMA-3.69.0 (reviewed 2026-12-22): the only movement is the additive
+    // `theme-storybook` value in the rebuild record's theme.package enum,
+    // mirroring deployment-intent's admission of the Storybook package.
+    '5755f9bb2f00607af8f70888a36c458e3294db55da6a3b5ba640d2c7f0ca7dc0',
     'the receipt-exchange request family moved since its SCHEMA-3.17.0 pin; re-pin it deliberately, and Spaces providerBinding must stay forbidden on the request until a future packet, per LOCAL-63d (asserted directly in the next test)',
   );
 });

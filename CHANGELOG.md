@@ -30,6 +30,8 @@ and no existing theme's rules or composition change.
   `library`, each valid only in the `reader` profile. Fields from different
   profiles still cannot be mixed: `storybook` is valid only with `reader`, and
   `reader` only with `storybook`.
+- The appearance read's `catalog` array admits seven entries instead of six
+  (`maxItems` 7), so the catalog can list Storybook.
 - Regenerated valid, boundary, invalid and unknown-field fixtures for the
   affected roots, plus the diagnostics, parity expectations, TypeScript types
   and browser validator. The `schemaId` and `schemaVersion` of

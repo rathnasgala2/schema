@@ -74,7 +74,7 @@ const T03_SCHEMA_HASHES = {
     // 3.32.0 (reviewed 2026-11-03): MANIFEST_MEDIA_TYPES gains application/pdf
     // for PDF file downloads attached to a post (the build-provenance copy
     // moves with it). Additive (enum widened).
-    'e7244edd48725982f08f1ad64686af3e7fb72ad261c09a7a68dc1cfe86672287',
+    '9bcf0c1ca8ad36e4cd29b3a0ab706480c3263b4be2abc04e85ee4c80a03956fe',
   author: '86774ba476ba5a11b298bdca0d949d2584bd698d375e4b5dbeac6203d5133730',
   'build-input':
     // 2026-09-25 code-discipline review, SCH-C3: adapterIdentity renamed to
@@ -146,7 +146,7 @@ const T03_SCHEMA_HASHES = {
     // 3.64.0 (reviewed 2026-12-15): the normalized publication's optional embeds, the content record's optional social and embed, and the modules.ads selection (new $defs/embeds, contentSocial, contentEmbed, adsConfig). Additive.
     //
     // 3.65.1 (reviewed 2026-12-15): the newsletter union is flattened into named definitions (newsletterLink, newsletterGalascribe). No instance changes.
-    'a809a1cc203d001ac62559969a8f04bda43c520c27627f3cc43ea7da40608379',
+    'e16f4c26e350e5e4648bd27deecdd5e963de460081a5f0074704f3ac7bdb6b97',
   'content-frontmatter':
     // SCHEMA-3.3.0: kind admits edition, with the closed edition block
     // required exactly when kind is edition (new $defs/contentEdition).
@@ -186,7 +186,7 @@ const T03_SCHEMA_HASHES = {
     //
     // 3.17.0: destinationIdentity gains the optional verificationBaseUrl (see
     // adapter-capability above). Additive.
-    'ccb0db93e0cd6b643b8b2ebe9deb8e93a56d1e58fd23ffcca7275309390a55fc',
+    '79c86afd723661ea2259ea9b159716eb3ddaf886f381232efef0e2d695a6a0dc',
   'deployment-observation':
     // 2026-09-25 code-discipline review, SCH-C3: see deployment-intent above
     // (int64/nonNegativeInt64/positiveInt64/renderPolicyIdentity).
@@ -203,8 +203,8 @@ const T03_SCHEMA_HASHES = {
     // adapter-capability above). Additive.
     //
     // 3.25.0 (reviewed 2026-10-29): the optional performance summary (new $defs/deploymentPerformance). Additive.
-    '7abd1059e87710be65c9ce77ecfcdc71fd244d41b49a4985cec4c26a11063b50',
-  lock: 'b594649a9449a01dd30fb48562fae0ac7728d5de78547f5e4ca9516a40626fe7',
+    '1436c48d27e27a5aaf14d1f6ec6d64aa8650b9d708cfcc722618f30a8db9024d',
+  lock: 'f965a4a94129a8cb6edae5a06ebab94f93c94dbcc9c7aa945c19d58840ebdf37',
   navigation:
     // 2026-09-25 code-discipline review, SCH-C3: navigationItem/
     // navigationLeaf reconciled to build-input's leaner if/then/else form
@@ -250,7 +250,7 @@ const T03_SCHEMA_HASHES = {
   repository:
     'f641eac15252642b225e0ee58bea4f83d4cf7d706929dfff9148dfdaa0788486',
   'template-composition':
-    'fe515d86f884415d842c8e0a9fd25d384506cf422196a4047282782d05229d1e',
+    'b7e9b04d7c305b46a5c2e9a6a2fa86e6b5bbcd15251433f63b354e0b185fd93c',
   'theme-contract':
     // 2026-09-25 code-discipline review, SCH-C3: positiveInt64 gained a real
     // upper bound (see artifact-manifest above).
@@ -263,7 +263,7 @@ const T03_SCHEMA_HASHES = {
     // 3.16.0: contractVersion admits 4.1.0 wherever it admitted 4.0.0 (the
     // generation-4 branch and the Editorial pin), and a 4.1.0 contract
     // declares templateRange ^4.4.0. A widening of two const members.
-    '5f221e67ba7611835a15b1fedbfa1bfb3c21a1df18790da598a9b08d419b5da3',
+    '88dcc38ae1cd06ad2acbd77a745453dec2beb4f2ef063bf4070b712904110507',
 };
 
 const ADVERSARIAL_CATEGORIES = [
