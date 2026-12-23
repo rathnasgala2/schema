@@ -1827,6 +1827,7 @@ export function createCompositionBuildSchemas(language) {
         ],
       },
       colorMode: ref('colorMode'),
+      mediaColor: { enum: ['theme', 'original'] },
       brandMark: ref('resolvedFile'),
       wordmark: ref('resolvedFile'),
       headerComposition: {

@@ -539,7 +539,11 @@ test('legacy generated fixtures remain byte-exact outside the S2 subtree', async
     // Unreleased (reviewed 2026-12-23): the appearance root's optional
     // `mediaColor` regenerated the appearance fixtures, the parity
     // expectations and the manifest; no file added or removed (944).
-    '978dc2985b1ad82bf934a8b59f197a6efc24730ff2688502b1082de147478dad',
+    //
+    // 3.72.0 (reviewed 2026-12-23): the build input's normalized appearance
+    // takes the same optional `mediaColor`; regenerated its fixtures, the
+    // diagnostics and the manifest.
+    '0327ab475c5ee2fff2ba99e814778abb084083450ef940389bf4b5db35ad8250',
   );
 });
 

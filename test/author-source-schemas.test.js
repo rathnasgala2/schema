@@ -111,7 +111,7 @@ const ROOT_LEDGERS = {
       'tokens',
       'extensions',
     ],
-    optional: ['brandMark', 'wordmark', 'attribution'],
+    optional: ['brandMark', 'wordmark', 'attribution', 'mediaColor'],
   },
   navigation: {
     required: [

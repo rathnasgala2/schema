@@ -1426,3 +1426,20 @@ test('SCHEMA-3.26.0 carries Listen into the build input as its own resolved audi
   // Only an article record may carry it.
   assert.equal(valid(episode, { kind: 'page' }), false);
 });
+
+test('build input appearance admits mediaColor theme and original, and rejects any other value', async () => {
+  const base = await readJson('examples/valid/build-input/canonical.json');
+  assert.equal(validateGalaDocument(base.schemaId, base).valid, true);
+  for (const mediaColor of ['theme', 'original']) {
+    const document = {
+      ...base,
+      appearance: { ...base.appearance, mediaColor },
+    };
+    assert.equal(validateGalaDocument(base.schemaId, document).valid, true);
+  }
+  const invalid = {
+    ...base,
+    appearance: { ...base.appearance, mediaColor: 'grey' },
+  };
+  assert.equal(validateGalaDocument(base.schemaId, invalid).valid, false);
+});

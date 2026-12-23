@@ -149,7 +149,9 @@ const T03_SCHEMA_HASHES = {
     // 3.64.0 (reviewed 2026-12-15): the normalized publication's optional embeds, the content record's optional social and embed, and the modules.ads selection (new $defs/embeds, contentSocial, contentEmbed, adsConfig). Additive.
     //
     // 3.65.1 (reviewed 2026-12-15): the newsletter union is flattened into named definitions (newsletterLink, newsletterGalascribe). No instance changes.
-    'e16f4c26e350e5e4648bd27deecdd5e963de460081a5f0074704f3ac7bdb6b97',
+    //
+    // 3.72.0 (reviewed 2026-12-23): the normalized appearance's optional `mediaColor`, `theme` or `original`. Additive.
+    'e9da22eb8ec594e2bbec09aaa82f1ceea9f02f1642bb0695f324abdfaf8cc1c3',
   'content-frontmatter':
     // SCHEMA-3.3.0: kind admits edition, with the closed edition block
     // required exactly when kind is edition (new $defs/contentEdition).

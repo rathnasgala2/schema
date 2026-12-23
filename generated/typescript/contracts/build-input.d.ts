@@ -33,6 +33,7 @@ export type BuildInputAppearanceNormalized = Readonly<{
   readonly fontAssets: ReadonlyArray<BuildInputResolvedFile>;
   readonly footerComposition: 'profile' | 'compact' | 'minimal';
   readonly headerComposition: 'mark-and-name' | 'name-only' | 'mark-only';
+  readonly mediaColor?: 'theme' | 'original';
   readonly source: BuildInputNormalizedSource;
   readonly theme: string & BuildInputPackageExact;
   readonly tokens: BuildInputSemanticTokens;

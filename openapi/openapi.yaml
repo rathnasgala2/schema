@@ -1674,7 +1674,9 @@ components:
         under `assets/brand/`, written as `gala/appearance.json`'s
         `brandMark` (the site icon); `null` clears it and an absent member
         preserves the file's value. The App uploads the image file as an
-        ordinary `assets[]` entry in the same plan.
+        ordinary `assets[]` entry in the same plan. `mediaColor` is optional:
+        `theme` or `original`, written as `gala/appearance.json`'s
+        `mediaColor`; when absent the file's value is preserved.
       properties:
         attribution:
           $ref: "#/components/schemas/PortableAppearanceAttribution"
@@ -1686,6 +1688,12 @@ components:
             - type: "null"
         colorModeDefault:
           $ref: "#/components/schemas/AppearanceColorMode"
+        mediaColor:
+          description: How the site shows its pictures. `theme` is the theme's own treatment (the Storybook theme shows them in grey); `original` shows pictures in their own colours. When left out the site's current value is kept.
+          enum:
+            - theme
+            - original
+          type: string
         themeId:
           $ref: "#/components/schemas/AppearanceThemeId"
         tokens:
@@ -25887,7 +25895,8 @@ components:
         (SCHEMA-3.10.0, optional) is the file's publication palette as read;
         absent or `{}` means the theme's own colours. `brandMark`
         (SCHEMA-3.12.0, optional): the publication's brand mark as currently
-        committed, absent when none.
+        committed, absent when none. `mediaColor` (optional): `theme` or
+        `original`, absent when the file has no such key (means `theme`).
       properties:
         attribution:
           $ref: "#/components/schemas/PortableAppearanceAttribution"
@@ -25900,6 +25909,12 @@ components:
             - type: "null"
         colorModeDefault:
           $ref: "#/components/schemas/AppearanceColorMode"
+        mediaColor:
+          description: "How the site shows its pictures: `theme` is the theme's own treatment, `original` shows pictures in their own colours. Left out when the site's file has no such key, which means `theme`."
+          enum:
+            - theme
+            - original
+          type: string
         themeId:
           oneOf:
             - $ref: "#/components/schemas/AppearanceThemeId"
