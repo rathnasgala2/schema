@@ -7083,6 +7083,14 @@ components:
           maxLength: 80
           minLength: 1
           type: string
+        githubConnected:
+          description:
+            SCHEMA-3.73.0, true when the person has a GitHub sign-in connected.
+            Optional; absent when the server does not report it, so a client
+            treats an absent value as unknown. A person who signed in with
+            Google and has not connected GitHub reads false; that person may
+            keep personal drafts but cannot publish or start a paid plan.
+          type: boolean
         signInProvider:
           $ref: '#/components/schemas/SignInProvider'
       required:
@@ -7097,6 +7105,120 @@ components:
         - github
         - google
       type: string
+    PersonalDraftTitle:
+      $ref: ../schemas/content-frontmatter.schema.json#/$defs/plainText
+      description:
+        SCHEMA-3.73.0, the title of a personal draft. The same limits as a post
+        title, 1 to 200 characters of plain text.
+      x-gala-graphemeLength:
+        maximum: 200
+        minimum: 1
+    PersonalDraftBody:
+      description:
+        SCHEMA-3.73.0, the text of a personal draft. Markdown text only, at most
+        1048576 characters, the same limit as the text of a post. A body that
+        contains a `data:` address is refused with the field error
+        `PICTURES_NOT_ALLOWED` at `/body`.
+      maxLength: 1048576
+      type: string
+    PersonalDraftSummary:
+      additionalProperties: false
+      description:
+        SCHEMA-3.73.0, one personal draft in the list, without its text.
+        `bodyBytes` is the size of the text in UTF-8 bytes.
+      properties:
+        bodyBytes:
+          maximum: 4194304
+          minimum: 0
+          type: integer
+        id:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        title:
+          $ref: '#/components/schemas/PersonalDraftTitle'
+        updatedAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+      required:
+        - id
+        - title
+        - updatedAt
+        - bodyBytes
+      type: object
+    PersonalDraft:
+      additionalProperties: false
+      description:
+        SCHEMA-3.73.0, one personal draft with its text. `updatedAt` is what a
+        later write sends back as `expectedUpdatedAt`.
+      properties:
+        body:
+          $ref: '#/components/schemas/PersonalDraftBody'
+        id:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        title:
+          $ref: '#/components/schemas/PersonalDraftTitle'
+        updatedAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+      required:
+        - id
+        - title
+        - body
+        - updatedAt
+      type: object
+    GetSelfDraftsResponse:
+      additionalProperties: false
+      properties:
+        drafts:
+          items:
+            $ref: '#/components/schemas/PersonalDraftSummary'
+          maxItems: 100
+          type: array
+        limit:
+          maximum: 100
+          minimum: 0
+          type: integer
+        used:
+          maximum: 100
+          minimum: 0
+          type: integer
+      required:
+        - drafts
+        - limit
+        - used
+      type: object
+    PostSelfDraftsRequest:
+      additionalProperties: false
+      properties:
+        body:
+          $ref: '#/components/schemas/PersonalDraftBody'
+        title:
+          $ref: '#/components/schemas/PersonalDraftTitle'
+      required:
+        - title
+        - body
+      type: object
+    PostSelfDraftsResponse:
+      $ref: '#/components/schemas/PersonalDraft'
+    GetSelfDraftsByDraftIdResponse:
+      $ref: '#/components/schemas/PersonalDraft'
+    PutSelfDraftsByDraftIdRequest:
+      additionalProperties: false
+      properties:
+        body:
+          $ref: '#/components/schemas/PersonalDraftBody'
+        expectedUpdatedAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        title:
+          $ref: '#/components/schemas/PersonalDraftTitle'
+      required:
+        - title
+        - body
+        - expectedUpdatedAt
+      type: object
+    PutSelfDraftsByDraftIdResponse:
+      $ref: '#/components/schemas/PersonalDraft'
     Problem:
       $ref: ../schemas/problem.schema.json
     PublicationState:

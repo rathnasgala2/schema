@@ -8,6 +8,47 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.73.0] - 2026-12-23
+
+Personal drafts: a person who signed in with Google and has not connected GitHub
+may keep up to five unpublished posts on the server. Additive: no existing
+operation, field, enum value or requirement changes.
+
+### Added
+
+- Five operations on `/v2/self/drafts` (browser session, tag `self`): `GET`
+  (`getSelfDrafts`,
+  `{ drafts: [{ id, title, updatedAt, bodyBytes }], limit, used }`, newest
+  first), `POST` (`postSelfDrafts`, `201` with the draft and a `Location`,
+  `Idempotency-Key`), `GET /v2/self/drafts/{draftId}`
+  (`getSelfDraftsByDraftId`), `PUT /v2/self/drafts/{draftId}`
+  (`putSelfDraftsByDraftId`, body `{ title, body, expectedUpdatedAt }`,
+  `Idempotency-Key`) and `DELETE /v2/self/drafts/{draftId}`
+  (`deleteSelfDraftsByDraftId`, always `204`, also for an unknown, deleted or
+  another person's id). A draft is text only, readable and writable only by its
+  person and never public. An id that is unknown or another person's is
+  `404 RESOURCE_NOT_FOUND` on read and write, never revealing which.
+- Schemas `PersonalDraft`, `PersonalDraftSummary`, `PersonalDraftTitle` (the
+  post title limits, 1 to 200 characters of plain text) and `PersonalDraftBody`
+  (Markdown, at most 1048576 characters, the text limit of a post), and the
+  request and response schemas of the five operations.
+- Problem codes `PERSONAL_DRAFT_LIMIT_REACHED` (409, the person already keeps
+  the limit), `PERSONAL_DRAFTS_CLOSED` (409, the person has a GitHub account
+  connected: their writing belongs in their blog) and `STALE_PERSONAL_DRAFT`
+  (409, `expectedUpdatedAt` does not match, for example two tabs).
+  `POST /v2/self/drafts` also declares `503 CAPABILITY_UNAVAILABLE` (switched
+  off on this server) and `422 VALIDATION_FAILED`; a `body` that contains a
+  `data:` address is the field error `PICTURES_NOT_ALLOWED` at `/body`.
+- `POST /v2/organizations` (`postOrganizations`) declares
+  `409 GITHUB_CONNECTION_REQUIRED`: the person has no GitHub account connected.
+  A blog, and any paid plan, needs one; a person who signed in with Google keeps
+  personal drafts until they connect GitHub.
+- The optional boolean `githubConnected` on `PrincipalSummary` (the session
+  read): true when the person has a GitHub sign-in connected. Absent on servers
+  that do not report it.
+- Regenerated the OpenAPI bundle, the HTTP catalog, the schema inventory, the
+  licence inventory and the SBOM.
+
 ## [3.72.0] - 2026-12-23
 
 The appearance contract takes one optional key, in the file and in the API.
@@ -5299,7 +5340,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.72.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.73.0...HEAD
+[3.73.0]: https://github.com/rathnasgala2/schema/compare/v3.72.0...v3.73.0
 [3.72.0]: https://github.com/rathnasgala2/schema/compare/v3.71.0...v3.72.0
 [3.71.0]: https://github.com/rathnasgala2/schema/compare/v3.70.0...v3.71.0
 [3.70.0]: https://github.com/rathnasgala2/schema/compare/v3.69.0...v3.70.0

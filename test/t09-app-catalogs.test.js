@@ -490,6 +490,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'deletePublicPublicationsByPublicationIdAuthorsByAuthorIdFollow',
     'deletePublicPublicationsByPublicationIdContentsByContentIdReactionsByReactionKey',
     'deleteReaderTokensCurrent',
+    // 3.73.0: personal drafts wait for the App's screens.
+    'deleteSelfDraftsByDraftId',
     // 3.70.0: the Google callback is a browser redirect, never a screen call;
     // the held-site and operator operations wait for the App's screens.
     'getCallbacksGoogleSignIn',
@@ -528,6 +530,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getPublicPublicationsByPublicationIdContentsByContentIdPolls',
     'getPublicPublicationsByPublicationIdInteractionCounts',
     'getPublicSharing',
+    'getSelfDrafts',
+    'getSelfDraftsByDraftId',
     'getSelfExportsByExportId',
     'getSelfExportsByExportIdArchive',
     'postAuthenticationPasskeyAssertionOptions',
@@ -571,6 +575,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postReaderSignals',
     'postReaderTokens',
     'postSelfAffiliateReferral',
+    'postSelfDrafts',
     'postSelfIdentityLinks',
     'postSessionReauthentication',
     'postWorkloadsDeploymentReceipts',
@@ -590,5 +595,6 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'putPublicPublicationsByPublicationIdAuthorsByAuthorIdFollow',
     'putPublicPublicationsByPublicationIdContentsByContentIdPollsByPollIdVote',
     'putPublicPublicationsByPublicationIdContentsByContentIdReactionsByReactionKey',
+    'putSelfDraftsByDraftId',
   ]);
 });

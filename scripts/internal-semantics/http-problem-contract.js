@@ -131,6 +131,11 @@ export const HTTP_PROBLEM_EXAMPLE_RULES =
       FOLLOWS_DISABLED: { statuses: [409], retryable: false },
       NEWSLETTER_FULL: { statuses: [409], retryable: false },
       NEWSLETTER_UNAVAILABLE: { statuses: [409], retryable: false },
+      // SCHEMA-3.73.0: personal drafts.
+      PERSONAL_DRAFT_LIMIT_REACHED: { statuses: [409], retryable: false },
+      PERSONAL_DRAFTS_CLOSED: { statuses: [409], retryable: false },
+      GITHUB_CONNECTION_REQUIRED: { statuses: [409], retryable: false },
+      STALE_PERSONAL_DRAFT: { statuses: [409], retryable: false },
       // SCHEMA-3.52.0: affiliate partners.
       AFFILIATE_CODE_TAKEN: { statuses: [409], retryable: false },
       // SCHEMA-3.41.0: operator plan grants.
