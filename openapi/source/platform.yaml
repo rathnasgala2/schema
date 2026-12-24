@@ -5778,6 +5778,397 @@ paths:
         - NONE
       x-gala-success-category: update
       x-gala-tenant-scope: NONE
+  /v2/platform/content-checks:
+    get:
+      description: |
+        Operators only, with recent authentication. Lists the queue of content checks, newest first, filtered by `status` (default `FLAGGED`), with the usual cursor paging. Each row carries the checked text, so the operator can judge it. `counts` states how many checks are `pending` and `flagged` now, the instant the oldest pending check was created (`oldestPendingAt`, null when none is pending) and the instant of the latest verdict (`lastVerdictAt`, null when no verdict was recorded).
+      operationId: getPlatformContentChecks
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - description: Only checks in this status. Default `FLAGGED`.
+          example: FLAGGED
+          in: query
+          name: status
+          required: false
+          schema:
+            $ref: '#/components/schemas/ContentCheckStatus'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    counts:
+                      flagged: 1
+                      lastVerdictAt: 2026-10-10T11:00:00.000Z
+                      oldestPendingAt: null
+                      pending: 0
+                    hasMore: false
+                    items:
+                      - checkId: 018f0000-0000-7000-8000-000000000005
+                        createdAt: 2026-10-10T10:30:00.000Z
+                        decidedAt: 2026-10-10T11:00:00.000Z
+                        kind: COMMENT
+                        labels:
+                          - harassment
+                        model: classifier-1
+                        organization:
+                          name: Example Organization
+                          organizationId: 018f0000-0000-7000-8000-000000000001
+                        publication:
+                          name: Example Blog
+                          publicationId: 018f0000-0000-7000-8000-000000000002
+                        status: FLAGGED
+                        text: Example text under review.
+                    nextCursor: null
+              schema:
+                $ref: '#/components/schemas/GetPlatformContentChecksResponse'
+          description: list content checks succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+      security:
+        - browserSession: []
+      summary: list content checks
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.contentchecks.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: list content checks
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/platform/content-checks/claims:
+    post:
+      description: |
+        Called by the classifier machine with an operator API key that holds the scope `moderation:check`; a browser session is refused. Leases up to `limit` (1 to 20) pending checks to the caller and returns each one's id, kind and text. `leaseSeconds` is how long the caller holds them: after that a check that has no verdict returns to the queue and can be claimed again. An empty `items` list is a normal answer. A key with the scope `moderation:check` may call this operation and `postPlatformContentChecksByCheckIdVerdict`, and no other.
+      operationId: postPlatformContentChecksClaims
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  limit: 10
+            schema:
+              $ref: '#/components/schemas/PostPlatformContentChecksClaimsRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    items:
+                      - checkId: 018f0000-0000-7000-8000-000000000005
+                        kind: COMMENT
+                        text: Example text to check.
+                    leaseSeconds: 300
+              schema:
+                $ref: '#/components/schemas/PostPlatformContentChecksClaimsResponse'
+          description: claim content checks succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/RequestInvalid'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+        '409':
+          $ref: '#/components/responses/CommandReplayConflict'
+      security:
+        - adminApiKey: []
+      summary: claim content checks
+      tags:
+        - platform
+      x-gala-api-key-scope: moderation:check
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.contentchecks.classify
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: claim content checks
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - COMMAND_REPLAY_CONFLICT
+        - REAUTH_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: NONE
+  /v2/platform/content-checks/{checkId}/verdict:
+    post:
+      description: |
+        Called by the classifier machine with an operator API key that holds the scope `moderation:check`; a browser session is refused. Records the classifier's verdict on one content check that is leased to a claim: `CLEAR` lets the text be shown or sent, `FLAGGED` holds it for an operator. `labels` (0 to 20, each 1 to 64 characters) name what the classifier found and `model` names the classifier. `404 RESOURCE_NOT_FOUND` for an unknown check. `409 STALE_CONTENT_CHECK` when the check is no longer leased to a claim or is already decided. A key with the scope `moderation:check` may call this operation and `postPlatformContentChecksClaims`, and no other.
+      operationId: postPlatformContentChecksByCheckIdVerdict
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: checkId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  labels: []
+                  model: classifier-1
+                  outcome: CLEAR
+            schema:
+              $ref: '#/components/schemas/PostPlatformContentChecksByCheckIdVerdictRequest'
+        required: true
+      responses:
+        '204':
+          description: record content check verdict succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/RequestInvalid'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                STALE_CONTENT_CHECK:
+                  summary: STALE_CONTENT_CHECK
+                  value:
+                    code: STALE_CONTENT_CHECK
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: STALE_CONTENT_CHECK
+                    type: urn:gala:problem:stale-content-check
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: COMMAND_REPLAY_CONFLICT, STALE_CONTENT_CHECK
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - STALE_CONTENT_CHECK
+      security:
+        - adminApiKey: []
+      summary: record content check verdict
+      tags:
+        - platform
+      x-gala-api-key-scope: moderation:check
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.contentchecks.classify
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: record content check verdict
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - COMMAND_REPLAY_CONFLICT
+        - REAUTH_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - STALE_CONTENT_CHECK
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: delete
+      x-gala-tenant-scope: NONE
+  /v2/platform/content-checks/{checkId}/decision:
+    post:
+      description: |
+        Operators only, with recent authentication and a browser session; API keys are refused. Records the operator's decision on one content check: `RELEASE` lets the text be shown or sent, `REMOVE` keeps it away for good. `note` is optional (at most 1000 characters). `404 RESOURCE_NOT_FOUND` for an unknown check. `409 STALE_CONTENT_CHECK` when the check is neither `FLAGGED` nor `PENDING`. `Idempotency-Key` is the command identity.
+      operationId: postPlatformContentChecksByCheckIdDecision
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: checkId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/XCsrfToken'
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  decision: RELEASE
+                  note: Reads fine in context.
+            schema:
+              $ref: '#/components/schemas/PostPlatformContentChecksByCheckIdDecisionRequest'
+        required: true
+      responses:
+        '204':
+          description: decide content check succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/RequestInvalid'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                STALE_CONTENT_CHECK:
+                  summary: STALE_CONTENT_CHECK
+                  value:
+                    code: STALE_CONTENT_CHECK
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: STALE_CONTENT_CHECK
+                    type: urn:gala:problem:stale-content-check
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: COMMAND_REPLAY_CONFLICT, STALE_CONTENT_CHECK
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - STALE_CONTENT_CHECK
+      security:
+        - browserSession: []
+      summary: decide content check
+      tags:
+        - platform
+      x-gala-action-grant: none
+      x-gala-assurance-class: RECENT_AUTHENTICATION
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.contentchecks.manage
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: decide content check
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - COMMAND_REPLAY_CONFLICT
+        - REAUTH_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - STALE_CONTENT_CHECK
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: delete
+      x-gala-tenant-scope: NONE
   /v2/platform/demo-sites:
     post:
       description: |

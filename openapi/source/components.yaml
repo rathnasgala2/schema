@@ -11904,9 +11904,13 @@ components:
             True while no appeal was made against the current removal or hold.
           type: boolean
         state:
+          description:
+            'SCHEMA-3.74.0: `PENDING_CHECK` means waiting for the automatic
+            check; hidden from everyone else.'
           enum:
             - REMOVED
             - HELD
+            - PENDING_CHECK
           type: string
       required:
         - state
@@ -18239,7 +18243,264 @@ components:
         - demo:setup
         - content:write
         - publish
+        - moderation:check
       type: string
+    ContentCheckKind:
+      description: What a content check was made for.
+      enum:
+        - COMMENT
+        - NEWSLETTER_ISSUE
+        - NEWSLETTER_WELCOME
+        - NEWSLETTER_SEQUENCE_STEP
+        - NEWSLETTER_REWARD
+        - SITE_TITLE
+        - CONTACT_MESSAGE
+        - POST_ANNOUNCEMENT
+        - SITE_POST
+        - ADDRESS_LABEL
+        - CONNECTOR_CLIENT_NAME
+        - FEED_ITEM
+        - VIDEO_SCRIPT
+        - DEMO_SITE
+      type: string
+    ContentCheckStatus:
+      description: Where a content check stands.
+      enum:
+        - PENDING
+        - FLAGGED
+        - CLEAR
+        - RELEASED
+        - REMOVED
+      type: string
+    ContentCheckText:
+      description: The customer-written text that is checked.
+      maxLength: 200000
+      type: string
+    ContentCheckClaim:
+      additionalProperties: false
+      properties:
+        checkId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        kind:
+          $ref: '#/components/schemas/ContentCheckKind'
+        text:
+          $ref: '#/components/schemas/ContentCheckText'
+      required:
+        - checkId
+        - kind
+        - text
+      type: object
+    ContentCheckLabels:
+      description: What the classifier found; empty when it found nothing.
+      items:
+        maxLength: 64
+        minLength: 1
+        type: string
+      maxItems: 20
+      type: array
+    ContentCheckOrganization:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 200
+          type: string
+        organizationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+      required:
+        - organizationId
+        - name
+      type: object
+    ContentCheckPublication:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 200
+          type: string
+        publicationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+      required:
+        - publicationId
+        - name
+      type: object
+    ContentCheckSummary:
+      additionalProperties: false
+      properties:
+        checkId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        createdAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        decidedAt:
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
+        kind:
+          $ref: '#/components/schemas/ContentCheckKind'
+        labels:
+          $ref: '#/components/schemas/ContentCheckLabels'
+        model:
+          maxLength: 120
+          minLength: 1
+          type:
+            - string
+            - 'null'
+        organization:
+          oneOf:
+            - $ref: '#/components/schemas/ContentCheckOrganization'
+            - type: 'null'
+        publication:
+          oneOf:
+            - $ref: '#/components/schemas/ContentCheckPublication'
+            - type: 'null'
+        status:
+          $ref: '#/components/schemas/ContentCheckStatus'
+        text:
+          $ref: '#/components/schemas/ContentCheckText'
+      required:
+        - checkId
+        - kind
+        - status
+        - text
+        - labels
+        - model
+        - organization
+        - publication
+        - createdAt
+        - decidedAt
+      type: object
+    ContentCheckCounts:
+      additionalProperties: false
+      properties:
+        flagged:
+          format: int64
+          minimum: 0
+          type: integer
+        lastVerdictAt:
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
+        oldestPendingAt:
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
+        pending:
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - pending
+        - flagged
+        - oldestPendingAt
+        - lastVerdictAt
+      type: object
+    GetPlatformContentChecksResponse:
+      additionalProperties: false
+      allOf:
+        - else:
+            properties:
+              nextCursor:
+                type: 'null'
+          if:
+            properties:
+              hasMore:
+                const: true
+            required:
+              - hasMore
+          then:
+            properties:
+              nextCursor:
+                type: string
+            required:
+              - nextCursor
+      properties:
+        counts:
+          $ref: '#/components/schemas/ContentCheckCounts'
+        hasMore:
+          type: boolean
+        items:
+          items:
+            $ref: '#/components/schemas/ContentCheckSummary'
+          maxItems: 100
+          type: array
+        nextCursor:
+          description:
+            Opaque cursor for the next page. Present and non-null exactly when
+            `hasMore` is true; absent or null when `hasMore` is false.
+          maxLength: 2048
+          minLength: 1
+          type:
+            - string
+            - 'null'
+      required:
+        - items
+        - hasMore
+        - counts
+      type: object
+    PostPlatformContentChecksClaimsRequest:
+      additionalProperties: false
+      properties:
+        limit:
+          maximum: 20
+          minimum: 1
+          type: integer
+      required:
+        - limit
+      type: object
+    PostPlatformContentChecksClaimsResponse:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ContentCheckClaim'
+          maxItems: 20
+          type: array
+        leaseSeconds:
+          minimum: 1
+          type: integer
+      required:
+        - items
+        - leaseSeconds
+      type: object
+    PostPlatformContentChecksByCheckIdVerdictRequest:
+      additionalProperties: false
+      properties:
+        labels:
+          $ref: '#/components/schemas/ContentCheckLabels'
+        model:
+          maxLength: 120
+          minLength: 1
+          type: string
+        outcome:
+          enum:
+            - CLEAR
+            - FLAGGED
+          type: string
+      required:
+        - outcome
+        - labels
+        - model
+      type: object
+    PostPlatformContentChecksByCheckIdDecisionRequest:
+      additionalProperties: false
+      properties:
+        decision:
+          enum:
+            - RELEASE
+            - REMOVE
+          type: string
+        note:
+          maxLength: 1000
+          type: string
+      required:
+        - decision
+      type: object
     PlatformSetting:
       additionalProperties: false
       description:

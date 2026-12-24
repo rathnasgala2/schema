@@ -518,6 +518,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getPlatformAssistanceRequests',
     'getPlatformAttention',
     'getPlatformBillingUnlinkedSubscriptions',
+    // 3.74.0: content checks wait for the App's screens.
+    'getPlatformContentChecks',
     'getPlatformDemoSitesByPublicationId',
     'getPlatformDemoSitesPreflight',
     'getPlatformHeldSites',
@@ -560,6 +562,9 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdRepositoryChangesPlan',
     'postOrganizationsByOrganizationIdPublicationsByPublicationIdSiteProfileFromWebsite',
     'postPlatformAssistanceRequestsByRequestIdClose',
+    'postPlatformContentChecksByCheckIdDecision',
+    'postPlatformContentChecksByCheckIdVerdict',
+    'postPlatformContentChecksClaims',
     'postPlatformDemoSites',
     'postPlatformHeldSitesByPublicationIdTakeDown',
     'postPlatformOauthClients',

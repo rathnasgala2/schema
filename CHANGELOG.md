@@ -8,6 +8,39 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.74.0] - 2026-12-24
+
+Content checks: customer-written text waits in a queue until an outside
+classifier clears it, before it is shown or emailed. Additive: no existing
+operation, field, enum value or requirement changes meaning.
+
+### Added
+
+- Four operations on `/v2/platform/content-checks` (tag `platform`):
+  `getPlatformContentChecks` (`GET`, query `status`, default `FLAGGED`, cursor
+  paging, `counts` with `pending`, `flagged`, `oldestPendingAt` and
+  `lastVerdictAt`; capability `platform.contentchecks.view`),
+  `postPlatformContentChecksClaims` (`POST .../claims`, `{ limit }` 1 to 20,
+  `{ items, leaseSeconds }`, an empty list is a normal answer),
+  `postPlatformContentChecksByCheckIdVerdict` (`POST .../{checkId}/verdict`,
+  `{ outcome, labels, model }`, `204`, `404`, `409 STALE_CONTENT_CHECK`) and
+  `postPlatformContentChecksByCheckIdDecision` (`POST .../{checkId}/decision`,
+  `{ decision, note? }`, `204`, `404`, `409 STALE_CONTENT_CHECK`; capability
+  `platform.contentchecks.manage`).
+- The API key scope `moderation:check` in `PlatformApiKeyScope`. A key with it
+  may call `postPlatformContentChecksClaims` and
+  `postPlatformContentChecksByCheckIdVerdict` (capability
+  `platform.contentchecks.classify`), and no other operation.
+- Schemas `ContentCheckKind` (14 values), `ContentCheckStatus` (`PENDING`,
+  `FLAGGED`, `CLEAR`, `RELEASED`, `REMOVED`), `ContentCheckClaim`,
+  `ContentCheckSummary`, `ContentCheckCounts` and the request and response
+  schemas of the four operations.
+- Problem code `STALE_CONTENT_CHECK` (409).
+- The value `PENDING_CHECK` in `CommentOwnState.state`: the reader's own comment
+  waits for the automatic check and is hidden from everyone else.
+- Regenerated the OpenAPI bundle, the HTTP catalog, the schema inventory, the
+  licence inventory and the SBOM.
+
 ## [3.73.0] - 2026-12-23
 
 Personal drafts: a person who signed in with Google and has not connected GitHub
@@ -5340,7 +5373,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.73.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.74.0...HEAD
+[3.74.0]: https://github.com/rathnasgala2/schema/compare/v3.73.0...v3.74.0
 [3.73.0]: https://github.com/rathnasgala2/schema/compare/v3.72.0...v3.73.0
 [3.72.0]: https://github.com/rathnasgala2/schema/compare/v3.71.0...v3.72.0
 [3.71.0]: https://github.com/rathnasgala2/schema/compare/v3.70.0...v3.71.0

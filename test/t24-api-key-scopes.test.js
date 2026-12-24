@@ -41,6 +41,8 @@ const EXPECTED = Object.freeze({
   [`post${P}ChangesPublish`]: 'publish',
   [`post${P}ContentChangesPlan`]: 'content:write',
   [`post${P}RepositoryChangesByChangeIdConfirm`]: 'content:write',
+  postPlatformContentChecksByCheckIdVerdict: 'moderation:check',
+  postPlatformContentChecksClaims: 'moderation:check',
   postPlatformDemoSites: 'demo:setup',
   [`put${P}AdsSettings`]: 'content:write',
   [`put${P}AnalyticsSettings`]: 'content:write',
@@ -77,7 +79,7 @@ function keyOperation(overrides) {
 test('the scope vocabulary is closed', () => {
   assert.deepEqual(
     [...API_KEY_SCOPES],
-    ['read', 'demo:setup', 'content:write', 'publish'],
+    ['read', 'demo:setup', 'content:write', 'publish', 'moderation:check'],
   );
 });
 

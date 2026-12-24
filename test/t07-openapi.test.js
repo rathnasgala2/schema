@@ -818,7 +818,8 @@ test('every collection rejects a cursor that contradicts hasMore', async () => {
   // SCHEMA-3.48.0 adds the operator interview list (29); 3.49.0 removes the two Prism lists (27).
   // SCHEMA-3.54.0 adds the unlinked paid subscriptions list (28).
   // SCHEMA-3.70.0 adds the operator held sites list (29).
-  assert.equal(collections.length, 29);
+  // SCHEMA-3.74.0 adds the content checks list (30).
+  assert.equal(collections.length, 30);
   for (const [name, schema] of collections) {
     assert.deepEqual(
       [...schema.properties.nextCursor.type].sort(),

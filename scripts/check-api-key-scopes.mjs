@@ -131,7 +131,11 @@ export function findApiKeyScopeViolations(operations) {
     }
     if (
       operation.tags.includes('platform') &&
-      !operation.path.startsWith('/v2/platform/demo-sites')
+      !operation.path.startsWith('/v2/platform/demo-sites') &&
+      // SCHEMA-3.74.0: the classifier claims checks and records verdicts.
+      !/^\/v2\/platform\/content-checks\/(?:claims|\{checkId\}\/verdict)$/u.test(
+        operation.path,
+      )
     ) {
       violations.push(`${identity}: platform configuration is key-callable`);
     }

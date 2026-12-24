@@ -130,6 +130,8 @@ export const API_KEY_SCOPES = Object.freeze([
   'demo:setup',
   'content:write',
   'publish',
+  // SCHEMA-3.74.0: the classifier machine's two content-check operations.
+  'moderation:check',
 ]);
 // Mechanical shape every capability key in this repository follows: two to four
 // lowercase dot-separated segments, no digits, no hyphens.

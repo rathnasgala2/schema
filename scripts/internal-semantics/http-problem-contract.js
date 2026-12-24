@@ -131,6 +131,8 @@ export const HTTP_PROBLEM_EXAMPLE_RULES =
       FOLLOWS_DISABLED: { statuses: [409], retryable: false },
       NEWSLETTER_FULL: { statuses: [409], retryable: false },
       NEWSLETTER_UNAVAILABLE: { statuses: [409], retryable: false },
+      // SCHEMA-3.74.0: content checks.
+      STALE_CONTENT_CHECK: { statuses: [409], retryable: false },
       // SCHEMA-3.73.0: personal drafts.
       PERSONAL_DRAFT_LIMIT_REACHED: { statuses: [409], retryable: false },
       PERSONAL_DRAFTS_CLOSED: { statuses: [409], retryable: false },
