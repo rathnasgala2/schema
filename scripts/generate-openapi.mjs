@@ -867,6 +867,9 @@ function validateContractClosure(records, components) {
         // SCHEMA-3.70.0: the held repository is created on GitHub, so an
         // unreachable GitHub is a 503.
         'postOrganizationsByOrganizationIdPublicationsByPublicationIdHeldRepository',
+        // SCHEMA-3.77.0: a site key reads posts from GitHub and writes them.
+        'getSitePosts',
+        'postSitePosts',
       ].includes(operation.operationId) !==
       reachable.has('DEPENDENCY_UNAVAILABLE')
     ) {

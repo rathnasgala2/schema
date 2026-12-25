@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0.0",
   "sourceDesignRevision": "a53052955ceb6c1aa10c886289dc832eedfe6de0a00004df07d353ac19c4403a",
-  "openApiDigest": "sha256:c03b3e6dc33062b384ef5dd7ac9c06358654563294337b7ea0990e6420cb1bb5",
+  "openApiDigest": "sha256:b43f1d614ab4cb73c40c199c5796b5e40a4da853e2b50a74ae7d97411bb36e4b",
   "operations": [
     {
       "operationId": "getInternalHealth",
@@ -1044,6 +1044,45 @@
       "actionGrant": "none",
       "apiKeyScope": "content:write",
       "sourceFragment": "interaction-settings"
+    },
+    {
+      "operationId": "getOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeys",
+      "method": "GET",
+      "path": "/v2/organizations/{organizationId}/publications/{publicationId}/api-keys",
+      "purpose": "list a site's API keys",
+      "capabilityKey": "publication.settings.manage",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "organizations"
+    },
+    {
+      "operationId": "postOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeys",
+      "method": "POST",
+      "path": "/v2/organizations/{organizationId}/publications/{publicationId}/api-keys",
+      "purpose": "create a site's API key",
+      "capabilityKey": "publication.settings.manage",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "RECENT_AUTHENTICATION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "organizations"
+    },
+    {
+      "operationId": "postOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeysByApiKeyIdRevoke",
+      "method": "POST",
+      "path": "/v2/organizations/{organizationId}/publications/{publicationId}/api-keys/{apiKeyId}:revoke",
+      "purpose": "revoke a site's API key",
+      "capabilityKey": "publication.settings.manage",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "RECENT_AUTHENTICATION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "organizations"
     },
     {
       "operationId": "getOrganizationsByOrganizationIdPublicationsByPublicationIdAppearance",
@@ -5429,6 +5468,60 @@
       "sourceFragment": "session"
     },
     {
+      "operationId": "getSite",
+      "method": "GET",
+      "path": "/v2/site",
+      "purpose": "read the key's site",
+      "capabilityKey": "publication.view",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "site"
+    },
+    {
+      "operationId": "getSitePosts",
+      "method": "GET",
+      "path": "/v2/site/posts",
+      "purpose": "list the posts of the key's site",
+      "capabilityKey": "publication.view",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "site"
+    },
+    {
+      "operationId": "postSitePosts",
+      "method": "POST",
+      "path": "/v2/site/posts",
+      "purpose": "save a post on the key's site",
+      "capabilityKey": "publication.source.write",
+      "conditionalCapabilityKeys": [
+        "publication.publish"
+      ],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "site"
+    },
+    {
+      "operationId": "getSitePublishesByPublishId",
+      "method": "GET",
+      "path": "/v2/site/publishes/{publishId}",
+      "purpose": "check a publish of the key's site",
+      "capabilityKey": "publication.view",
+      "conditionalCapabilityKeys": [],
+      "activationGate": "MVP",
+      "assuranceClass": "SESSION",
+      "actionGrant": "none",
+      "apiKeyScope": null,
+      "sourceFragment": "site"
+    },
+    {
       "operationId": "postWorkloadsDeploymentReceipts",
       "method": "POST",
       "path": "/v2/workloads/deployment-receipts",
@@ -5507,5 +5600,5 @@
       "sourceFragment": "workloads"
     }
   ],
-  "digest": "sha256:f16092ade3e5d316034187fa9e3ab5de0122dcd670e8c1d45d461471d3544566"
+  "digest": "sha256:51fa824567c84d94bf1c46282dec5e7b4f9e92160b8b304c9017ba1099fdaa45"
 }

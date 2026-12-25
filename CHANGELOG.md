@@ -8,6 +8,40 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.77.0] - 2026-12-25
+
+Site API keys: a signed-in person makes a key for one site, and a script uses it
+to read that site, save posts and publish. Additive: no existing operation,
+field, enum value or requirement changes meaning.
+
+### Added
+
+- Three operations on
+  `/v2/organizations/{organizationId}/publications/{publicationId}/api-keys`
+  (tag `organizations`, capability `publication.settings.manage`, browser
+  session only): `GET` lists the keys, `POST` creates one and returns its
+  `secret` once (recent authentication, `409 PLAN_REQUIRED` on the Free plan)
+  and `POST .../{apiKeyId}:revoke` revokes one (recent authentication).
+- Four operations for the key holder (tag `site`): `getSite` (`GET /v2/site`),
+  `getSitePosts` and `postSitePosts` (`GET` and `POST /v2/site/posts`) and
+  `getSitePublishesByPublishId` (`GET /v2/site/publishes/{publishId}`).
+- Security scheme `siteApiKey` (`Authorization: Bearer gsk_...`). Only the four
+  `/v2/site` operations declare it, and they accept nothing else.
+- Parameter `OptionalIdempotencyKey`, and the replay identity
+  `idempotency-key-or-body` of `postSitePosts`.
+- Schemas `SiteApiKey`, `SiteApiKeyAccess`, `SiteApiKeyState` (`ACTIVE`,
+  `EXPIRED`, `REVOKED`, `STOPPED`), `SitePost`, `SitePostStatus` and the request
+  and response schemas of the seven operations.
+- A listed or newly created key carries `state` and `createdByName` (the display
+  name of the person who made it, or null).
+
+### Changed
+
+- `api-key-scopes:check` refuses an operator key scope on the site key
+  management operations.
+- Regenerated the OpenAPI bundle, the HTTP catalog, the App catalogs, the schema
+  inventory, the licence inventory and the SBOM.
+
 ## [3.76.0] - 2026-12-24
 
 One caller-scoped read for the site moves into every organization the caller
@@ -5424,7 +5458,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.75.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.77.0...HEAD
+[3.77.0]: https://github.com/rathnasgala2/schema/compare/v3.76.0...v3.77.0
 [3.76.0]: https://github.com/rathnasgala2/schema/compare/v3.75.0...v3.76.0
 [3.75.0]: https://github.com/rathnasgala2/schema/compare/v3.74.0...v3.75.0
 [3.74.0]: https://github.com/rathnasgala2/schema/compare/v3.73.0...v3.74.0

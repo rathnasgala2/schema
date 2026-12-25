@@ -997,7 +997,7 @@ test('path and query validation always maps to 400 VALIDATION_FAILED', async () 
   }
 });
 
-test('capability annotations are closed and only the eight documented conjunctions exist', async () => {
+test('capability annotations are closed and only the nine documented conjunctions exist', async () => {
   const { bundle, catalog } = await readProjections();
   const conditionalRows = catalog.operations.filter(
     ({ conditionalCapabilityKeys }) => conditionalCapabilityKeys.length > 0,
@@ -1044,6 +1044,11 @@ test('capability annotations are closed and only the eight documented conjunctio
       {
         path: '/v2/organizations/{organizationId}/publications/{publicationId}/reviews/events',
         conditionalCapabilityKeys: ['publication.view'],
+      },
+      // SCHEMA-3.77.0: a site key saving with `publish` also needs publish.
+      {
+        path: '/v2/site/posts',
+        conditionalCapabilityKeys: ['publication.publish'],
       },
     ],
   );

@@ -32,6 +32,11 @@ const HUMAN_ONLY_PATH_RULES = /** @type {ReadonlyArray<[string, RegExp]>} */ ([
   ['export', /\/exports?(?:[/:]|$)/u],
   ['closure', /\/closure(?:[/:]|$)/u],
   ['API key management', /^\/v2\/platform\/api-keys(?:[/:]|$)/u],
+  // SCHEMA-3.77.0: a site's own keys are managed by a signed-in person only.
+  [
+    'API key management',
+    /\/publications\/\{publicationId\}\/api-keys(?:[/:]|$)/u,
+  ],
   ['claims', /^\/v2\/claims(?:[/:]|$)|^\/v2\/callbacks\/google\/claim$/u],
   ['handover', /\/handover(?:-claims)?(?:[/:]|$)/u],
   // SCHEMA-3.68.0: the organization's model key is a secret a session writes.

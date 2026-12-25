@@ -539,6 +539,10 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getSelfDraftsByDraftId',
     'getSelfExportsByExportId',
     'getSelfExportsByExportIdArchive',
+    // 3.77.0: a site key's holder calls these, never a screen.
+    'getSite',
+    'getSitePosts',
+    'getSitePublishesByPublishId',
     'postAuthenticationPasskeyAssertionOptions',
     'postAuthenticationPasskeyAssertions',
     'postCallbacksBrevo',
@@ -586,6 +590,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postSelfDrafts',
     'postSelfIdentityLinks',
     'postSessionReauthentication',
+    'postSitePosts',
     'postWorkloadsDeploymentReceipts',
     'postWorkloadsGithubReceiptExchanges',
     'postWorkloadsVideoRendersByVideoIdComplete',

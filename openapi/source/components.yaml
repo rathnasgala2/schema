@@ -165,6 +165,15 @@ components:
         maxLength: 512
         minLength: 32
         type: string
+    OptionalIdempotencyKey:
+      description: Optional. Send the same value to repeat a request safely.
+      example: 018f0000-0000-7000-8000-000000000001
+      in: header
+      name: Idempotency-Key
+      required: false
+      schema:
+        format: uuid
+        type: string
   responses:
     RequestTooLarge:
       content:
@@ -25660,6 +25669,362 @@ components:
         - refresh_token
         - scope
       type: object
+    SiteApiKeyAccess:
+      description:
+        What a site API key may do. `DRAFT` reads the site and saves drafts.
+        `PUBLISH` also publishes.
+      enum:
+        - DRAFT
+        - PUBLISH
+      type: string
+    SiteApiKeyState:
+      description:
+        'Whether the key works. `STOPPED` means a security change on the account
+        of the person who made it, or that person losing access to the site,
+        ended it: make a new key.'
+      enum:
+        - ACTIVE
+        - EXPIRED
+        - REVOKED
+        - STOPPED
+      type: string
+    SiteApiKey:
+      additionalProperties: false
+      properties:
+        apiKeyId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        prefix:
+          maxLength: 8
+          minLength: 8
+          type: string
+          description: The public part of the key. Use it to tell keys apart.
+          pattern: ^[0-9A-HJKMNP-TV-Z]{8}$
+        access:
+          $ref: '#/components/schemas/SiteApiKeyAccess'
+        createdAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        createdBy:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        expiresAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        lastUsedAt:
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
+        revokedAt:
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
+        state:
+          $ref: '#/components/schemas/SiteApiKeyState'
+        createdByName:
+          description:
+            The display name of the person who made the key. Null when none is
+            known.
+          maxLength: 255
+          type:
+            - string
+            - 'null'
+      required:
+        - apiKeyId
+        - name
+        - prefix
+        - access
+        - createdAt
+        - createdBy
+        - expiresAt
+        - lastUsedAt
+        - revokedAt
+        - state
+        - createdByName
+      type: object
+    GetOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeysResponse:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/SiteApiKey'
+          maxItems: 500
+          type: array
+      required:
+        - items
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeysResponse:
+      additionalProperties: false
+      properties:
+        apiKeyId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        prefix:
+          maxLength: 8
+          minLength: 8
+          type: string
+          description: The public part of the key. Use it to tell keys apart.
+          pattern: ^[0-9A-HJKMNP-TV-Z]{8}$
+        access:
+          $ref: '#/components/schemas/SiteApiKeyAccess'
+        createdAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        createdBy:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        expiresAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        lastUsedAt:
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
+        revokedAt:
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
+        secret:
+          maxLength: 56
+          minLength: 56
+          type: string
+          description: The whole key. It appears only in this response.
+          pattern: ^gsk_[0-9A-HJKMNP-TV-Z]{8}_[A-Za-z0-9_-]{43}$
+        state:
+          $ref: '#/components/schemas/SiteApiKeyState'
+        createdByName:
+          description:
+            The display name of the person who made the key. Null when none is
+            known.
+          maxLength: 255
+          type:
+            - string
+            - 'null'
+      required:
+        - apiKeyId
+        - name
+        - prefix
+        - access
+        - createdAt
+        - createdBy
+        - expiresAt
+        - lastUsedAt
+        - revokedAt
+        - secret
+        - state
+        - createdByName
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeysRequest:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        access:
+          $ref: '#/components/schemas/SiteApiKeyAccess'
+        expiresInDays:
+          default: 365
+          description: Days until the key expires.
+          maximum: 365
+          minimum: 1
+          type: integer
+      required:
+        - name
+        - access
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeysByApiKeyIdRevokeResponse:
+      allOf:
+        - $ref: '#/components/schemas/SiteApiKey'
+    SitePostStatus:
+      enum:
+        - DRAFT
+        - PUBLISHED
+        - UNLISTED
+        - ARCHIVED
+        - UNREADABLE
+      type: string
+    SitePost:
+      additionalProperties: false
+      properties:
+        path:
+          maxLength: 512
+          minLength: 1
+          type: string
+        title:
+          maxLength: 1000
+          minLength: 0
+          type: string
+        status:
+          $ref: '#/components/schemas/SitePostStatus'
+        publishAfter:
+          oneOf:
+            - format: date
+              type: string
+            - type: 'null'
+        updatedAt:
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
+      required:
+        - path
+        - title
+        - status
+        - publishAfter
+        - updatedAt
+      type: object
+    GetSiteResponse:
+      additionalProperties: false
+      properties:
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+        address:
+          oneOf:
+            - format: uri
+              maxLength: 2048
+              type: string
+            - type: 'null'
+        access:
+          $ref: '#/components/schemas/SiteApiKeyAccess'
+        schedulingEnabled:
+          type: boolean
+        keyExpiresAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+      required:
+        - title
+        - address
+        - access
+        - schedulingEnabled
+        - keyExpiresAt
+      type: object
+    GetSitePostsResponse:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/SitePost'
+          maxItems: 100
+          type: array
+        nextCursor:
+          oneOf:
+            - maxLength: 2048
+              minLength: 1
+              type: string
+            - type: 'null'
+      required:
+        - items
+        - nextCursor
+      type: object
+    PostSitePostsResponse:
+      additionalProperties: false
+      properties:
+        changeId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        path:
+          maxLength: 512
+          minLength: 1
+          type: string
+          pattern: ^content/.+\.md$
+        status:
+          enum:
+            - DRAFT
+            - PUBLISHING
+          type: string
+        editorUrl:
+          format: uri
+          maxLength: 2048
+          type: string
+        publishId:
+          oneOf:
+            - format: uuid
+              pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+              type: string
+            - type: 'null'
+      required:
+        - changeId
+        - path
+        - status
+        - editorUrl
+        - publishId
+      type: object
+    PostSitePostsRequest:
+      additionalProperties: false
+      properties:
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+        body:
+          maxLength: 500000
+          minLength: 1
+          type: string
+          description: The post's text, as Markdown.
+        description:
+          maxLength: 500
+          minLength: 1
+          type: string
+        tags:
+          items:
+            maxLength: 80
+            minLength: 1
+            type: string
+          maxItems: 32
+          type: array
+        slug:
+          maxLength: 80
+          minLength: 1
+          type: string
+          description: The web address ending of a new post.
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+        releaseDate:
+          format: date
+          type: string
+          description: The day to release the post.
+        path:
+          maxLength: 512
+          minLength: 1
+          type: string
+          pattern: ^content/.+\.md$
+          description: The path of the post to change.
+        publish:
+          default: false
+          type: boolean
+      required:
+        - title
+        - body
+      type: object
+    GetSitePublishesByPublishIdResponse:
+      additionalProperties: false
+      properties:
+        phase:
+          $ref: '#/components/schemas/OperationPhase'
+        reason:
+          oneOf:
+            - $ref: '#/components/schemas/OperationReason'
+            - type: 'null'
+        siteUrl:
+          oneOf:
+            - format: uri
+              maxLength: 2048
+              type: string
+            - type: 'null'
+      required:
+        - phase
+        - reason
+        - siteUrl
+      type: object
   securitySchemes:
     adminApiKey:
       bearerFormat: Admin API key (gk_<prefix>_<secret>)
@@ -25694,6 +26059,13 @@ components:
       type: apiKey
     internalHealth:
       type: mutualTLS
+    siteApiKey:
+      bearerFormat: Site API key (gsk_<prefix>_<secret>)
+      description:
+        A key for one site, made in that site's settings. It acts as the person
+        who made it. It works only on the `/v2/site` operations.
+      scheme: bearer
+      type: http
     stripeWebhookSignature:
       in: header
       name: Stripe-Signature
