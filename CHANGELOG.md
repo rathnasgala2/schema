@@ -8,6 +8,23 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.76.0] - 2026-12-24
+
+One caller-scoped read for the site moves into every organization the caller
+administers. The App's Home screen no longer lists the caller's organizations
+and reads each one's `INCOMING` publication transfers. Additive: no existing
+operation, field, enum value or requirement changes meaning.
+
+### Added
+
+- `getSelfPublicationTransfers` (`GET /v2/self/publication-transfers`, tag
+  `self`, browser session, no tenant scope): the site moves into organizations
+  where the caller holds `organization.publications.admin`, any state, newest
+  first by `createdAt`, at most 50 across all those organizations. Response
+  `GetSelfPublicationTransfersResponse` (`items` of `PublicationTransfer`, no
+  cursor); problem `AUTHENTICATION_REQUIRED` only. It replaces one `INCOMING`
+  list read per administered organization.
+
 ## [3.75.0] - 2026-12-24
 
 Content checks for pictures: the classifier can fetch a picture's bytes from the
@@ -5408,6 +5425,7 @@ with independently verifiable dates.
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
 [Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.75.0...HEAD
+[3.76.0]: https://github.com/rathnasgala2/schema/compare/v3.75.0...v3.76.0
 [3.75.0]: https://github.com/rathnasgala2/schema/compare/v3.74.0...v3.75.0
 [3.74.0]: https://github.com/rathnasgala2/schema/compare/v3.73.0...v3.74.0
 [3.73.0]: https://github.com/rathnasgala2/schema/compare/v3.72.0...v3.73.0
