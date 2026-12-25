@@ -166,7 +166,12 @@ components:
         minLength: 32
         type: string
     OptionalIdempotencyKey:
-      description: Optional. Send the same value to repeat a request safely.
+      description:
+        'Optional. Any UUID written as 8-4-4-4-12 hexadecimal digits, of any
+        version, in upper or lower case; a plain `uuidgen` value works. Send the
+        same value to repeat a request safely. Without it, a repeat of a request
+        whose content is still the latest saved text of the post changes
+        nothing; if the post changed since, the request is saved again.'
       example: 018f0000-0000-7000-8000-000000000001
       in: header
       name: Idempotency-Key
@@ -25679,9 +25684,10 @@ components:
       type: string
     SiteApiKeyState:
       description:
-        'Whether the key works. `STOPPED` means a security change on the account
-        of the person who made it, or that person losing access to the site,
-        ended it: make a new key.'
+        'Whether the key works. `STOPPED`: something on the side of the person
+        who made the key stopped it. After a security change on their account,
+        make a new key. If they lost access to the site, the key works again
+        when they get it back.'
       enum:
         - ACTIVE
         - EXPIRED
@@ -25941,6 +25947,11 @@ components:
           enum:
             - DRAFT
             - PUBLISHING
+            - SCHEDULED
+          description:
+            '`DRAFT`: saved and not published. `PUBLISHING`: saved and being
+            published. `SCHEDULED`: saved and published as a draft with a
+            release date; it goes live on that day.'
           type: string
         editorUrl:
           format: uri
@@ -25952,12 +25963,22 @@ components:
               pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
               type: string
             - type: 'null'
+        postUrl:
+          description:
+            The post's web address. It opens once the post is live. Null when
+            the site has no address yet.
+          oneOf:
+            - format: uri
+              maxLength: 2048
+              type: string
+            - type: 'null'
       required:
         - changeId
         - path
         - status
         - editorUrl
         - publishId
+        - postUrl
       type: object
     PostSitePostsRequest:
       additionalProperties: false

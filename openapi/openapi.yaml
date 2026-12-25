@@ -136,7 +136,7 @@ components:
         minimum: 1
         type: integer
     OptionalIdempotencyKey:
-      description: Optional. Send the same value to repeat a request safely.
+      description: Optional. Any UUID written as 8-4-4-4-12 hexadecimal digits, of any version, in upper or lower case; a plain `uuidgen` value works. Send the same value to repeat a request safely. Without it, a repeat of a request whose content is still the latest saved text of the post changes nothing; if the post changed since, the request is saved again.
       example: 018f0000-0000-7000-8000-000000000001
       in: header
       name: Idempotency-Key
@@ -25889,6 +25889,13 @@ components:
           minLength: 1
           pattern: ^content/.+\.md$
           type: string
+        postUrl:
+          description: The post's web address. It opens once the post is live. Null when the site has no address yet.
+          oneOf:
+            - format: uri
+              maxLength: 2048
+              type: string
+            - type: "null"
         publishId:
           oneOf:
             - format: uuid
@@ -25896,9 +25903,11 @@ components:
               type: string
             - type: "null"
         status:
+          description: "`DRAFT`: saved and not published. `PUBLISHING`: saved and being published. `SCHEDULED`: saved and published as a draft with a release date; it goes live on that day."
           enum:
             - DRAFT
             - PUBLISHING
+            - SCHEDULED
           type: string
       required:
         - changeId
@@ -25906,6 +25915,7 @@ components:
         - status
         - editorUrl
         - publishId
+        - postUrl
       type: object
     PostWorkloadsDeploymentReceiptsRequest:
       additionalProperties: false
@@ -29609,7 +29619,7 @@ components:
         - PUBLISH
       type: string
     SiteApiKeyState:
-      description: "Whether the key works. `STOPPED` means a security change on the account of the person who made it, or that person losing access to the site, ended it: make a new key."
+      description: "Whether the key works. `STOPPED`: something on the side of the person who made the key stopped it. After a security change on their account, make a new key. If they lost access to the site, the key works again when they get it back."
       enum:
         - ACTIVE
         - EXPIRED
@@ -117254,7 +117264,7 @@ paths:
       x-gala-success-category: query
       x-gala-tenant-scope: NONE
     post:
-      description: "Saves a new post, or changes the post at `path`. The post stays a draft unless `publish` is true. A key with `DRAFT` access that asks to publish answers `403 AUTHORIZATION_DENIED` and nothing is saved. `releaseDate` needs Staggered release switched on for the site. `Idempotency-Key` is optional: without it, sending the same body with the same key again counts as the same request. Send the key as `Authorization: Bearer gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`; the key is kept and works again after an upgrade."
+      description: "Saves a new post, or changes the post at `path`. With `publish` false the answer is `DRAFT`, and a live post stays as it is until the change is published. With `publish` true and no release date the answer is `PUBLISHING`. With `publish` true and a `releaseDate` in the future the answer is `SCHEDULED`. A key with `DRAFT` access that asks to publish answers `403 AUTHORIZATION_DENIED` and nothing is saved. `releaseDate` needs Staggered release switched on for the site. `Idempotency-Key` is optional: without it, a repeat of a request whose content is still the latest saved text of the post changes nothing; if the post changed since, the request is saved again. Send the key as `Authorization: Bearer gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`; the key is kept and works again after an upgrade."
       operationId: postSitePosts
       parameters:
         - $ref: "#/components/parameters/XCorrelationId"
@@ -117283,6 +117293,7 @@ paths:
                     changeId: 018f0000-0000-7000-8000-000000000001
                     editorUrl: https://app.galascribe.com/sites/018f0000-0000-7000-8000-000000000001/018f0000-0000-7000-8000-000000000001/posts/content%2Fmy-post
                     path: content/my-post.md
+                    postUrl: https://example.com/my-post/
                     publishId: null
                     status: DRAFT
               schema:

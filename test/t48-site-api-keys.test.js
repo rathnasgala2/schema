@@ -181,6 +181,39 @@ test('3.77.0 a key says whether it works and who made it', () => {
   }
 });
 
+test('3.77.0 saving a post answers its status and web address', () => {
+  const answer =
+    SAVE.responses['201'].content['application/json'].examples.nominal.value;
+  assert.deepEqual(schemas.PostSitePostsResponse.properties.status.enum, [
+    'DRAFT',
+    'PUBLISHING',
+    'SCHEDULED',
+  ]);
+  for (const accepted of [
+    answer,
+    { ...answer, status: 'SCHEDULED' },
+    { ...answer, postUrl: null },
+  ]) {
+    assert.ok(admits('PostSitePostsResponse', accepted));
+  }
+  const { postUrl, ...without } = answer;
+  assert.ok(postUrl);
+  for (const rejected of [
+    without,
+    { ...answer, postUrl: 'not a uri' },
+    { ...answer, status: 'PUBLISHED' },
+  ]) {
+    assert.equal(admits('PostSitePostsResponse', rejected), false);
+  }
+});
+
+test('3.77.0 a uuidgen value is a valid optional Idempotency-Key', () => {
+  const parameter = bundle.components.parameters.OptionalIdempotencyKey;
+  const validate = ajv.compile(parameter.schema);
+  assert.ok(validate('6F9619FF-8B86-4011-B42D-00CF4FC964FF'));
+  assert.equal(validate('not-a-uuid'), false);
+});
+
 test('3.77.0 request and response fixtures', () => {
   const create =
     'PostOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeysRequest';

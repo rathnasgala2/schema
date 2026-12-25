@@ -32,6 +32,8 @@ field, enum value or requirement changes meaning.
 - Schemas `SiteApiKey`, `SiteApiKeyAccess`, `SiteApiKeyState` (`ACTIVE`,
   `EXPIRED`, `REVOKED`, `STOPPED`), `SitePost`, `SitePostStatus` and the request
   and response schemas of the seven operations.
+- The answer of `postSitePosts` carries `status` (`DRAFT`, `PUBLISHING` or
+  `SCHEDULED`) and `postUrl` (the post's web address, or null).
 - A listed or newly created key carries `state` and `createdByName` (the display
   name of the person who made it, or null).
 

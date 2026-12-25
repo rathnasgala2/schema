@@ -433,14 +433,18 @@ paths:
       x-gala-tenant-scope: NONE
     post:
       description:
-        'Saves a new post, or changes the post at `path`. The post stays a draft
-        unless `publish` is true. A key with `DRAFT` access that asks to publish
+        'Saves a new post, or changes the post at `path`. With `publish` false
+        the answer is `DRAFT`, and a live post stays as it is until the change
+        is published. With `publish` true and no release date the answer is
+        `PUBLISHING`. With `publish` true and a `releaseDate` in the future the
+        answer is `SCHEDULED`. A key with `DRAFT` access that asks to publish
         answers `403 AUTHORIZATION_DENIED` and nothing is saved. `releaseDate`
         needs Staggered release switched on for the site. `Idempotency-Key` is
-        optional: without it, sending the same body with the same key again
-        counts as the same request. Send the key as `Authorization: Bearer
-        gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`; the key
-        is kept and works again after an upgrade.'
+        optional: without it, a repeat of a request whose content is still the
+        latest saved text of the post changes nothing; if the post changed
+        since, the request is saved again. Send the key as `Authorization:
+        Bearer gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`;
+        the key is kept and works again after an upgrade.'
       operationId: postSitePosts
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -471,6 +475,7 @@ paths:
                     status: DRAFT
                     editorUrl: https://app.galascribe.com/sites/018f0000-0000-7000-8000-000000000001/018f0000-0000-7000-8000-000000000001/posts/content%2Fmy-post
                     publishId: null
+                    postUrl: https://example.com/my-post/
               schema:
                 $ref: '#/components/schemas/PostSitePostsResponse'
           description: save a post on the key's site succeeded
