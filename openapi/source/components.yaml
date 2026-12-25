@@ -25720,7 +25720,10 @@ components:
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
           type: string
         expiresAt:
-          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+          description: When the key expires. Null when it never expires.
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
         lastUsedAt:
           oneOf:
             - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
@@ -25789,7 +25792,10 @@ components:
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
           type: string
         expiresAt:
-          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+          description: When the key expires. Null when it never expires.
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
         lastUsedAt:
           oneOf:
             - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
@@ -25839,10 +25845,17 @@ components:
           $ref: '#/components/schemas/SiteApiKeyAccess'
         expiresInDays:
           default: 365
-          description: Days until the key expires.
+          description:
+            Days until the key expires. Ignored when `neverExpires` is true.
           maximum: 365
           minimum: 1
           type: integer
+        neverExpires:
+          default: false
+          description:
+            Set to true for a key with no end date. It works until someone
+            revokes it.
+          type: boolean
       required:
         - name
         - access
@@ -25905,7 +25918,10 @@ components:
         schedulingEnabled:
           type: boolean
         keyExpiresAt:
-          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+          description: When the key expires. Null when it never expires.
+          oneOf:
+            - $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+            - type: 'null'
       required:
         - title
         - address

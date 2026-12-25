@@ -276,3 +276,35 @@ test('3.77.0 request and response fixtures', () => {
     );
   }
 });
+
+test('3.78.0 a key can be made with no end date', () => {
+  const create =
+    'PostOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeysRequest';
+  assert.equal(schemas[create].properties.neverExpires.default, false);
+  assert.ok(!schemas[create].required.includes('neverExpires'));
+  assert.ok(
+    admits(create, { name: 'ci', access: 'DRAFT', neverExpires: true }),
+  );
+  assert.equal(
+    admits(create, { name: 'ci', access: 'DRAFT', neverExpires: 'yes' }),
+    false,
+  );
+  for (const [name, operation, field] of [
+    [create.replace(/Request$/u, 'Response'), CREATE, 'expiresAt'],
+    ['GetSiteResponse', HOLDER[0], 'keyExpiresAt'],
+  ]) {
+    const [answer] = ['201', '200']
+      .filter((status) => operation.responses[status] !== undefined)
+      .map(
+        (status) =>
+          operation.responses[status].content['application/json'].examples
+            .nominal.value,
+      );
+    assert.ok(admits(name, answer), name);
+    assert.ok(admits(name, { ...answer, [field]: null }), name);
+    assert.equal(admits(name, { ...answer, [field]: 'never' }), false, name);
+    const { [field]: end, ...without } = answer;
+    assert.ok(end);
+    assert.equal(admits(name, without), false, name);
+  }
+});

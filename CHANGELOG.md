@@ -8,6 +8,24 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.78.0] - 2026-12-25
+
+A site API key can be made with no end date. Additive for requests: a request
+without the new field means what it did. A reader must accept a null end date,
+which only a key made with the new field has.
+
+### Added
+
+- `neverExpires` (boolean, default false) on the request that creates a site API
+  key. When it is true, `expiresInDays` is ignored.
+
+### Changed
+
+- `expiresAt` of a listed, new or revoked site API key, and `keyExpiresAt` of
+  `getSite`, are null for a key that never expires.
+- Regenerated the OpenAPI bundle, the HTTP catalog, the licence inventory and
+  the SBOM.
+
 ## [3.77.0] - 2026-12-25
 
 Site API keys: a signed-in person makes a key for one site, and a script uses it
@@ -5460,7 +5478,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.77.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.78.0...HEAD
+[3.78.0]: https://github.com/rathnasgala2/schema/compare/v3.77.0...v3.78.0
 [3.77.0]: https://github.com/rathnasgala2/schema/compare/v3.76.0...v3.77.0
 [3.76.0]: https://github.com/rathnasgala2/schema/compare/v3.75.0...v3.76.0
 [3.75.0]: https://github.com/rathnasgala2/schema/compare/v3.74.0...v3.75.0

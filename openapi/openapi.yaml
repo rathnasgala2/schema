@@ -7154,7 +7154,10 @@ components:
               type: string
             - type: "null"
         keyExpiresAt:
-          $ref: "#/components/schemas/PortableProblemRfc3339"
+          description: When the key expires. Null when it never expires.
+          oneOf:
+            - $ref: "#/components/schemas/PortableProblemRfc3339"
+            - type: "null"
         schedulingEnabled:
           type: boolean
         title:
@@ -22255,7 +22258,7 @@ components:
           $ref: "#/components/schemas/SiteApiKeyAccess"
         expiresInDays:
           default: 365
-          description: Days until the key expires.
+          description: Days until the key expires. Ignored when `neverExpires` is true.
           maximum: 365
           minimum: 1
           type: integer
@@ -22263,6 +22266,10 @@ components:
           maxLength: 80
           minLength: 1
           type: string
+        neverExpires:
+          default: false
+          description: Set to true for a key with no end date. It works until someone revokes it.
+          type: boolean
       required:
         - name
         - access
@@ -22289,7 +22296,10 @@ components:
             - string
             - "null"
         expiresAt:
-          $ref: "#/components/schemas/PortableProblemRfc3339"
+          description: When the key expires. Null when it never expires.
+          oneOf:
+            - $ref: "#/components/schemas/PortableProblemRfc3339"
+            - type: "null"
         lastUsedAt:
           oneOf:
             - $ref: "#/components/schemas/PortableProblemRfc3339"
@@ -29578,7 +29588,10 @@ components:
             - string
             - "null"
         expiresAt:
-          $ref: "#/components/schemas/PortableProblemRfc3339"
+          description: When the key expires. Null when it never expires.
+          oneOf:
+            - $ref: "#/components/schemas/PortableProblemRfc3339"
+            - type: "null"
         lastUsedAt:
           oneOf:
             - $ref: "#/components/schemas/PortableProblemRfc3339"
@@ -48892,7 +48905,7 @@ paths:
       x-gala-success-category: query
       x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
     post:
-      description: Creates a key for this site that acts as you. The `secret` is shown only in this response. The key expires after `expiresInDays` days, 365 if you leave it out. Needs a browser session with a recent sign-in. A site on the Free plan answers `409 PLAN_REQUIRED`.
+      description: Creates a key for this site that acts as you. The `secret` is shown only in this response. The key expires after `expiresInDays` days, 365 if you leave it out, or never when `neverExpires` is true. Needs a browser session with a recent sign-in. A site on the Free plan answers `409 PLAN_REQUIRED`.
       operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeys
       parameters:
         - $ref: "#/components/parameters/XCorrelationId"
