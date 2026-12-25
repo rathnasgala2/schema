@@ -41,6 +41,7 @@ const EXPECTED = Object.freeze({
   [`post${P}ChangesPublish`]: 'publish',
   [`post${P}ContentChangesPlan`]: 'content:write',
   [`post${P}RepositoryChangesByChangeIdConfirm`]: 'content:write',
+  getPlatformContentChecksByCheckIdPicture: 'moderation:check',
   postPlatformContentChecksByCheckIdVerdict: 'moderation:check',
   postPlatformContentChecksClaims: 'moderation:check',
   postPlatformDemoSites: 'demo:setup',

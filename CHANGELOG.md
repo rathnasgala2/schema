@@ -8,6 +8,40 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.75.0] - 2026-12-24
+
+Content checks for pictures: the classifier can fetch a picture's bytes from the
+API, and the operator can look at a flagged picture. The API never stores a
+customer's picture; it reads the bytes from the writer's own repository when
+asked. Additive: no existing operation, field, enum value or requirement changes
+meaning.
+
+### Added
+
+- Two values in `ContentCheckKind` (now 16): `SITE_PICTURE` (a picture in a post
+  published on a site under the platform's own domain) and `NEWSLETTER_PICTURE`
+  (a picture shown in a newsletter email). For these kinds `text` is a short
+  context line (where the picture is used and its alt text).
+- The schema `ContentCheckPicture` (`mediaType` one of `image/png`,
+  `image/jpeg`, `image/webp`, `image/gif`, `image/avif`; `bytes` 1 to 5242880)
+  and the optional member `picture` on `ContentCheckClaim` and
+  `ContentCheckSummary`, present exactly when the check is of a picture kind.
+- `getPlatformContentChecksByCheckIdPicture`
+  (`GET /v2/platform/content-checks/{checkId}/picture`, key scope
+  `moderation:check`, capability `platform.contentchecks.classify`): the raw
+  picture bytes with the picture's media type; `404` for an unknown check or one
+  that is not a picture check, `409 STALE_CONTENT_CHECK` when the check is not
+  leased to a claim, `503 PROVIDER_UNAVAILABLE` when the bytes cannot be read
+  from the writer's repository now. A key with `moderation:check` may now also
+  call this operation.
+- `getPlatformContentChecksByCheckIdPictureView`
+  (`GET /v2/platform/content-checks/{checkId}/picture-view`, browser session,
+  capability `platform.contentchecks.view`): the same bytes for any picture
+  check whatever its status, with `Cache-Control: no-store`; `404` and
+  `503 PROVIDER_UNAVAILABLE` as above.
+- Regenerated the OpenAPI bundle, the HTTP catalog, the schema inventory, the
+  licence inventory and the SBOM.
+
 ## [3.74.0] - 2026-12-24
 
 Content checks: customer-written text waits in a queue until an outside
@@ -5373,7 +5407,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.74.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.75.0...HEAD
+[3.75.0]: https://github.com/rathnasgala2/schema/compare/v3.74.0...v3.75.0
 [3.74.0]: https://github.com/rathnasgala2/schema/compare/v3.73.0...v3.74.0
 [3.73.0]: https://github.com/rathnasgala2/schema/compare/v3.72.0...v3.73.0
 [3.72.0]: https://github.com/rathnasgala2/schema/compare/v3.71.0...v3.72.0

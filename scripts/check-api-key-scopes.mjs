@@ -133,7 +133,8 @@ export function findApiKeyScopeViolations(operations) {
       operation.tags.includes('platform') &&
       !operation.path.startsWith('/v2/platform/demo-sites') &&
       // SCHEMA-3.74.0: the classifier claims checks and records verdicts.
-      !/^\/v2\/platform\/content-checks\/(?:claims|\{checkId\}\/verdict)$/u.test(
+      // SCHEMA-3.75.0: and reads a picture check's bytes.
+      !/^\/v2\/platform\/content-checks\/(?:claims|\{checkId\}\/(?:verdict|picture))$/u.test(
         operation.path,
       )
     ) {

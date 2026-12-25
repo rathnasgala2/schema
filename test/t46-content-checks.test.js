@@ -97,6 +97,9 @@ test('3.74.0 content checks: the two enums', () => {
     'FEED_ITEM',
     'VIDEO_SCRIPT',
     'DEMO_SITE',
+    // SCHEMA-3.75.0: pictures.
+    'SITE_PICTURE',
+    'NEWSLETTER_PICTURE',
   ]);
   assert.deepEqual(schemas.ContentCheckStatus.enum, [
     'PENDING',

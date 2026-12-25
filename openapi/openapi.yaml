@@ -1910,6 +1910,8 @@ components:
           type: string
         kind:
           $ref: "#/components/schemas/ContentCheckKind"
+        picture:
+          $ref: "#/components/schemas/ContentCheckPicture"
         text:
           $ref: "#/components/schemas/ContentCheckText"
       required:
@@ -1943,7 +1945,7 @@ components:
         - lastVerdictAt
       type: object
     ContentCheckKind:
-      description: What a content check was made for.
+      description: What a content check was made for. `SITE_PICTURE` is a picture in a post published on a site under the platform's own domain; `NEWSLETTER_PICTURE` is a picture shown in a newsletter email. A check of a picture kind carries a `picture` member.
       enum:
         - COMMENT
         - NEWSLETTER_ISSUE
@@ -1959,6 +1961,8 @@ components:
         - FEED_ITEM
         - VIDEO_SCRIPT
         - DEMO_SITE
+        - SITE_PICTURE
+        - NEWSLETTER_PICTURE
       type: string
     ContentCheckLabels:
       description: What the classifier found; empty when it found nothing.
@@ -1981,6 +1985,26 @@ components:
       required:
         - organizationId
         - name
+      type: object
+    ContentCheckPicture:
+      additionalProperties: false
+      description: The picture a content check is about. Present exactly when the check is of a picture kind (`SITE_PICTURE`, `NEWSLETTER_PICTURE`) and absent otherwise. The API never stores the picture; its bytes are read from the writer's own repository through `getPlatformContentChecksByCheckIdPicture` (classifier) and `getPlatformContentChecksByCheckIdPictureView` (operator).
+      properties:
+        bytes:
+          maximum: 5242880
+          minimum: 1
+          type: integer
+        mediaType:
+          enum:
+            - image/png
+            - image/jpeg
+            - image/webp
+            - image/gif
+            - image/avif
+          type: string
+      required:
+        - mediaType
+        - bytes
       type: object
     ContentCheckPublication:
       additionalProperties: false
@@ -2032,6 +2056,8 @@ components:
           oneOf:
             - $ref: "#/components/schemas/ContentCheckOrganization"
             - type: "null"
+        picture:
+          $ref: "#/components/schemas/ContentCheckPicture"
         publication:
           oneOf:
             - $ref: "#/components/schemas/ContentCheckPublication"
@@ -2053,7 +2079,7 @@ components:
         - decidedAt
       type: object
     ContentCheckText:
-      description: The customer-written text that is checked.
+      description: "The customer-written text that is checked. For a check of a picture kind (`SITE_PICTURE`, `NEWSLETTER_PICTURE`) it is a short context line instead: where the picture is used and its alt text."
       maxLength: 200000
       type: string
     ContentDocumentHistoryEntry:
@@ -96885,6 +96911,253 @@ paths:
       x-gala-state-guards:
         - NONE
       x-gala-success-category: delete
+      x-gala-tenant-scope: NONE
+  /v2/platform/content-checks/{checkId}/picture:
+    get:
+      description: |
+        Called by the classifier machine with an operator API key that holds the scope `moderation:check`; a browser session is refused. Returns the raw bytes of the picture of one content check of a picture kind (`SITE_PICTURE`, `NEWSLETTER_PICTURE`), with the picture's media type (`image/png`, `image/jpeg`, `image/webp`, `image/gif` or `image/avif`) as the `Content-Type`; the size and media type are also in the `picture` member of the claimed item. The API never stores a customer's picture: it reads the bytes from the writer's own repository when asked. `404 RESOURCE_NOT_FOUND` for an unknown check or a check that is not a picture check. `409 STALE_CONTENT_CHECK` when the check is not currently leased to a claim. `503 PROVIDER_UNAVAILABLE` when the bytes cannot be read from the writer's repository right now; the caller retries later. A key with the scope `moderation:check` may call this operation, `postPlatformContentChecksClaims` and `postPlatformContentChecksByCheckIdVerdict`, and no other.
+      operationId: getPlatformContentChecksByCheckIdPicture
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: checkId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+      responses:
+        "200":
+          content:
+            image/avif:
+              schema:
+                format: binary
+                type: string
+            image/gif:
+              schema:
+                format: binary
+                type: string
+            image/jpeg:
+              schema:
+                format: binary
+                type: string
+            image/png:
+              schema:
+                format: binary
+                type: string
+            image/webp:
+              schema:
+                format: binary
+                type: string
+          description: read content check picture succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            Content-Disposition:
+              $ref: "#/components/headers/ContentDispositionInline"
+            X-Content-Type-Options:
+              $ref: "#/components/headers/XContentTypeOptionsNosniff"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/PlatformAuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AuthorizationDenied"
+        "404":
+          $ref: "#/components/responses/ResourceNotFound"
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                STALE_CONTENT_CHECK:
+                  summary: STALE_CONTENT_CHECK
+                  value:
+                    code: STALE_CONTENT_CHECK
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: STALE_CONTENT_CHECK
+                    type: urn:gala:problem:stale-content-check
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: STALE_CONTENT_CHECK
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - STALE_CONTENT_CHECK
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                PROVIDER_UNAVAILABLE:
+                  summary: PROVIDER_UNAVAILABLE
+                  value:
+                    code: PROVIDER_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: PROVIDER_UNAVAILABLE
+                    type: urn:gala:problem:provider-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: PROVIDER_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - PROVIDER_UNAVAILABLE
+      security:
+        - adminApiKey: []
+      summary: read content check picture
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-api-key-scope: moderation:check
+      x-gala-capability-key: platform.contentchecks.classify
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read content check picture
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - PROVIDER_UNAVAILABLE
+        - REAUTH_REQUIRED
+        - RESOURCE_NOT_FOUND
+        - STALE_CONTENT_CHECK
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+  /v2/platform/content-checks/{checkId}/picture-view:
+    get:
+      description: |
+        Operators only, with recent authentication and a browser session; API keys are refused. Returns the raw bytes of the picture of one content check of a picture kind (`SITE_PICTURE`, `NEWSLETTER_PICTURE`), whatever its status, so the operator can look at a flagged picture. The `Content-Type` is the picture's media type (`image/png`, `image/jpeg`, `image/webp`, `image/gif` or `image/avif`); the response is `Cache-Control: no-store`. The API never stores a customer's picture: it reads the bytes from the writer's own repository when asked. `404 RESOURCE_NOT_FOUND` for an unknown check or a check that is not a picture check. `503 PROVIDER_UNAVAILABLE` when the bytes cannot be read from the writer's repository right now.
+      operationId: getPlatformContentChecksByCheckIdPictureView
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: checkId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+      responses:
+        "200":
+          content:
+            image/avif:
+              schema:
+                format: binary
+                type: string
+            image/gif:
+              schema:
+                format: binary
+                type: string
+            image/jpeg:
+              schema:
+                format: binary
+                type: string
+            image/png:
+              schema:
+                format: binary
+                type: string
+            image/webp:
+              schema:
+                format: binary
+                type: string
+          description: view content check picture succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            Content-Disposition:
+              $ref: "#/components/headers/ContentDispositionInline"
+            X-Content-Type-Options:
+              $ref: "#/components/headers/XContentTypeOptionsNosniff"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          $ref: "#/components/responses/ValidationFailed"
+        "401":
+          $ref: "#/components/responses/PlatformAuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AuthorizationDenied"
+        "404":
+          $ref: "#/components/responses/ResourceNotFound"
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                PROVIDER_UNAVAILABLE:
+                  summary: PROVIDER_UNAVAILABLE
+                  value:
+                    code: PROVIDER_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: true
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: PROVIDER_UNAVAILABLE
+                    type: urn:gala:problem:provider-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: PROVIDER_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - PROVIDER_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: view content check picture
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.contentchecks.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: view content check picture
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - PROVIDER_UNAVAILABLE
+        - REAUTH_REQUIRED
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
       x-gala-tenant-scope: NONE
   /v2/platform/content-checks/{checkId}/verdict:
     post:

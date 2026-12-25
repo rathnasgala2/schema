@@ -18246,7 +18246,8 @@ components:
         - moderation:check
       type: string
     ContentCheckKind:
-      description: What a content check was made for.
+      description: |-
+        What a content check was made for. `SITE_PICTURE` is a picture in a post published on a site under the platform's own domain; `NEWSLETTER_PICTURE` is a picture shown in a newsletter email. A check of a picture kind carries a `picture` member.
       enum:
         - COMMENT
         - NEWSLETTER_ISSUE
@@ -18262,6 +18263,8 @@ components:
         - FEED_ITEM
         - VIDEO_SCRIPT
         - DEMO_SITE
+        - SITE_PICTURE
+        - NEWSLETTER_PICTURE
       type: string
     ContentCheckStatus:
       description: Where a content check stands.
@@ -18273,9 +18276,31 @@ components:
         - REMOVED
       type: string
     ContentCheckText:
-      description: The customer-written text that is checked.
+      description: |-
+        The customer-written text that is checked. For a check of a picture kind (`SITE_PICTURE`, `NEWSLETTER_PICTURE`) it is a short context line instead: where the picture is used and its alt text.
       maxLength: 200000
       type: string
+    ContentCheckPicture:
+      additionalProperties: false
+      description: |-
+        The picture a content check is about. Present exactly when the check is of a picture kind (`SITE_PICTURE`, `NEWSLETTER_PICTURE`) and absent otherwise. The API never stores the picture; its bytes are read from the writer's own repository through `getPlatformContentChecksByCheckIdPicture` (classifier) and `getPlatformContentChecksByCheckIdPictureView` (operator).
+      properties:
+        bytes:
+          maximum: 5242880
+          minimum: 1
+          type: integer
+        mediaType:
+          enum:
+            - image/png
+            - image/jpeg
+            - image/webp
+            - image/gif
+            - image/avif
+          type: string
+      required:
+        - mediaType
+        - bytes
+      type: object
     ContentCheckClaim:
       additionalProperties: false
       properties:
@@ -18285,6 +18310,8 @@ components:
           type: string
         kind:
           $ref: '#/components/schemas/ContentCheckKind'
+        picture:
+          $ref: '#/components/schemas/ContentCheckPicture'
         text:
           $ref: '#/components/schemas/ContentCheckText'
       required:
@@ -18359,6 +18386,8 @@ components:
           oneOf:
             - $ref: '#/components/schemas/ContentCheckPublication'
             - type: 'null'
+        picture:
+          $ref: '#/components/schemas/ContentCheckPicture'
         status:
           $ref: '#/components/schemas/ContentCheckStatus'
         text:

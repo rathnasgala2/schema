@@ -520,6 +520,9 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getPlatformBillingUnlinkedSubscriptions',
     // 3.74.0: content checks wait for the App's screens.
     'getPlatformContentChecks',
+    // 3.75.0: the pictures of checks wait for the App's screens.
+    'getPlatformContentChecksByCheckIdPicture',
+    'getPlatformContentChecksByCheckIdPictureView',
     'getPlatformDemoSitesByPublicationId',
     'getPlatformDemoSitesPreflight',
     'getPlatformHeldSites',

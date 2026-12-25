@@ -49,11 +49,23 @@ export const BINARY_ASSET_CONTENT_TYPES = Object.freeze([
   // SCHEMA-3.32.2: file downloads are PDF.
   'application/pdf',
 ]);
+// SCHEMA-3.75.0: the five image types a picture check can hold.
+const CONTENT_CHECK_PICTURE_CONTENT_TYPES = Object.freeze([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+  'image/avif',
+]);
 export const BINARY_RESPONSE_CONTENT_TYPES =
   /** @type {Readonly<Record<string, readonly string[]>>} */ (
     Object.freeze({
       getOrganizationsByOrganizationIdPublicationsByPublicationIdContentAssets:
         BINARY_ASSET_CONTENT_TYPES,
+      getPlatformContentChecksByCheckIdPicture:
+        CONTENT_CHECK_PICTURE_CONTENT_TYPES,
+      getPlatformContentChecksByCheckIdPictureView:
+        CONTENT_CHECK_PICTURE_CONTENT_TYPES,
       getSelfExportsByExportIdArchive: Object.freeze(['application/zip']),
       // SCHEMA-3.23.0: audience exports are CSV downloads.
       postOrganizationsByOrganizationIdPublicationsByPublicationIdNewsletterSubscribersExport:
