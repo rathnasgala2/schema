@@ -5529,7 +5529,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.79.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.80.0...HEAD
+[3.80.0]: https://github.com/rathnasgala2/schema/compare/v3.79.0...v3.80.0
 [3.79.0]: https://github.com/rathnasgala2/schema/compare/v3.78.0...v3.79.0
 [3.78.0]: https://github.com/rathnasgala2/schema/compare/v3.77.0...v3.78.0
 [3.77.0]: https://github.com/rathnasgala2/schema/compare/v3.76.0...v3.77.0
