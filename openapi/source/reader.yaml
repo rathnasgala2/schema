@@ -3,11 +3,13 @@ paths:
     post:
       description:
         The App route `/reader/connect` calls this after the person chooses to
-        continue. `returnUrl` must be https and start with the publication's
-        live public base URL (the local runtime profile also accepts localhost).
-        The `Location` header carries the publication's public read path; the
-        browser navigates to `redirectUrl`, whose fragment carries the one-time
-        code (60 seconds) and the state.
+        continue. `returnUrl` must be under the blog's address (the
+        publication's live public base URL) or on one of the site's trusted
+        websites. Any other address is refused with `400
+        RETURN_URL_NOT_ALLOWED`. The local runtime profile also accepts
+        localhost. The `Location` header carries the publication's public read
+        path; the browser navigates to `redirectUrl`, whose fragment carries the
+        one-time code (60 seconds) and the state.
       operationId: postReaderAuthorizations
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'

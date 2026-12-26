@@ -25863,6 +25863,66 @@ components:
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdApiKeysByApiKeyIdRevokeResponse:
       allOf:
         - $ref: '#/components/schemas/SiteApiKey'
+    TrustedWebsite:
+      additionalProperties: false
+      properties:
+        trustedWebsiteId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        origin:
+          description:
+            'The website as stored: scheme, host and, when it is not the default
+            one, port. For example `https://www.example.com`.'
+          maxLength: 2048
+          minLength: 1
+          type: string
+        createdAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        createdBy:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        createdByName:
+          description:
+            The display name of the person who added the website. Null when none
+            is known.
+          maxLength: 255
+          type:
+            - string
+            - 'null'
+      required:
+        - trustedWebsiteId
+        - origin
+        - createdAt
+        - createdBy
+        - createdByName
+      type: object
+    GetOrganizationsByOrganizationIdPublicationsByPublicationIdTrustedWebsitesResponse:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/TrustedWebsite'
+          maxItems: 10
+          type: array
+      required:
+        - items
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdTrustedWebsitesRequest:
+      additionalProperties: false
+      properties:
+        address:
+          description: The website's address, as you would paste it.
+          maxLength: 2048
+          minLength: 1
+          type: string
+      required:
+        - address
+      type: object
+    PostOrganizationsByOrganizationIdPublicationsByPublicationIdTrustedWebsitesResponse:
+      allOf:
+        - $ref: '#/components/schemas/TrustedWebsite'
     SitePostStatus:
       enum:
         - DRAFT

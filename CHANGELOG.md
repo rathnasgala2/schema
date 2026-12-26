@@ -8,6 +8,31 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.80.0] - 2026-12-26
+
+Trusted websites: a site's owner lists websites of their own, and readers can
+sign in, like, comment and vote there too. Additive.
+
+### Added
+
+- `GET` and
+  `POST /v2/organizations/{organizationId}/publications/{publicationId}/trusted-websites`
+  and `DELETE .../trusted-websites/{trustedWebsiteId}`, with the
+  `TrustedWebsite` schema. They need `publication.settings.manage` and a browser
+  session; adding also needs a recent sign-in. A site has at most 10. Every plan
+  has them.
+
+### Changed
+
+- The `postReaderAuthorizations` description, which also says when
+  `RETURN_URL_NOT_ALLOWED` is answered: the return address is under the blog's
+  address or on one of the site's trusted websites.
+- The `getPublicPublicationsByPublicationIdInteractionCounts` description now
+  says that an id that is not a live post of the site is answered with zero
+  counts. It said the id was left out.
+- Regenerated the OpenAPI bundle, the HTTP catalog, the app route and component
+  catalogs, the schema inventory, the licence inventory and the SBOM.
+
 ## [3.79.0] - 2026-12-26
 
 A site API key can send pictures with a post. Additive: the JSON request is
