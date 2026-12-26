@@ -444,7 +444,12 @@ paths:
         latest saved text of the post changes nothing; if the post changed
         since, the request is saved again. Send the key as `Authorization:
         Bearer gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`;
-        the key is kept and works again after an upgrade.'
+        the key is kept and works again after an upgrade. Send
+        `multipart/form-data` in place of JSON to send pictures with the post. A
+        picture address on another website, or a picture file the site does not
+        have and the request did not send, is refused with `422
+        VALIDATION_FAILED` and nothing is saved, because such a post would stop
+        the whole site from publishing.'
       operationId: postSitePosts
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -461,6 +466,23 @@ paths:
                   publish: false
             schema:
               $ref: '#/components/schemas/PostSitePostsRequest'
+          multipart/form-data:
+            encoding:
+              tags:
+                explode: true
+                style: form
+              photos:
+                contentType:
+                  image/jpeg, image/png, image/webp, image/gif, image/avif
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  title: My post
+                  body: '![what it shows](beach.jpg)'
+                  publish: false
+            schema:
+              $ref: '#/components/schemas/PostSitePostsMultipartRequest'
         required: true
       responses:
         '201':
@@ -476,6 +498,9 @@ paths:
                     editorUrl: https://app.galascribe.com/sites/018f0000-0000-7000-8000-000000000001/018f0000-0000-7000-8000-000000000001/posts/content%2Fmy-post
                     publishId: null
                     postUrl: https://example.com/my-post/
+                    photos:
+                      - name: beach.jpg
+                        path: assets/beach.jpg
               schema:
                 $ref: '#/components/schemas/PostSitePostsResponse'
           description: save a post on the key's site succeeded

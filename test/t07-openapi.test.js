@@ -508,9 +508,13 @@ test('Gala JSON request bodies are closed and the raw GitHub callback is the sol
     // SCHEMA-3.67.0: the OAuth routes are RFC 6749 / 7591 / 7009 bodies whose
     // 400 is the RFC error object; the dedicated 3.67.0 test covers them.
     if (OAUTH_ERROR_OPERATIONS.includes(row.operationId)) continue;
-    assert.deepEqual(Object.keys(operation.requestBody.content), [
-      'application/json',
-    ]);
+    // SCHEMA-3.79.0: a site API key may also send pictures with a post.
+    assert.deepEqual(
+      Object.keys(operation.requestBody.content),
+      row.operationId === 'postSitePosts'
+        ? ['application/json', 'multipart/form-data']
+        : ['application/json'],
+    );
     const reference =
       operation.requestBody.content['application/json'].schema.$ref;
     const schema = /** @type {JsonObject} */ (

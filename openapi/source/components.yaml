@@ -25988,6 +25988,14 @@ components:
               maxLength: 2048
               type: string
             - type: 'null'
+        photos:
+          description:
+            The pictures sent with the request and where each was saved. Empty
+            when none was sent.
+          items:
+            $ref: '#/components/schemas/SitePostPhoto'
+          maxItems: 10
+          type: array
       required:
         - changeId
         - path
@@ -25995,6 +26003,7 @@ components:
         - editorUrl
         - publishId
         - postUrl
+        - photos
       type: object
     PostSitePostsRequest:
       additionalProperties: false
@@ -26041,6 +26050,85 @@ components:
       required:
         - title
         - body
+      type: object
+    PostSitePostsMultipartRequest:
+      additionalProperties: false
+      properties:
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+        body:
+          maxLength: 500000
+          minLength: 1
+          type: string
+          description: The post's text, as Markdown.
+        description:
+          maxLength: 500
+          minLength: 1
+          type: string
+        tags:
+          description:
+            One form field per tag. One empty `tags` field removes every tag; no
+            `tags` field keeps them.
+          items:
+            maxLength: 80
+            type: string
+          maxItems: 32
+          type: array
+        slug:
+          maxLength: 80
+          minLength: 1
+          type: string
+          description: The web address ending of a new post.
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+        releaseDate:
+          format: date
+          type: string
+          description: The day to release the post.
+        path:
+          maxLength: 512
+          minLength: 1
+          type: string
+          pattern: ^content/.+\.md$
+          description: The path of the post to change.
+        publish:
+          default: false
+          description: Sent as the text `true` or `false`.
+          type: boolean
+        photos:
+          description:
+            Each a JPEG, PNG, WebP, GIF or AVIF of up to 20 MB; the whole
+            request up to 50 MB. A picture is placed where `body` names its
+            file, `![what it shows](beach.jpg)`, and one the text does not name
+            is added at the end. Large pictures are made smaller, and a JPEG's
+            camera and location data is removed.
+          items:
+            format: binary
+            type: string
+          maxItems: 10
+          type: array
+      required:
+        - title
+        - body
+      type: object
+    SitePostPhoto:
+      additionalProperties: false
+      properties:
+        name:
+          description: The file name as sent.
+          maxLength: 255
+          minLength: 1
+          type: string
+        path:
+          description: Where the picture was saved.
+          maxLength: 512
+          minLength: 1
+          pattern: ^assets/
+          type: string
+      required:
+        - name
+        - path
       type: object
     GetSitePublishesByPublishIdResponse:
       additionalProperties: false

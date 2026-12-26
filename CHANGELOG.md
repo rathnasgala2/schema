@@ -8,6 +8,32 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.79.0] - 2026-12-26
+
+A site API key can send pictures with a post. Additive: the JSON request is
+unchanged.
+
+### Added
+
+- `multipart/form-data` as a second request content type of `postSitePosts`,
+  with the `PostSitePostsMultipartRequest` schema: the fields of the JSON
+  request and up to 10 `photos`.
+- `photos` on the `postSitePosts` answer, always present and empty when none was
+  sent: each picture's `name` as sent and the `path` it was saved at
+  (`SitePostPhoto`).
+
+### Changed
+
+- The `postSitePosts` description says that a picture address on another
+  website, or a picture file the site does not have and the request did not
+  send, is refused with `422 VALIDATION_FAILED` and nothing is saved.
+- Regenerated the OpenAPI bundle, the HTTP catalog, the schema inventory, the
+  licence inventory and the SBOM.
+
+Code generated with openapi-generator 7.25.0 needs the global property
+`skipFormModel=false`. Without it the Java and TypeScript clients import
+`PostSitePostsMultipartRequest` and do not generate it.
+
 ## [3.78.0] - 2026-12-25
 
 A site API key can be made with no end date. Additive for requests: a request
@@ -5478,7 +5504,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.78.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.79.0...HEAD
+[3.79.0]: https://github.com/rathnasgala2/schema/compare/v3.78.0...v3.79.0
 [3.78.0]: https://github.com/rathnasgala2/schema/compare/v3.77.0...v3.78.0
 [3.77.0]: https://github.com/rathnasgala2/schema/compare/v3.76.0...v3.77.0
 [3.76.0]: https://github.com/rathnasgala2/schema/compare/v3.75.0...v3.76.0

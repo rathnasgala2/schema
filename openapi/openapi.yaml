@@ -25837,6 +25837,60 @@ components:
         - method
         - expiresAt
       type: object
+    PostSitePostsMultipartRequest:
+      additionalProperties: false
+      properties:
+        body:
+          description: The post's text, as Markdown.
+          maxLength: 500000
+          minLength: 1
+          type: string
+        description:
+          maxLength: 500
+          minLength: 1
+          type: string
+        path:
+          description: The path of the post to change.
+          maxLength: 512
+          minLength: 1
+          pattern: ^content/.+\.md$
+          type: string
+        photos:
+          description: Each a JPEG, PNG, WebP, GIF or AVIF of up to 20 MB; the whole request up to 50 MB. A picture is placed where `body` names its file, `![what it shows](beach.jpg)`, and one the text does not name is added at the end. Large pictures are made smaller, and a JPEG's camera and location data is removed.
+          items:
+            format: binary
+            type: string
+          maxItems: 10
+          type: array
+        publish:
+          default: false
+          description: Sent as the text `true` or `false`.
+          type: boolean
+        releaseDate:
+          description: The day to release the post.
+          format: date
+          type: string
+        slug:
+          description: The web address ending of a new post.
+          maxLength: 80
+          minLength: 1
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+          type: string
+        tags:
+          description: One form field per tag. One empty `tags` field removes every tag; no `tags` field keeps them.
+          items:
+            maxLength: 80
+            type: string
+          maxItems: 32
+          type: array
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - title
+        - body
+      type: object
     PostSitePostsRequest:
       additionalProperties: false
       properties:
@@ -25899,6 +25953,12 @@ components:
           minLength: 1
           pattern: ^content/.+\.md$
           type: string
+        photos:
+          description: The pictures sent with the request and where each was saved. Empty when none was sent.
+          items:
+            $ref: "#/components/schemas/SitePostPhoto"
+          maxItems: 10
+          type: array
         postUrl:
           description: The post's web address. It opens once the post is live. Null when the site has no address yet.
           oneOf:
@@ -25926,6 +25986,7 @@ components:
         - editorUrl
         - publishId
         - postUrl
+        - photos
       type: object
     PostWorkloadsDeploymentReceiptsRequest:
       additionalProperties: false
@@ -30077,6 +30138,24 @@ components:
         - status
         - publishAfter
         - updatedAt
+      type: object
+    SitePostPhoto:
+      additionalProperties: false
+      properties:
+        name:
+          description: The file name as sent.
+          maxLength: 255
+          minLength: 1
+          type: string
+        path:
+          description: Where the picture was saved.
+          maxLength: 512
+          minLength: 1
+          pattern: ^assets/
+          type: string
+      required:
+        - name
+        - path
       type: object
     SitePostStatus:
       enum:
@@ -117277,7 +117356,7 @@ paths:
       x-gala-success-category: query
       x-gala-tenant-scope: NONE
     post:
-      description: "Saves a new post, or changes the post at `path`. With `publish` false the answer is `DRAFT`, and a live post stays as it is until the change is published. With `publish` true and no release date the answer is `PUBLISHING`. With `publish` true and a `releaseDate` in the future the answer is `SCHEDULED`. A key with `DRAFT` access that asks to publish answers `403 AUTHORIZATION_DENIED` and nothing is saved. `releaseDate` needs Staggered release switched on for the site. `Idempotency-Key` is optional: without it, a repeat of a request whose content is still the latest saved text of the post changes nothing; if the post changed since, the request is saved again. Send the key as `Authorization: Bearer gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`; the key is kept and works again after an upgrade."
+      description: "Saves a new post, or changes the post at `path`. With `publish` false the answer is `DRAFT`, and a live post stays as it is until the change is published. With `publish` true and no release date the answer is `PUBLISHING`. With `publish` true and a `releaseDate` in the future the answer is `SCHEDULED`. A key with `DRAFT` access that asks to publish answers `403 AUTHORIZATION_DENIED` and nothing is saved. `releaseDate` needs Staggered release switched on for the site. `Idempotency-Key` is optional: without it, a repeat of a request whose content is still the latest saved text of the post changes nothing; if the post changed since, the request is saved again. Send the key as `Authorization: Bearer gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`; the key is kept and works again after an upgrade. Send `multipart/form-data` in place of JSON to send pictures with the post. A picture address on another website, or a picture file the site does not have and the request did not send, is refused with `422 VALIDATION_FAILED` and nothing is saved, because such a post would stop the whole site from publishing."
       operationId: postSitePosts
       parameters:
         - $ref: "#/components/parameters/XCorrelationId"
@@ -117294,6 +117373,22 @@ paths:
                   title: My post
             schema:
               $ref: "#/components/schemas/PostSitePostsRequest"
+          multipart/form-data:
+            encoding:
+              photos:
+                contentType: image/jpeg, image/png, image/webp, image/gif, image/avif
+              tags:
+                explode: true
+                style: form
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  body: "![what it shows](beach.jpg)"
+                  publish: false
+                  title: My post
+            schema:
+              $ref: "#/components/schemas/PostSitePostsMultipartRequest"
         required: true
       responses:
         "201":
@@ -117306,6 +117401,9 @@ paths:
                     changeId: 018f0000-0000-7000-8000-000000000001
                     editorUrl: https://app.galascribe.com/sites/018f0000-0000-7000-8000-000000000001/018f0000-0000-7000-8000-000000000001/posts/content%2Fmy-post
                     path: content/my-post.md
+                    photos:
+                      - name: beach.jpg
+                        path: assets/beach.jpg
                     postUrl: https://example.com/my-post/
                     publishId: null
                     status: DRAFT

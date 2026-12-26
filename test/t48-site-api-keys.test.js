@@ -308,3 +308,76 @@ test('3.78.0 a key can be made with no end date', () => {
     assert.equal(admits(name, without), false, name);
   }
 });
+
+test('3.79.0 a post can be sent with pictures', () => {
+  const { content } = SAVE.requestBody;
+  assert.deepEqual(Object.keys(content), [
+    'application/json',
+    'multipart/form-data',
+  ]);
+  assert.equal(
+    content['application/json'].schema.$ref,
+    '#/components/schemas/PostSitePostsRequest',
+  );
+  const media = content['multipart/form-data'];
+  const name = 'PostSitePostsMultipartRequest';
+  assert.equal(media.schema.$ref, `#/components/schemas/${name}`);
+  assert.deepEqual(media.encoding, {
+    photos: {
+      contentType: 'image/jpeg, image/png, image/webp, image/gif, image/avif',
+    },
+    tags: { explode: true, style: 'form' },
+  });
+  const multipart = schemas[name];
+  const json = schemas.PostSitePostsRequest;
+  assert.equal(multipart.additionalProperties, json.additionalProperties);
+  assert.deepEqual(multipart.required, ['title', 'body']);
+  assert.deepEqual(
+    Object.keys(multipart.properties).sort(),
+    [...Object.keys(json.properties), 'photos'].sort(),
+  );
+  for (const field of [
+    'title',
+    'body',
+    'description',
+    'slug',
+    'releaseDate',
+    'path',
+  ]) {
+    assert.deepEqual(
+      multipart.properties[field],
+      json.properties[field],
+      field,
+    );
+  }
+  assert.equal(multipart.properties.photos.maxItems, 10);
+  assert.deepEqual(multipart.properties.photos.items, {
+    format: 'binary',
+    type: 'string',
+  });
+  assert.ok(admits(name, media.examples.nominal.value));
+  assert.ok(admits(name, { title: 'a', body: 'b', tags: [''] }));
+  assert.equal(admits(name, { title: 'a', body: 'b', other: 1 }), false);
+  assert.match(SAVE.description, /422\s+VALIDATION_FAILED/u);
+  assert.ok(
+    SAVE.responses['422']['x-gala-problem-codes'].includes('VALIDATION_FAILED'),
+  );
+});
+
+test('3.79.0 the answer names where each picture was saved', () => {
+  const name = 'PostSitePostsResponse';
+  const answer =
+    SAVE.responses['201'].content['application/json'].examples.nominal.value;
+  assert.ok(schemas[name].required.includes('photos'));
+  assert.ok(admits(name, answer));
+  assert.ok(admits(name, { ...answer, photos: [] }));
+  const { photos, ...without } = answer;
+  assert.equal(admits(name, without), false);
+  assert.equal(
+    admits(name, {
+      ...answer,
+      photos: [{ ...photos[0], path: 'content/beach.jpg' }],
+    }),
+    false,
+  );
+});
