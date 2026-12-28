@@ -4798,8 +4798,12 @@ test('SCHEMA-3.24.0: site:publish-update publishes the head as a person press', 
     .filter(Boolean);
   assert.ok(refs.includes('#/components/parameters/IdempotencyKey'));
   assert.ok(refs.includes('#/components/parameters/XCsrfToken'));
-  assert.deepEqual(operation.security, [{ browserSession: [] }]);
-  assert.equal(operation['x-gala-api-key-scope'], undefined);
+  // SCHEMA-3.81.0: a `publish` key may call it too.
+  assert.deepEqual(operation.security, [
+    { browserSession: [] },
+    { adminApiKey: [] },
+  ]);
+  assert.equal(operation['x-gala-api-key-scope'], 'publish');
   assert.equal(operation['x-gala-capability-key'], 'publication.publish');
   assert.equal(operation['x-gala-assurance-class'], 'RECENT_AUTHENTICATION');
   assert.equal(operation['x-gala-action-grant'], 'none');
@@ -5278,6 +5282,7 @@ test('SCHEMA-3.67.0: the OAuth connector operations, scopes and connected apps',
     'read',
     'content:write',
     'publish',
+    'comments',
   ]);
   const base = 'OrganizationsByOrganizationIdPublicationsByPublicationId';
   assert.equal(rowOf(`get${base}ContentDocuments`).apiKeyScope, 'read');

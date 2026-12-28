@@ -893,6 +893,11 @@ components:
           uniqueItems: true
         kind:
           $ref: "#/components/schemas/AssistanceRequestKind"
+        message:
+          description: "SCHEMA-3.81.0: the writer's question. Required when `kind` is `QUESTION` and not accepted for the other kinds; either breach is `400 VALIDATION_FAILED`."
+          maxLength: 2000
+          minLength: 1
+          type: string
         note:
           description: Anything the person wants the Galascribe team to know.
           maxLength: 1000
@@ -901,11 +906,12 @@ components:
         - kind
       type: object
     AssistanceRequestKind:
-      description: "`GALASCRIBE_HOSTING`: host what GitHub Pages does not allow. `DOMAIN_REGISTRATION`: register the included domain by hand. `DOMAIN_MOVE`: move a registered domain to the author's own account."
+      description: "`GALASCRIBE_HOSTING`: host what GitHub Pages does not allow. `DOMAIN_REGISTRATION`: register the included domain by hand. `DOMAIN_MOVE`: move a registered domain to the author's own account. SCHEMA-3.81.0 `QUESTION`: a writer's question to the Galascribe team, carried in `message`."
       enum:
         - GALASCRIBE_HOSTING
         - DOMAIN_REGISTRATION
         - DOMAIN_MOVE
+        - QUESTION
       type: string
     AssistanceRequestList:
       additionalProperties: false
@@ -1499,11 +1505,12 @@ components:
       pattern: ^(?:https://[^\s#]+|http://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?(?:/[^\s#]*)?)$
       type: string
     ConnectorScope:
-      description: "SCHEMA-3.67.0: a scope a connector token may carry. `demo:setup` is never one of them."
+      description: "SCHEMA-3.67.0: a scope a connector token may carry. SCHEMA-3.81.0 adds `comments`: read the comment moderation queue and record a moderator's decision. `demo:setup` and `moderation:check` are never among them."
       enum:
         - read
         - content:write
         - publish
+        - comments
       type: string
     Consequence:
       additionalProperties: false
@@ -3866,7 +3873,7 @@ components:
         scopes:
           items:
             $ref: "#/components/schemas/ConnectorScope"
-          maxItems: 3
+          maxItems: 4
           minItems: 1
           type: array
           uniqueItems: true
@@ -6748,7 +6755,7 @@ components:
               scopes:
                 items:
                   $ref: "#/components/schemas/ConnectorScope"
-                maxItems: 3
+                maxItems: 4
                 minItems: 1
                 type: array
                 uniqueItems: true
@@ -12097,13 +12104,14 @@ components:
       pattern: ^[0-9A-HJKMNP-TV-Z]{8}$
       type: string
     PlatformApiKeyScope:
-      description: What an admin API key may do. Each scope names a closed set of operations through `x-gala-api-key-scope`; an operation without that extension is never callable with a key.
+      description: What an admin API key may do. Each scope names a closed set of operations through `x-gala-api-key-scope`; an operation without that extension is never callable with a key. SCHEMA-3.81.0 `comments` (the comment moderation queue and decision) is for a connector; an admin API key is not offered it.
       enum:
         - read
         - demo:setup
         - content:write
         - publish
         - moderation:check
+        - comments
       type: string
     PlatformAssistanceRequest:
       additionalProperties: false
@@ -12129,6 +12137,11 @@ components:
           uniqueItems: true
         kind:
           $ref: "#/components/schemas/AssistanceRequestKind"
+        message:
+          description: "SCHEMA-3.81.0: the writer's question. Present when `kind` is `QUESTION`; absent for other kinds."
+          maxLength: 2000
+          minLength: 1
+          type: string
         note:
           description: The person's note.
           maxLength: 1000
@@ -21952,7 +21965,7 @@ components:
         scope:
           maxLength: 200
           minLength: 1
-          pattern: "^(?:read|content:write|publish)(?: (?:read|content:write|publish))*$"
+          pattern: "^(?:read|content:write|publish|comments)(?: (?:read|content:write|publish|comments))*$"
           type: string
         token_type:
           enum:
@@ -36881,7 +36894,7 @@ paths:
       x-gala-tenant-scope: NONE
   /v2/oauth/authorize:
     get:
-      description: "RFC 6749 section 4.1.1 authorization request with RFC 7636 PKCE (S256 only). A browser route: the person's browser navigates here, so the answer is always a redirect. The API forces a fresh sign-in, records a pending authorization request and answers 302 with `Location` set to the App consent route `/connect/claude?request=<requestId>`. When the `client_id` is registered and the `redirect_uri` matches one of its registered URIs but another parameter is wrong, it answers 302 to that `redirect_uri` with the RFC 6749 `error` and `state`. When the client or redirect URI cannot be trusted it answers 400 and never redirects. `scope` is a space-delimited list of `read`, `content:write` and `publish`; an absent `scope` asks for `read` only. `resource` is the RFC 8707 resource indicator (the MCP server URL) and, when present, must name this deployment's MCP server. No API-key scope: a key never reaches this route."
+      description: "RFC 6749 section 4.1.1 authorization request with RFC 7636 PKCE (S256 only). A browser route: the person's browser navigates here, so the answer is always a redirect. The API forces a fresh sign-in, records a pending authorization request and answers 302 with `Location` set to the App consent route `/connect/claude?request=<requestId>`. When the `client_id` is registered and the `redirect_uri` matches one of its registered URIs but another parameter is wrong, it answers 302 to that `redirect_uri` with the RFC 6749 `error` and `state`. When the client or redirect URI cannot be trusted it answers 400 and never redirects. `scope` is a space-delimited list of `read`, `content:write`, `publish` and `comments` (SCHEMA-3.81.0); an absent `scope` asks for `read` only. `resource` is the RFC 8707 resource indicator (the MCP server URL) and, when present, must name this deployment's MCP server. No API-key scope: a key never reaches this route."
       operationId: getOauthAuthorize
       parameters:
         - $ref: "#/components/parameters/XCorrelationId"
@@ -36935,7 +36948,7 @@ paths:
           schema:
             maxLength: 200
             minLength: 1
-            pattern: "^(?:read|content:write|publish)(?: (?:read|content:write|publish))*$"
+            pattern: "^(?:read|content:write|publish|comments)(?: (?:read|content:write|publish|comments))*$"
             type: string
         - example: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
           in: query
@@ -49978,8 +49991,10 @@ paths:
         on the Free plan. Asks the Galascribe team to do something by hand for the
         site: `GALASCRIBE_HOSTING` (host what GitHub does not allow, with the
         `findingCodes` of the hosting check), `DOMAIN_REGISTRATION` (register the
-        included domain `domainName` for the author) or `DOMAIN_MOVE` (move the
-        domain `domainName` to the author's own account). The request is `OPEN`
+        included domain `domainName` for the author), `DOMAIN_MOVE` (move the
+        domain `domainName` to the author's own account) or `QUESTION`
+        (SCHEMA-3.81.0: ask the team a question, carried in `message`, which is
+        required for this kind and not accepted for the others). The request is `OPEN`
         until an operator closes it. When a request of the same `kind` is already
         `OPEN` for the site, that request is returned with `200` and nothing new
         is created.
@@ -54440,12 +54455,14 @@ paths:
             - DEPENDENCY_UNAVAILABLE
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: list the history of one content document
       tags:
         - organizations
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
         - Active repository binding and configured GitHub App identity capability
+      x-gala-api-key-scope: read
       x-gala-capability-key: publication.view
       x-gala-concurrency: binding-epoch
       x-gala-conditional-capabilities: []
@@ -68330,12 +68347,14 @@ paths:
             - TRANSFER_PENDING
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: record a moderation decision on one comment
       tags:
         - moderation
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
         - NONE
+      x-gala-api-key-scope: comments
       x-gala-capability-key: publication.moderate
       x-gala-concurrency: authorization-and-publication-epochs
       x-gala-conditional-capabilities: []
@@ -68516,12 +68535,14 @@ paths:
             - RESOURCE_NOT_FOUND
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: list comments awaiting or carrying a moderation outcome
       tags:
         - moderation
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
         - NONE
+      x-gala-api-key-scope: comments
       x-gala-capability-key: publication.moderate
       x-gala-concurrency: authorization-and-publication-epochs
       x-gala-conditional-capabilities: []
@@ -83726,12 +83747,14 @@ paths:
             - RESOURCE_NOT_FOUND
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: read the site summary of this publication
       tags:
         - organizations
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
         - NONE
+      x-gala-api-key-scope: read
       x-gala-capability-key: publication.view
       x-gala-concurrency: publication-and-destination-epochs
       x-gala-conditional-capabilities: []
@@ -84584,6 +84607,7 @@ paths:
             - DEPENDENCY_UNAVAILABLE
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: publish the repository head as the update to the live site
       tags:
         - organizations
@@ -84591,6 +84615,7 @@ paths:
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
         - Active binding epoch, admitted author-source contract, admitted destination, and no transfer or retirement fence
+      x-gala-api-key-scope: publish
       x-gala-assurance-class: RECENT_AUTHENTICATION
       x-gala-capability-key: publication.publish
       x-gala-concurrency: publication-and-destination-epochs

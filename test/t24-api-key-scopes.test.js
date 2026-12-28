@@ -26,21 +26,26 @@ const EXPECTED = Object.freeze({
   [`get${P}AnalyticsSettings`]: 'read',
   [`get${P}Content`]: 'read',
   [`get${P}ContentDocuments`]: 'read',
+  [`get${P}ContentDocumentsHistory`]: 'read',
   [`get${P}Deployments`]: 'publish',
   [`get${P}DeploymentsByGenerationId`]: 'publish',
   [`get${P}InteractionSettings`]: 'read',
+  [`get${P}ModerationQueue`]: 'comments',
   [`get${P}PolicySettings`]: 'read',
   [`get${P}PostPlan`]: 'content:write',
   [`get${P}PostPlanPolicy`]: 'content:write',
   [`get${P}RepositoryChanges`]: 'read',
   [`get${P}RepositoryChangesByChangeId`]: 'read',
+  [`get${P}Site`]: 'read',
   getOrganizations: 'read',
   getPlatformDemoSitesByPublicationId: 'demo:setup',
   getPlatformDemoSitesPreflight: 'demo:setup',
   [`post${O}OperationsByOperationIdCancel`]: 'publish',
   [`post${P}ChangesPublish`]: 'publish',
   [`post${P}ContentChangesPlan`]: 'content:write',
+  [`post${P}ModerationCommentsByCommentIdDecide`]: 'comments',
   [`post${P}RepositoryChangesByChangeIdConfirm`]: 'content:write',
+  [`post${P}SitePublishUpdate`]: 'publish',
   getPlatformContentChecksByCheckIdPicture: 'moderation:check',
   postPlatformContentChecksByCheckIdVerdict: 'moderation:check',
   postPlatformContentChecksClaims: 'moderation:check',
@@ -80,7 +85,14 @@ function keyOperation(overrides) {
 test('the scope vocabulary is closed', () => {
   assert.deepEqual(
     [...API_KEY_SCOPES],
-    ['read', 'demo:setup', 'content:write', 'publish', 'moderation:check'],
+    [
+      'read',
+      'demo:setup',
+      'content:write',
+      'publish',
+      'moderation:check',
+      'comments',
+    ],
   );
 });
 
@@ -182,6 +194,21 @@ test('the checker rejects every human-only operation class', () => {
           path: '/v2/platform/plans/{planKey}',
           method: 'put',
           tags: ['platform'],
+        },
+      ],
+      [
+        'other moderation',
+        {
+          path: '/v2/organizations/{organizationId}/publications/{publicationId}/moderation/bans',
+          tags: ['moderation'],
+          scope: 'comments',
+        },
+      ],
+      [
+        'moderation queue under another scope',
+        {
+          path: '/v2/organizations/{organizationId}/publications/{publicationId}/moderation/queue',
+          tags: ['moderation'],
         },
       ],
       ['session', { path: '/v2/session', tags: ['session'] }],

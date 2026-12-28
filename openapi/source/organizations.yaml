@@ -13899,12 +13899,14 @@ paths:
             - RESOURCE_NOT_FOUND
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: read the site summary of this publication
       tags:
         - organizations
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
         - NONE
+      x-gala-api-key-scope: read
       x-gala-capability-key: publication.view
       x-gala-concurrency: publication-and-destination-epochs
       x-gala-conditional-capabilities: []
@@ -14305,6 +14307,7 @@ paths:
             - DEPENDENCY_UNAVAILABLE
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: publish the repository head as the update to the live site
       tags:
         - organizations
@@ -14313,6 +14316,7 @@ paths:
       x-gala-activation-guards:
         - Active binding epoch, admitted author-source contract, admitted
           destination, and no transfer or retirement fence
+      x-gala-api-key-scope: publish
       x-gala-assurance-class: RECENT_AUTHENTICATION
       x-gala-capability-key: publication.publish
       x-gala-concurrency: publication-and-destination-epochs
@@ -15880,6 +15884,7 @@ paths:
             - DEPENDENCY_UNAVAILABLE
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: list the history of one content document
       tags:
         - organizations
@@ -15887,6 +15892,7 @@ paths:
       x-gala-activation-guards:
         - Active repository binding and configured GitHub App identity
           capability
+      x-gala-api-key-scope: read
       x-gala-capability-key: publication.view
       x-gala-concurrency: binding-epoch
       x-gala-conditional-capabilities: []
@@ -25000,8 +25006,10 @@ paths:
         on the Free plan. Asks the Galascribe team to do something by hand for the
         site: `GALASCRIBE_HOSTING` (host what GitHub does not allow, with the
         `findingCodes` of the hosting check), `DOMAIN_REGISTRATION` (register the
-        included domain `domainName` for the author) or `DOMAIN_MOVE` (move the
-        domain `domainName` to the author's own account). The request is `OPEN`
+        included domain `domainName` for the author), `DOMAIN_MOVE` (move the
+        domain `domainName` to the author's own account) or `QUESTION`
+        (SCHEMA-3.81.0: ask the team a question, carried in `message`, which is
+        required for this kind and not accepted for the others). The request is `OPEN`
         until an operator closes it. When a request of the same `kind` is already
         `OPEN` for the site, that request is returned with `200` and nothing new
         is created.

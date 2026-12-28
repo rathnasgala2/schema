@@ -630,11 +630,11 @@ paths:
         registered URIs but another parameter is wrong, it answers 302 to that
         `redirect_uri` with the RFC 6749 `error` and `state`. When the client or
         redirect URI cannot be trusted it answers 400 and never redirects.
-        `scope` is a space-delimited list of `read`, `content:write` and
-        `publish`; an absent `scope` asks for `read` only. `resource` is the RFC
-        8707 resource indicator (the MCP server URL) and, when present, must
-        name this deployment's MCP server. No API-key scope: a key never reaches
-        this route."
+        `scope` is a space-delimited list of `read`, `content:write`, `publish`
+        and `comments` (SCHEMA-3.81.0); an absent `scope` asks for `read` only.
+        `resource` is the RFC 8707 resource indicator (the MCP server URL) and,
+        when present, must name this deployment's MCP server. No API-key scope:
+        a key never reaches this route."
       operationId: getOauthAuthorize
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -689,8 +689,8 @@ paths:
             maxLength: 200
             minLength: 1
             pattern:
-              '^(?:read|content:write|publish)(?:
-              (?:read|content:write|publish))*$'
+              '^(?:read|content:write|publish|comments)(?:
+              (?:read|content:write|publish|comments))*$'
             type: string
         - example: EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
           in: query

@@ -18263,13 +18263,16 @@ components:
       description:
         What an admin API key may do. Each scope names a closed set of
         operations through `x-gala-api-key-scope`; an operation without that
-        extension is never callable with a key.
+        extension is never callable with a key. SCHEMA-3.81.0 `comments` (the
+        comment moderation queue and decision) is for a connector; an admin API
+        key is not offered it.
       enum:
         - read
         - demo:setup
         - content:write
         - publish
         - moderation:check
+        - comments
       type: string
     ContentCheckKind:
       description: |-
@@ -21184,11 +21187,14 @@ components:
       description:
         "`GALASCRIBE_HOSTING`: host what GitHub Pages does not allow.
         `DOMAIN_REGISTRATION`: register the included domain by hand.
-        `DOMAIN_MOVE`: move a registered domain to the author's own account."
+        `DOMAIN_MOVE`: move a registered domain to the author's own account.
+        SCHEMA-3.81.0 `QUESTION`: a writer's question to the Galascribe team,
+        carried in `message`."
       enum:
         - GALASCRIBE_HOSTING
         - DOMAIN_REGISTRATION
         - DOMAIN_MOVE
+        - QUESTION
       type: string
     AssistanceRequestState:
       description:
@@ -21221,6 +21227,14 @@ components:
           uniqueItems: true
         kind:
           $ref: '#/components/schemas/AssistanceRequestKind'
+        message:
+          description:
+            "SCHEMA-3.81.0: the writer's question. Required when `kind` is
+            `QUESTION` and not accepted for the other kinds; either breach is
+            `400 VALIDATION_FAILED`."
+          maxLength: 2000
+          minLength: 1
+          type: string
         note:
           description: Anything the person wants the Galascribe team to know.
           maxLength: 1000
@@ -21313,6 +21327,13 @@ components:
           uniqueItems: true
         kind:
           $ref: '#/components/schemas/AssistanceRequestKind'
+        message:
+          description:
+            "SCHEMA-3.81.0: the writer's question. Present when `kind` is
+            `QUESTION`; absent for other kinds."
+          maxLength: 2000
+          minLength: 1
+          type: string
         note:
           description: The person's note.
           maxLength: 1000
@@ -25285,12 +25306,14 @@ components:
       type: string
     ConnectorScope:
       description:
-        'SCHEMA-3.67.0: a scope a connector token may carry. `demo:setup` is
-        never one of them.'
+        "SCHEMA-3.67.0: a scope a connector token may carry. SCHEMA-3.81.0 adds
+        `comments`: read the comment moderation queue and record a moderator's
+        decision. `demo:setup` and `moderation:check` are never among them."
       enum:
         - read
         - content:write
         - publish
+        - comments
       type: string
     GetOauthAuthorizationRequestsByRequestIdResponse:
       additionalProperties: false
@@ -25319,7 +25342,7 @@ components:
         scopes:
           items:
             $ref: '#/components/schemas/ConnectorScope'
-          maxItems: 3
+          maxItems: 4
           minItems: 1
           type: array
           uniqueItems: true
@@ -25383,7 +25406,7 @@ components:
               scopes:
                 items:
                   $ref: '#/components/schemas/ConnectorScope'
-                maxItems: 3
+                maxItems: 4
                 minItems: 1
                 type: array
                 uniqueItems: true
@@ -25660,8 +25683,8 @@ components:
           maxLength: 200
           minLength: 1
           pattern:
-            '^(?:read|content:write|publish)(?:
-            (?:read|content:write|publish))*$'
+            '^(?:read|content:write|publish|comments)(?:
+            (?:read|content:write|publish|comments))*$'
           type: string
         token_type:
           enum:

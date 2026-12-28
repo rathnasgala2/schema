@@ -19,6 +19,8 @@ const KEY_REACHABLE_TAGS = Object.freeze([
   // SCHEMA-3.67.0: the post plan reads are key-callable (`content:write`).
   'post-plan',
 ]);
+const COMMENT_MODERATION_PATHS =
+  /\/publications\/\{publicationId\}\/moderation\/(?:queue|comments\/\{commentId\}:decide)$/u;
 // Path fragments that name a human-only act. Each is matched against the route.
 const HUMAN_ONLY_PATH_RULES = /** @type {ReadonlyArray<[string, RegExp]>} */ ([
   ['owner transfer', /\/owner-transfers?(?:[/:]|$)/u],
@@ -134,7 +136,15 @@ export function findApiKeyScopeViolations(operations) {
         violations.push(`${identity}: a ${name} operation is key-callable`);
       }
     }
-    if (!operation.tags.every((tag) => KEY_REACHABLE_TAGS.includes(tag))) {
+    // SCHEMA-3.81.0: the moderation tag stays refused except for the queue
+    // read and the moderator's decision, under `comments` alone.
+    const isCommentModeration =
+      operation.scope === 'comments' &&
+      COMMENT_MODERATION_PATHS.test(operation.path);
+    if (
+      !isCommentModeration &&
+      !operation.tags.every((tag) => KEY_REACHABLE_TAGS.includes(tag))
+    ) {
       violations.push(
         `${identity}: tag ${operation.tags.join(',')} is never key-callable`,
       );

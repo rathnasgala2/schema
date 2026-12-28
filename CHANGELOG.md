@@ -8,6 +8,29 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.81.0] - 2026-12-27
+
+Site care through a connector, and a writer's question to the Galascribe team.
+Additive.
+
+### Added
+
+- The connector and API key scope `comments`, on the comment moderation queue
+  (`GET .../moderation/queue`) and the moderator's decision
+  (`POST .../moderation/comments/{commentId}:decide`). `ConnectorScope`,
+  `PlatformApiKeyScope` and the `scope` patterns of `getOauthAuthorize` and the
+  token response carry it; an admin API key is not offered it.
+- `AssistanceRequestKind` `QUESTION`, with `message` (1 to 2000 characters) on
+  `AssistanceRequestCreate` and `PlatformAssistanceRequest`: required for
+  `QUESTION`, not accepted for the other kinds (`400 VALIDATION_FAILED`).
+
+### Changed
+
+- A key with `read` may call `GET .../publications/{publicationId}/site` and
+  `GET .../content/documents/history`; a key with `publish` may call
+  `POST .../site:publish-update`.
+- The connector scope arrays admit four entries.
+
 ## [3.80.0] - 2026-12-26
 
 Trusted websites: a site's owner lists websites of their own, and readers can
@@ -5529,7 +5552,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.80.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.81.0...HEAD
+[3.81.0]: https://github.com/rathnasgala2/schema/compare/v3.80.0...v3.81.0
 [3.80.0]: https://github.com/rathnasgala2/schema/compare/v3.79.0...v3.80.0
 [3.79.0]: https://github.com/rathnasgala2/schema/compare/v3.78.0...v3.79.0
 [3.78.0]: https://github.com/rathnasgala2/schema/compare/v3.77.0...v3.78.0
