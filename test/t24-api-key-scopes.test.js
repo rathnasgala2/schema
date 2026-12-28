@@ -24,12 +24,14 @@ const EXPECTED = Object.freeze({
   [`get${P}`]: 'read',
   [`get${P}AdsSettings`]: 'read',
   [`get${P}AnalyticsSettings`]: 'read',
+  [`get${P}Appearance`]: 'read',
   [`get${P}Content`]: 'read',
   [`get${P}ContentDocuments`]: 'read',
   [`get${P}ContentDocumentsHistory`]: 'read',
   [`get${P}Deployments`]: 'publish',
   [`get${P}DeploymentsByGenerationId`]: 'publish',
   [`get${P}InteractionSettings`]: 'read',
+  [`get${P}MenuLinks`]: 'read',
   [`get${P}ModerationQueue`]: 'comments',
   [`get${P}PolicySettings`]: 'read',
   [`get${P}PostPlan`]: 'content:write',
@@ -55,6 +57,7 @@ const EXPECTED = Object.freeze({
   [`put${P}AdsSettings`]: 'content:write',
   [`put${P}AnalyticsSettings`]: 'content:write',
   [`put${P}InteractionSettings`]: 'content:write',
+  [`put${P}MenuLinks`]: 'content:write',
   [`put${P}PolicySettings`]: 'content:write',
 });
 

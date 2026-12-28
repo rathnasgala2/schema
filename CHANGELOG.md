@@ -30,6 +30,8 @@ Additive.
   `GET .../content/documents/history`; a key with `publish` may call
   `POST .../site:publish-update`; a key with `content:write` may open an
   assistance request and call `POST .../domains/{domainId}:check`.
+- A key with `read` may also call `GET .../menu-links` and `GET .../appearance`;
+  a key with `content:write` may call `PUT .../menu-links`.
 - The connector scope arrays admit four entries.
 
 ## [3.80.0] - 2026-12-26
