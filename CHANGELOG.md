@@ -20,15 +20,16 @@ Additive.
   (`POST .../moderation/comments/{commentId}:decide`). `ConnectorScope`,
   `PlatformApiKeyScope` and the `scope` patterns of `getOauthAuthorize` and the
   token response carry it; an admin API key is not offered it.
-- `AssistanceRequestKind` `QUESTION`, with `message` (1 to 2000 characters) on
-  `AssistanceRequestCreate` and `PlatformAssistanceRequest`: required for
-  `QUESTION`, not accepted for the other kinds (`400 VALIDATION_FAILED`).
+- `AssistanceRequestKind` `QUESTION`, carried in `note` (required for this kind,
+  `400 VALIDATION_FAILED` at `/note`). Included in every plan; each question is
+  its own request; at most three open per site, then `422 VALIDATION_FAILED`.
 
 ### Changed
 
 - A key with `read` may call `GET .../publications/{publicationId}/site` and
   `GET .../content/documents/history`; a key with `publish` may call
-  `POST .../site:publish-update`.
+  `POST .../site:publish-update`; a key with `content:write` may open an
+  assistance request and call `POST .../domains/{domainId}:check`.
 - The connector scope arrays admit four entries.
 
 ## [3.80.0] - 2026-12-26

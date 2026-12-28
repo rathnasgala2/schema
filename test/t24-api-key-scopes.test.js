@@ -41,8 +41,10 @@ const EXPECTED = Object.freeze({
   getPlatformDemoSitesByPublicationId: 'demo:setup',
   getPlatformDemoSitesPreflight: 'demo:setup',
   [`post${O}OperationsByOperationIdCancel`]: 'publish',
+  [`post${P}AssistanceRequests`]: 'content:write',
   [`post${P}ChangesPublish`]: 'publish',
   [`post${P}ContentChangesPlan`]: 'content:write',
+  [`post${P}DomainsByDomainIdCheck`]: 'content:write',
   [`post${P}ModerationCommentsByCommentIdDecide`]: 'comments',
   [`post${P}RepositoryChangesByChangeIdConfirm`]: 'content:write',
   [`post${P}SitePublishUpdate`]: 'publish',
@@ -209,6 +211,14 @@ test('the checker rejects every human-only operation class', () => {
         {
           path: '/v2/organizations/{organizationId}/publications/{publicationId}/moderation/queue',
           tags: ['moderation'],
+        },
+      ],
+      [
+        'other domain operation',
+        {
+          path: '/v2/organizations/{organizationId}/publications/{publicationId}/domains/{domainId}:remove',
+          tags: ['domains'],
+          scope: 'content:write',
         },
       ],
       ['session', { path: '/v2/session', tags: ['session'] }],

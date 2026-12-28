@@ -25002,17 +25002,26 @@ paths:
   /v2/organizations/{organizationId}/publications/{publicationId}/assistance-requests:
     post:
       description: |
-        Needs `publication.settings.manage`. Paid plans only: `409 PLAN_REQUIRED`
-        on the Free plan. Asks the Galascribe team to do something by hand for the
-        site: `GALASCRIBE_HOSTING` (host what GitHub does not allow, with the
-        `findingCodes` of the hosting check), `DOMAIN_REGISTRATION` (register the
-        included domain `domainName` for the author), `DOMAIN_MOVE` (move the
-        domain `domainName` to the author's own account) or `QUESTION`
-        (SCHEMA-3.81.0: ask the team a question, carried in `message`, which is
-        required for this kind and not accepted for the others). The request is `OPEN`
-        until an operator closes it. When a request of the same `kind` is already
+        Needs `publication.settings.manage`. Asks the Galascribe team for help
+        with the site: `GALASCRIBE_HOSTING` (host what GitHub does not allow,
+        with the `findingCodes` of the hosting check), `DOMAIN_REGISTRATION`
+        (register the included domain `domainName` for the author),
+        `DOMAIN_MOVE` (move the domain `domainName` to the author's own account)
+        or `QUESTION` (SCHEMA-3.81.0: ask the team a question, carried in
+        `note`). The request is `OPEN` until an operator closes it.
+
+        The first three kinds are for paid plans only: `409 PLAN_REQUIRED` on
+        the Free plan. When a request of the same one of these kinds is already
         `OPEN` for the site, that request is returned with `200` and nothing new
         is created.
+
+        `QUESTION` is included in every plan and never answers `PLAN_REQUIRED`.
+        `note` is required: missing or blank is `400 VALIDATION_FAILED` at
+        `/note`. Each question is its own request, answered `201`, so an open
+        question does not swallow a new one (a replay of the same
+        `Idempotency-Key` still answers the request it created). At most three
+        `QUESTION` requests may be `OPEN` for a site; a fourth is `422
+        VALIDATION_FAILED` until the team closes one.
       operationId: postOrganizationsByOrganizationIdPublicationsByPublicationIdAssistanceRequests
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -25173,14 +25182,45 @@ paths:
           x-gala-problem-codes:
             - COMMAND_REPLAY_CONFLICT
             - PLAN_REQUIRED
+        '422':
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail:
+                      Three questions are already open for this site. See the
+                      operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 422
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
       security:
         - browserSession: []
+        - adminApiKey: []
       summary: ask Galascribe for help with a site
       tags:
         - organizations
       x-gala-activation-gate: MVP
       x-gala-activation-guards:
         - NONE
+      x-gala-api-key-scope: content:write
       x-gala-capability-key: publication.settings.manage
       x-gala-concurrency: none
       x-gala-conditional-capabilities: []

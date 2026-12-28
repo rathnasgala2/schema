@@ -21189,7 +21189,7 @@ components:
         `DOMAIN_REGISTRATION`: register the included domain by hand.
         `DOMAIN_MOVE`: move a registered domain to the author's own account.
         SCHEMA-3.81.0 `QUESTION`: a writer's question to the Galascribe team,
-        carried in `message`."
+        carried in `note`."
       enum:
         - GALASCRIBE_HOSTING
         - DOMAIN_REGISTRATION
@@ -21227,16 +21227,12 @@ components:
           uniqueItems: true
         kind:
           $ref: '#/components/schemas/AssistanceRequestKind'
-        message:
-          description:
-            "SCHEMA-3.81.0: the writer's question. Required when `kind` is
-            `QUESTION` and not accepted for the other kinds; either breach is
-            `400 VALIDATION_FAILED`."
-          maxLength: 2000
-          minLength: 1
-          type: string
         note:
-          description: Anything the person wants the Galascribe team to know.
+          description:
+            'Anything the person wants the Galascribe team to know.
+            SCHEMA-3.81.0: required for `QUESTION`, where it is the question (1
+            to 1000 characters; missing or blank is `400 VALIDATION_FAILED` at
+            `/note`); optional for the other kinds.'
           maxLength: 1000
           type: string
       required:
@@ -21327,13 +21323,6 @@ components:
           uniqueItems: true
         kind:
           $ref: '#/components/schemas/AssistanceRequestKind'
-        message:
-          description:
-            "SCHEMA-3.81.0: the writer's question. Present when `kind` is
-            `QUESTION`; absent for other kinds."
-          maxLength: 2000
-          minLength: 1
-          type: string
         note:
           description: The person's note.
           maxLength: 1000

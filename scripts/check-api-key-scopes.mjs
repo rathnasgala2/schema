@@ -21,6 +21,8 @@ const KEY_REACHABLE_TAGS = Object.freeze([
 ]);
 const COMMENT_MODERATION_PATHS =
   /\/publications\/\{publicationId\}\/moderation\/(?:queue|comments\/\{commentId\}:decide)$/u;
+const DOMAIN_CHECK_PATH =
+  /\/publications\/\{publicationId\}\/domains\/\{domainId\}:check$/u;
 // Path fragments that name a human-only act. Each is matched against the route.
 const HUMAN_ONLY_PATH_RULES = /** @type {ReadonlyArray<[string, RegExp]>} */ ([
   ['owner transfer', /\/owner-transfers?(?:[/:]|$)/u],
@@ -141,8 +143,14 @@ export function findApiKeyScopeViolations(operations) {
     const isCommentModeration =
       operation.scope === 'comments' &&
       COMMENT_MODERATION_PATHS.test(operation.path);
+    // SCHEMA-3.81.0: likewise one domain operation, the DNS check of a domain
+    // already on the site, under `content:write` alone.
+    const isDomainCheck =
+      operation.scope === 'content:write' &&
+      DOMAIN_CHECK_PATH.test(operation.path);
     if (
       !isCommentModeration &&
+      !isDomainCheck &&
       !operation.tags.every((tag) => KEY_REACHABLE_TAGS.includes(tag))
     ) {
       violations.push(

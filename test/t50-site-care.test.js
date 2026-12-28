@@ -37,9 +37,25 @@ test('3.81.0 comments is a connector scope and demo and check scopes are not', (
 test('3.81.0 a writer can ask the Galascribe team a question', () => {
   assert.ok(schemas.AssistanceRequestKind.enum.includes('QUESTION'));
   for (const name of ['AssistanceRequestCreate', 'PlatformAssistanceRequest']) {
-    const { message } = schemas[name].properties;
-    assert.equal(message.minLength, 1, name);
-    assert.equal(message.maxLength, 2000, name);
-    assert.ok(!schemas[name].required.includes('message'), name);
+    assert.equal(schemas[name].properties.message, undefined, name);
+    assert.equal(schemas[name].properties.note.maxLength, 1000, name);
+  }
+  const open =
+    bundle.paths[
+      '/v2/organizations/{organizationId}/publications/{publicationId}/assistance-requests'
+    ].post;
+  assert.equal(open['x-gala-api-key-scope'], 'content:write');
+  assert.deepEqual(open.responses['422']['x-gala-problem-codes'], [
+    'VALIDATION_FAILED',
+  ]);
+});
+
+test('3.81.0 a connector cannot reach the operator list or close', () => {
+  for (const operation of [
+    bundle.paths['/v2/platform/assistance-requests'].get,
+    bundle.paths['/v2/platform/assistance-requests/{requestId}:close'].post,
+  ]) {
+    assert.equal(operation['x-gala-api-key-scope'], undefined);
+    assert.deepEqual(operation.security, [{ browserSession: [] }]);
   }
 });
