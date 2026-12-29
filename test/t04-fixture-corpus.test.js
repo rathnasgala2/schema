@@ -151,7 +151,9 @@ const T03_SCHEMA_HASHES = {
     // 3.65.1 (reviewed 2026-12-15): the newsletter union is flattened into named definitions (newsletterLink, newsletterGalascribe). No instance changes.
     //
     // 3.72.0 (reviewed 2026-12-23): the normalized appearance's optional `mediaColor`, `theme` or `original`. Additive.
-    'e9da22eb8ec594e2bbec09aaa82f1ceea9f02f1642bb0695f324abdfaf8cc1c3',
+    //
+    // 3.82.0 (reviewed 2026-12-29): the normalized publication's optional `translations` (new $defs/publicationTranslation) and the normalized policies' optional `translations` (new $defs/policyPageTranslationNormalized, policiesTranslationNormalized). Additive.
+    'db66b4dce54b5cbb22ff44bb3253862301f896aba00370d0f2aed12dd7cdb29f',
   'content-frontmatter':
     // SCHEMA-3.3.0: kind admits edition, with the closed edition block
     // required exactly when kind is edition (new $defs/contentEdition).
@@ -251,7 +253,9 @@ const T03_SCHEMA_HASHES = {
     // 3.64.0 (reviewed 2026-12-15): the optional embeds member (new $defs/embeds). Additive.
     //
     // 3.65.1 (reviewed 2026-12-15): the newsletter union is flattened into named definitions (newsletterLink, newsletterGalascribe). No instance changes.
-    'a3ccc62357ae231cc7d93796f4a89695ee994bd6f79fb19f24a8a8691d463d82',
+    //
+    // 3.82.0 (reviewed 2026-12-29): the optional `translations` member (new $defs/publicationTranslation). Additive.
+    '172d8e8bf475f1e7005e8744eda520de1315f9d0af2bac5fd810e695f1adc17c',
   repository:
     'f641eac15252642b225e0ee58bea4f83d4cf7d706929dfff9148dfdaa0788486',
   'template-composition':

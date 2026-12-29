@@ -25,6 +25,9 @@ const S2_FAMILIES = [
       'build-input-rejects-ads-publisher-id-pattern',
       'build-input-rejects-ads-provider-unknown',
       'build-input-valid-policies',
+      'build-input-valid-translations',
+      'build-input-rejects-empty-policy-translation',
+      'build-input-rejects-untitled-publication-translation',
       'build-input-valid-follows-module',
       'build-input-rejects-follows-unknown-member',
       'build-input-valid-follows-public-count',
@@ -543,7 +546,10 @@ test('legacy generated fixtures remain byte-exact outside the S2 subtree', async
     // 3.72.0 (reviewed 2026-12-23): the build input's normalized appearance
     // takes the same optional `mediaColor`; regenerated its fixtures, the
     // diagnostics and the manifest.
-    '0327ab475c5ee2fff2ba99e814778abb084083450ef940389bf4b5db35ad8250',
+    // 3.82.0 (reviewed 2026-12-29): translations on publication, build input
+    // and the problem's postCount; regenerated their fixtures, the diagnostics
+    // and the manifest.
+    '3c40c4b00b89920f48fc334bc9017eb4d430f9c2e1091d13cd357b7d1834a7bc',
   );
 });
 

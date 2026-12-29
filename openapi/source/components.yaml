@@ -1473,6 +1473,14 @@ components:
           type: string
         terms:
           $ref: '#/components/schemas/SitePolicyPage'
+        translations:
+          description:
+            SCHEMA-3.82.0. The translated Terms and Privacy files the repository
+            has, one entry per language; absent when it has none.
+          items:
+            $ref: '#/components/schemas/SitePolicyTranslation'
+          maxItems: 32
+          type: array
       required:
         - source
         - openChange
@@ -2687,6 +2695,8 @@ components:
           $ref: '#/components/schemas/OperationReason'
         reasonDetails:
           $ref: '#/components/schemas/PageLossGuardDetails'
+        buildProblems:
+          $ref: '#/components/schemas/BuildProblems'
         recoveryActions:
           items:
             maxLength: 80
@@ -3040,6 +3050,8 @@ components:
           $ref: '#/components/schemas/OperationReason'
         reasonDetails:
           $ref: '#/components/schemas/PageLossGuardDetails'
+        buildProblems:
+          $ref: '#/components/schemas/BuildProblems'
         recoveryActions:
           items:
             maxLength: 80
@@ -3160,6 +3172,39 @@ components:
       minLength: 3
       pattern: ^[A-Z][A-Z0-9_]{2,63}$
       type: string
+    BuildProblem:
+      additionalProperties: false
+      description: |
+        SCHEMA-3.82.0. One problem the build named. `code` is the toolchain
+        finding's code and `reasonCode` the finding's `evidence.reasonCode`.
+        `path` is the repository-relative file the finding is about and `line`
+        the line in it. These are codes, a path and a line only: no free text
+        from the build log ever crosses this contract.
+      properties:
+        code:
+          pattern: ^[A-Z][A-Z0-9_]{2,79}$
+          type: string
+        line:
+          minimum: 1
+          type: integer
+        path:
+          $ref: ../schemas/publication.schema.json#/$defs/repoRelativePath
+        reasonCode:
+          pattern: ^[A-Z][A-Z0-9_]{2,79}$
+          type: string
+      required:
+        - code
+      type: object
+    BuildProblems:
+      description: |
+        SCHEMA-3.82.0. Why a build failed. Present only when `reason` is
+        `BUILD_FAILED` and the build named its problem. No free text from the
+        build log is ever carried.
+      items:
+        $ref: '#/components/schemas/BuildProblem'
+      maxItems: 5
+      minItems: 1
+      type: array
     PageLossGuardDetails:
       additionalProperties: false
       description: |
@@ -4591,6 +4636,12 @@ components:
         `listing`, `aiRights` and `performance` (SCHEMA-3.25.1, the
         `publication.schema.json` 3.25.0 members) follow `crawlers`: absent
         keeps the stored value, an object replaces it whole, `null` clears it.
+        SCHEMA-3.82.0: `translations` (the site's title and description in
+        other languages, the `publication.schema.json` 3.82.0 member): absent
+        keeps the stored value, an array replaces it whole, an empty array
+        removes it. One entry per language, never the default language; a
+        breach is `422 VALIDATION_FAILED` under
+        `/publicationProfile/translations`.
         SCHEMA-3.64.0: `embeds` (the origins posts may frame, the
         `publication.schema.json` 3.64.0 member) follows them: absent keeps
         the stored value, an object replaces it whole, `null` clears it.
@@ -4656,6 +4707,11 @@ components:
           x-gala-graphemeLength:
             maximum: 120
             minimum: 1
+        translations:
+          items:
+            $ref: ../schemas/publication.schema.json#/$defs/publicationTranslation
+          maxItems: 32
+          type: array
       type: object
     PostOrganizationsByOrganizationIdPublicationsByPublicationIdOverviewRefreshResponse:
       $ref: '#/components/schemas/PublicationOverview'
@@ -5464,6 +5520,14 @@ components:
       required:
         - change
       type: object
+    DeleteOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorIdResponse:
+      additionalProperties: false
+      properties:
+        change:
+          $ref: '#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdContentChangesPlanResponse'
+      required:
+        - change
+      type: object
     PutOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorIdRequest:
       additionalProperties: false
       properties:
@@ -5498,6 +5562,18 @@ components:
           $ref: '#/components/schemas/SitePolicyPage'
         terms:
           $ref: '#/components/schemas/SitePolicyPage'
+        translations:
+          description:
+            SCHEMA-3.82.0. Terms and Privacy in other languages, written as
+            `gala/theme-pages/terms.<language>.md` and `privacy.<language>.md`
+            (language lowercased). Absent keeps every translated file. An array
+            replaces both files of each language it names, and only those;
+            `null` removes that file. One entry per language, never the default
+            language.
+          items:
+            $ref: '#/components/schemas/SitePolicyTranslation'
+          maxItems: 32
+          type: array
       required:
         - terms
         - privacy
@@ -8531,6 +8607,35 @@ components:
         - id
         - displayName
         - biography
+      type: object
+    SitePolicyTranslation:
+      additionalProperties: false
+      description:
+        SCHEMA-3.82.0. Terms and Privacy in one language other than the site's
+        default, each as Markdown text, or `null` for no file in that language.
+      properties:
+        language:
+          $ref: ../schemas/publication.schema.json#/$defs/bcp47
+        privacy:
+          maxLength: 131072
+          minLength: 1
+          type:
+            - string
+            - 'null'
+          x-gala-utf8ByteLength:
+            maximum: 131072
+        terms:
+          maxLength: 131072
+          minLength: 1
+          type:
+            - string
+            - 'null'
+          x-gala-utf8ByteLength:
+            maximum: 131072
+      required:
+        - language
+        - terms
+        - privacy
       type: object
     SitePolicyPage:
       additionalProperties: false

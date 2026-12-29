@@ -157,6 +157,12 @@ export function createPlatformSchemas(language) {
           description:
             "SCHEMA-3.37.0, optional, carried by a SYNDICATION_CREDENTIAL_REJECTED problem and absent from every other: the platform's own words for why it refused the credential, at most 500 characters, for the author to read as the platform's message (for example `Bad credentials`). It never contains the credential.",
         },
+        postCount: {
+          type: 'integer',
+          minimum: 1,
+          description:
+            'SCHEMA-3.82.0, optional, carried by an AUTHOR_IN_USE problem and absent from every other: how many posts name the author.',
+        },
         details: {
           type: 'object',
           description:

@@ -432,11 +432,24 @@ export type BuildInputPlainText = string;
 export type BuildInputPoliciesNormalized = Readonly<{
   readonly privacy: BuildInputPolicyPageNormalized;
   readonly terms: BuildInputPolicyPageNormalized;
+  readonly translations?: ReadonlyArray<BuildInputPoliciesTranslationNormalized>;
 }>;
+
+export type BuildInputPoliciesTranslationNormalized = unknown &
+  Readonly<{
+    readonly language: BuildInputBcp47;
+    readonly privacy?: BuildInputPolicyPageTranslationNormalized;
+    readonly terms?: BuildInputPolicyPageTranslationNormalized;
+  }>;
 
 export type BuildInputPolicyPageNormalized = Readonly<{
   readonly body: BuildInputRenderableBody;
   readonly title: BuildInputPlainText;
+}>;
+
+export type BuildInputPolicyPageTranslationNormalized = Readonly<{
+  readonly body: BuildInputRenderableBody;
+  readonly title?: BuildInputPlainText;
 }>;
 
 export type BuildInputPostAction =
@@ -505,6 +518,13 @@ export type BuildInputPublicationNormalized = Readonly<{
   readonly socialLinks: ReadonlyArray<BuildInputSocialLink>;
   readonly sourceDigest: BuildInputDigest;
   readonly sourcePath: BuildInputRepoRelativePath;
+  readonly title: BuildInputPlainText;
+  readonly translations?: ReadonlyArray<BuildInputPublicationTranslation>;
+}>;
+
+export type BuildInputPublicationTranslation = Readonly<{
+  readonly description: BuildInputPlainText;
+  readonly language: BuildInputBcp47;
   readonly title: BuildInputPlainText;
 }>;
 

@@ -486,6 +486,13 @@
         },
         "canonicalBase": { "$ref": "#/$defs/urlHttps" },
         "defaultLanguage": { "$ref": "#/$defs/bcp47" },
+        "translations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/publicationTranslation" },
+          "minItems": 0,
+          "maxItems": 32,
+          "description": "SCHEMA-3.82.0: the site's title and description in other languages, as `gala/publication.json` carries them. One entry per language, never `defaultLanguage`."
+        },
         "authorIds": {
           "type": "array",
           "items": { "$ref": "#/$defs/stableId" },
@@ -990,9 +997,55 @@
       "required": ["terms", "privacy"],
       "properties": {
         "terms": { "$ref": "#/$defs/policyPageNormalized" },
-        "privacy": { "$ref": "#/$defs/policyPageNormalized" }
+        "privacy": { "$ref": "#/$defs/policyPageNormalized" },
+        "translations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/policiesTranslationNormalized" },
+          "minItems": 1,
+          "maxItems": 32,
+          "description": "SCHEMA-3.82.0: Terms and Privacy from `gala/theme-pages/terms.<language>.md` and `privacy.<language>.md`, served at `/<language>/terms/` and `/<language>/privacy/`. One entry per language, never the default language. A translated About page is not here: it is a `content` record whose `sourcePath` is `gala/theme-pages/about.<language>.md`."
+        }
       },
       "additionalProperties": false
+    },
+    "publicationTranslation": {
+      "type": "object",
+      "required": ["language", "title", "description"],
+      "properties": {
+        "language": { "$ref": "#/$defs/bcp47" },
+        "title": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 200 }
+        },
+        "description": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 500 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "policyPageTranslationNormalized": {
+      "type": "object",
+      "required": ["body"],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/plainText",
+          "x-gala-graphemeLength": { "minimum": 1, "maximum": 80 }
+        },
+        "body": { "$ref": "#/$defs/renderableBody" }
+      },
+      "additionalProperties": false
+    },
+    "policiesTranslationNormalized": {
+      "type": "object",
+      "required": ["language"],
+      "properties": {
+        "language": { "$ref": "#/$defs/bcp47" },
+        "terms": { "$ref": "#/$defs/policyPageTranslationNormalized" },
+        "privacy": { "$ref": "#/$defs/policyPageTranslationNormalized" }
+      },
+      "additionalProperties": false,
+      "anyOf": [{ "required": ["terms"] }, { "required": ["privacy"] }]
     },
     "authorNormalized": {
       "type": "object",

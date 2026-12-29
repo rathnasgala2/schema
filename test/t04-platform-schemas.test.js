@@ -55,6 +55,8 @@ const ROOT_LEDGERS = {
       'platformMessage',
       // 3.25.1: the PAGE_LOSS_GUARD counts.
       'details',
+      // 3.82.0: the AUTHOR_IN_USE count.
+      'postCount',
     ],
   },
   'event-envelope': {

@@ -1093,6 +1093,39 @@ components:
       required:
         - action
       type: object
+    BuildProblem:
+      additionalProperties: false
+      description: |
+        SCHEMA-3.82.0. One problem the build named. `code` is the toolchain
+        finding's code and `reasonCode` the finding's `evidence.reasonCode`.
+        `path` is the repository-relative file the finding is about and `line`
+        the line in it. These are codes, a path and a line only: no free text
+        from the build log ever crosses this contract.
+      properties:
+        code:
+          pattern: ^[A-Z][A-Z0-9_]{2,79}$
+          type: string
+        line:
+          minimum: 1
+          type: integer
+        path:
+          $ref: "#/components/schemas/PortablePublicationRepoRelativePath"
+        reasonCode:
+          pattern: ^[A-Z][A-Z0-9_]{2,79}$
+          type: string
+      required:
+        - code
+      type: object
+    BuildProblems:
+      description: |
+        SCHEMA-3.82.0. Why a build failed. Present only when `reason` is
+        `BUILD_FAILED` and the build named its problem. No free text from the
+        build log is ever carried.
+      items:
+        $ref: "#/components/schemas/BuildProblem"
+      maxItems: 5
+      minItems: 1
+      type: array
     ClosureBlocker:
       additionalProperties: false
       description: "Something that must be resolved before the account can close: `OWNER_TRANSFER_REQUIRED` when the caller is the only owner of an organization with other members."
@@ -1846,6 +1879,12 @@ components:
         `listing`, `aiRights` and `performance` (SCHEMA-3.25.1, the
         `publication.schema.json` 3.25.0 members) follow `crawlers`: absent
         keeps the stored value, an object replaces it whole, `null` clears it.
+        SCHEMA-3.82.0: `translations` (the site's title and description in
+        other languages, the `publication.schema.json` 3.82.0 member): absent
+        keeps the stored value, an array replaces it whole, an empty array
+        removes it. One entry per language, never the default language; a
+        breach is `422 VALIDATION_FAILED` under
+        `/publicationProfile/translations`.
         SCHEMA-3.64.0: `embeds` (the origins posts may frame, the
         `publication.schema.json` 3.64.0 member) follows them: absent keeps
         the stored value, an object replaces it whole, `null` clears it.
@@ -1911,6 +1950,11 @@ components:
           x-gala-graphemeLength:
             maximum: 120
             minimum: 1
+        translations:
+          items:
+            $ref: "#/components/schemas/PortablePublicationPublicationTranslation"
+          maxItems: 32
+          type: array
       type: object
     ContentCheckClaim:
       additionalProperties: false
@@ -2440,6 +2484,14 @@ components:
         - DIVERGED
         - FAILED
       type: string
+    DeleteOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorIdResponse:
+      additionalProperties: false
+      properties:
+        change:
+          $ref: "#/components/schemas/PostOrganizationsByOrganizationIdPublicationsByPublicationIdContentChangesPlanResponse"
+      required:
+        - change
+      type: object
     DeleteOrganizationsByOrganizationIdPublicationsByPublicationIdRequest:
       additionalProperties: false
       properties:
@@ -5141,6 +5193,12 @@ components:
           type: string
         terms:
           $ref: "#/components/schemas/SitePolicyPage"
+        translations:
+          description: SCHEMA-3.82.0. The translated Terms and Privacy files the repository has, one entry per language; absent when it has none.
+          items:
+            $ref: "#/components/schemas/SitePolicyTranslation"
+          maxItems: 32
+          type: array
       required:
         - source
         - openChange
@@ -9443,6 +9501,8 @@ components:
             type: string
           maxItems: 100
           type: array
+        buildProblems:
+          $ref: "#/components/schemas/BuildProblems"
         commandId:
           format: uuid
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
@@ -11010,6 +11070,8 @@ components:
             type: string
           maxItems: 100
           type: array
+        buildProblems:
+          $ref: "#/components/schemas/BuildProblems"
         commandId:
           format: uuid
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
@@ -20457,6 +20519,10 @@ components:
           maxLength: 500
           minLength: 1
           type: string
+        postCount:
+          description: "SCHEMA-3.82.0, optional, carried by an AUTHOR_IN_USE problem and absent from every other: how many posts name the author."
+          minimum: 1
+          type: integer
         profileBase:
           description: "SCHEMA-3.17.0, optional, carried by a CANONICAL_BASE_MISMATCH problem and absent from every other: the canonical base the publication profile (`gala/publication.json`) carries now, as written. A string rather than an https URL because the mismatch can be a value that is not one (for example an http address)."
           maxLength: 2048
@@ -20722,6 +20788,13 @@ components:
           x-gala-graphemeLength:
             maximum: 200
             minimum: 1
+        translations:
+          description: "SCHEMA-3.82.0: the site's title and description in other languages. One entry per language, never `defaultLanguage`; the API and the toolchain enforce both."
+          items:
+            $ref: "#/components/schemas/PortablePublicationPublicationTranslation"
+          maxItems: 32
+          minItems: 0
+          type: array
       required:
         - schemaId
         - schemaVersion
@@ -21077,6 +21150,26 @@ components:
       required:
         - route
         - body
+      type: object
+    PortablePublicationPublicationTranslation:
+      additionalProperties: false
+      properties:
+        description:
+          $ref: "#/components/schemas/PortablePublicationPlainText"
+          x-gala-graphemeLength:
+            maximum: 500
+            minimum: 1
+        language:
+          $ref: "#/components/schemas/PortablePublicationBcp47"
+        title:
+          $ref: "#/components/schemas/PortablePublicationPlainText"
+          x-gala-graphemeLength:
+            maximum: 200
+            minimum: 1
+      required:
+        - language
+        - title
+        - description
       type: object
     PortablePublicationRecommendation:
       additionalProperties: false
@@ -27918,6 +28011,12 @@ components:
           $ref: "#/components/schemas/SitePolicyPage"
         terms:
           $ref: "#/components/schemas/SitePolicyPage"
+        translations:
+          description: SCHEMA-3.82.0. Terms and Privacy in other languages, written as `gala/theme-pages/terms.<language>.md` and `privacy.<language>.md` (language lowercased). Absent keeps every translated file. An array replaces both files of each language it names, and only those; `null` removes that file. One entry per language, never the default language.
+          items:
+            $ref: "#/components/schemas/SitePolicyTranslation"
+          maxItems: 32
+          type: array
       required:
         - terms
         - privacy
@@ -30137,6 +30236,33 @@ components:
       required:
         - title
         - markdown
+      type: object
+    SitePolicyTranslation:
+      additionalProperties: false
+      description: SCHEMA-3.82.0. Terms and Privacy in one language other than the site's default, each as Markdown text, or `null` for no file in that language.
+      properties:
+        language:
+          $ref: "#/components/schemas/PortablePublicationBcp47"
+        privacy:
+          maxLength: 131072
+          minLength: 1
+          type:
+            - string
+            - "null"
+          x-gala-utf8ByteLength:
+            maximum: 131072
+        terms:
+          maxLength: 131072
+          minLength: 1
+          type:
+            - string
+            - "null"
+          x-gala-utf8ByteLength:
+            maximum: 131072
+      required:
+        - language
+        - terms
+        - privacy
       type: object
     SitePost:
       additionalProperties: false
@@ -50790,6 +50916,352 @@ paths:
       x-gala-success-category: protocol
       x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
   /v2/organizations/{organizationId}/publications/{publicationId}/author-settings/{authorId}:
+    delete:
+      description: SCHEMA-3.82.0. Removes an author. The server plans one repository change that removes the author file `gala/authors/<name>.json` and its entry in `gala/publication.json` `authors`; publishing it uses the normal publish flow, and `change` has the shape the theme-selection write returns. An `authorId` the site does not have is `404 RESOURCE_NOT_FOUND`. A site needs one author, so removing the only one is `409 LAST_AUTHOR`. An author that posts name is `409 AUTHOR_IN_USE`, and the problem's `postCount` says how many posts name them. A site not ready to be changed is `409 INVALID_SOURCE_STATE`, and a removal that would leave an invalid `gala/publication.json` is `422 VALIDATION_FAILED`.
+      operationId: deleteOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorId
+      parameters:
+        - $ref: "#/components/parameters/XCorrelationId"
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: organizationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: publicationId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - example: 018f0000-0000-7000-8000-000000000001
+          in: path
+          name: authorId
+          required: true
+          schema:
+            format: uuid
+            pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/XCsrfToken"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    change:
+                      changeId: 018f0000-0000-7000-8000-000000000001
+                      diffDigest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+                      expectedHead: sha1:0000000000000000000000000000000000000000
+                      state: REQUESTED
+                      version: 0
+              schema:
+                $ref: "#/components/schemas/DeleteOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorIdResponse"
+          description: remove an author as a repository change succeeded
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+        "400":
+          content:
+            application/problem+json:
+              examples:
+                REQUEST_FIELD_UNKNOWN:
+                  summary: REQUEST_FIELD_UNKNOWN
+                  value:
+                    code: REQUEST_FIELD_UNKNOWN
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: REQUEST_FIELD_UNKNOWN
+                    type: urn:gala:problem:request-field-unknown
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 400
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: REQUEST_FIELD_UNKNOWN, VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - REQUEST_FIELD_UNKNOWN
+            - VALIDATION_FAILED
+        "401":
+          content:
+            application/problem+json:
+              examples:
+                AUTHENTICATION_REQUIRED:
+                  summary: AUTHENTICATION_REQUIRED
+                  value:
+                    code: AUTHENTICATION_REQUIRED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 401
+                    title: AUTHENTICATION_REQUIRED
+                    type: urn:gala:problem:authentication-required
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHENTICATION_REQUIRED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHENTICATION_REQUIRED
+        "403":
+          content:
+            application/problem+json:
+              examples:
+                AUTHORIZATION_DENIED:
+                  summary: AUTHORIZATION_DENIED
+                  value:
+                    code: AUTHORIZATION_DENIED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 403
+                    title: AUTHORIZATION_DENIED
+                    type: urn:gala:problem:authorization-denied
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHORIZATION_DENIED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHORIZATION_DENIED
+        "404":
+          content:
+            application/problem+json:
+              examples:
+                RESOURCE_NOT_FOUND:
+                  summary: RESOURCE_NOT_FOUND
+                  value:
+                    code: RESOURCE_NOT_FOUND
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 404
+                    title: RESOURCE_NOT_FOUND
+                    type: urn:gala:problem:resource-not-found
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: RESOURCE_NOT_FOUND
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - RESOURCE_NOT_FOUND
+        "409":
+          content:
+            application/problem+json:
+              examples:
+                AUTHOR_IN_USE:
+                  summary: AUTHOR_IN_USE
+                  value:
+                    code: AUTHOR_IN_USE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    postCount: 3
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: AUTHOR_IN_USE
+                    type: urn:gala:problem:author-in-use
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                INVALID_SOURCE_STATE:
+                  summary: INVALID_SOURCE_STATE
+                  value:
+                    code: INVALID_SOURCE_STATE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: INVALID_SOURCE_STATE
+                    type: urn:gala:problem:invalid-source-state
+                LAST_AUTHOR:
+                  summary: LAST_AUTHOR
+                  value:
+                    code: LAST_AUTHOR
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: LAST_AUTHOR
+                    type: urn:gala:problem:last-author
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: AUTHOR_IN_USE, COMMAND_REPLAY_CONFLICT, INVALID_SOURCE_STATE, LAST_AUTHOR, TRANSFER_PENDING
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - AUTHOR_IN_USE
+            - COMMAND_REPLAY_CONFLICT
+            - INVALID_SOURCE_STATE
+            - LAST_AUTHOR
+            - TRANSFER_PENDING
+        "422":
+          content:
+            application/problem+json:
+              examples:
+                VALIDATION_FAILED:
+                  summary: VALIDATION_FAILED
+                  value:
+                    code: VALIDATION_FAILED
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 422
+                    title: VALIDATION_FAILED
+                    type: urn:gala:problem:validation-failed
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: VALIDATION_FAILED
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - VALIDATION_FAILED
+        "503":
+          content:
+            application/problem+json:
+              examples:
+                CAPABILITY_UNAVAILABLE:
+                  summary: CAPABILITY_UNAVAILABLE
+                  value:
+                    code: CAPABILITY_UNAVAILABLE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 503
+                    title: CAPABILITY_UNAVAILABLE
+                    type: urn:gala:problem:capability-unavailable
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: CAPABILITY_UNAVAILABLE
+          headers:
+            Cache-Control:
+              $ref: "#/components/headers/CacheControlNoStore"
+            X-Correlation-Id:
+              $ref: "#/components/headers/XCorrelationId"
+          x-gala-problem-codes:
+            - CAPABILITY_UNAVAILABLE
+      security:
+        - browserSession: []
+      summary: remove one author as a repository change
+      tags:
+        - interaction-settings
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - Active repository binding and configured GitHub App identity capability
+      x-gala-capability-key: publication.settings.manage
+      x-gala-concurrency: expected-git-head-and-binding-epoch
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: remove one author as a repository change
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - CAPABILITY_UNAVAILABLE
+        - COMMAND_REPLAY_CONFLICT
+        - AUTHOR_IN_USE
+        - INVALID_SOURCE_STATE
+        - LAST_AUTHOR
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - TRANSFER_PENDING
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - Publication:ACTIVE
+        - RepositoryBinding:ACTIVE
+        - RepositoryChange:REQUESTED -> PLANNED
+      x-gala-success-category: protocol
+      x-gala-tenant-scope: ORGANIZATION_AND_PUBLICATION_PATH
     put:
       description: The server writes the author file `gala/authors/<name>.json` as one repository change, the way a theme selection writes `gala/appearance.json`. Only `displayName` and `biography` change, and every other member of the file (`avatarRef`, `pronouns`, `links`, `localized`, `extensions`) is kept as it is. `authorId` names the author; it must be the `id` of a file the site already has, or, when the `gala/publication.json` lists an author path whose file is missing, the id the new file is created with, at that path (`links`, `localized` and `extensions` empty). A site that lists no author path is refused `422 VALIDATION_FAILED` at `/authorId`. A second author is never created, so an `authorId` the site does not have, on a site that already has an author, is `422 VALIDATION_FAILED` at `/authorId`. `displayName` is 1 to 120 graphemes and `biography` 0 to 2000, each plain text as the author schema defines it; a value over a limit or breaking the text rules is `422 VALIDATION_FAILED` at `/displayName` or `/biography`, and a save that changes nothing is `422` at `/settings`. Since SCHEMA-3.63.0 the optional `photo` sets, removes or keeps the author's photo (`avatarRef` and the image file it names, which is written to the site in the same change); an omitted `photo` keeps it. A `photo` that breaks its rules, or an image over 5 MiB, is `422 VALIDATION_FAILED` at `/photo` and a `contentDigest` that is not the SHA-256 of the bytes is `422` at `/photo/contentDigest`. A `set` on a site whose author settings read `photoSupported` false is `422 VALIDATION_FAILED` at `/photo` with the field-error code `AUTHOR_PHOTO_NEEDS_SITE_UPDATE`. Publishing the change uses the normal publish flow. `change` has the shape the theme-selection write returns.
       operationId: putOrganizationsByOrganizationIdPublicationsByPublicationIdAuthorSettingsByAuthorId

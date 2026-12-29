@@ -80,6 +80,7 @@ export type ProblemDocument = Readonly<{
   readonly instance?: ProblemCanonicalRoute;
   readonly operationId?: ProblemStableId;
   readonly platformMessage?: string;
+  readonly postCount?: number;
   readonly profileBase?: string;
   readonly remedy?: ProblemPlainText;
   readonly retryable: boolean;

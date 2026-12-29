@@ -145,6 +145,12 @@ export type PublicationPublicationProfile = Readonly<{
   readonly route: PublicationCanonicalRoute;
 }>;
 
+export type PublicationPublicationTranslation = Readonly<{
+  readonly description: PublicationPlainText;
+  readonly language: PublicationBcp47;
+  readonly title: PublicationPlainText;
+}>;
+
 export type PublicationRecommendation = Readonly<{
   readonly addedOn?: string;
   readonly description?: PublicationPlainText;
@@ -229,4 +235,5 @@ export type PublicationDocument = Readonly<{
   readonly slug: PublicationSlug;
   readonly socialLinks: ReadonlyArray<PublicationSocialLink>;
   readonly title: PublicationPlainText;
+  readonly translations?: ReadonlyArray<PublicationPublicationTranslation>;
 }>;

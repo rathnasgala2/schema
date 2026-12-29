@@ -296,6 +296,15 @@ const socialLink = closedObject(
   },
 );
 
+const publicationTranslation = closedObject(
+  {
+    language: ref('bcp47'),
+    title: graphemeBound(ref('plainText'), 1, 200),
+    description: graphemeBound(ref('plainText'), 1, 500),
+  },
+  ['language', 'title', 'description'],
+);
+
 const publicationProfile = closedObject(
   { route: ref('canonicalRoute'), body: ref('repoRelativePath') },
   ['route', 'body'],
@@ -503,6 +512,11 @@ const schemas = {
       description: graphemeBound(ref('plainText'), 1, 500),
       canonicalBase: ref('urlHttps'),
       defaultLanguage: ref('bcp47'),
+      translations: {
+        ...arrayOf(ref('publicationTranslation'), 0, 32),
+        description:
+          "SCHEMA-3.82.0: the site's title and description in other languages. One entry per language, never `defaultLanguage`; the API and the toolchain enforce both.",
+      },
       authors: arrayOf(ref('repoRelativePath'), 1, 32),
       contactRef: ref('repoRelativePath'),
       socialLinks: arrayOf(ref('socialLink'), 0, 32),
@@ -536,6 +550,7 @@ const schemas = {
     ],
     {
       socialLink,
+      publicationTranslation,
       recommendation: createRecommendationDefinition({ ref, closedObject }),
       publicationProfile,
       policyPage,

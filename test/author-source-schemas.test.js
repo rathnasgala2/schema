@@ -83,6 +83,8 @@ const ROOT_LEDGERS = {
       'postAction',
       // SCHEMA-3.64.0: the origins posts may frame.
       'embeds',
+      // SCHEMA-3.82.0: the site name and tagline in other languages.
+      'translations',
     ],
   },
   author: {

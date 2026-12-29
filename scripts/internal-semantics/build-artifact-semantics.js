@@ -1761,15 +1761,24 @@ function validateBuildInput(lock, buildInput, context) {
       buildInput.policies,
       ['terms', 'privacy'],
       'BUILD_RENDER_POLICY_INVALID',
+      ['translations'],
     );
-    for (const page of ['terms', 'privacy']) {
-      const entry = asObject(policies[page], 'BUILD_RENDER_POLICY_INVALID');
-      validateRenderableBody(
-        asObject(entry.body, 'BUILD_RENDER_POLICY_INVALID'),
-        renderPolicy,
-        treeFiles,
-        addSource,
-      );
+    const translations = Object.hasOwn(policies, 'translations')
+      ? asArray(policies.translations, 'BUILD_RENDER_POLICY_INVALID').map(
+          (row) => asObject(row, 'BUILD_RENDER_POLICY_INVALID'),
+        )
+      : [];
+    for (const pages of [policies, ...translations]) {
+      for (const page of ['terms', 'privacy']) {
+        if (!Object.hasOwn(pages, page)) continue;
+        const entry = asObject(pages[page], 'BUILD_RENDER_POLICY_INVALID');
+        validateRenderableBody(
+          asObject(entry.body, 'BUILD_RENDER_POLICY_INVALID'),
+          renderPolicy,
+          treeFiles,
+          addSource,
+        );
+      }
     }
   }
 

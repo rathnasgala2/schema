@@ -3675,6 +3675,35 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
       body: { ...policyBody, sourcePath: 'gala/theme-pages/privacy.md' },
     },
   };
+  // SCHEMA-3.82.0: translated Terms, Privacy, site name and tagline.
+  const translatedPoliciesBuildInput = structuredClone(policiesBuildInput);
+  requireS2Record(
+    translatedPoliciesBuildInput.policies,
+    'S2_BUILD_POLICIES_ABSENT',
+  ).translations = [
+    {
+      language: 'ta',
+      terms: {
+        body: { ...policyBody, sourcePath: 'gala/theme-pages/terms.ta.md' },
+      },
+    },
+  ];
+  requireS2Record(
+    translatedPoliciesBuildInput.publication,
+    'S2_BUILD_PUBLICATION_ABSENT',
+  ).translations = [
+    { language: 'ta', title: 'Site name', description: 'Site tagline' },
+  ];
+  const emptyPolicyTranslation = structuredClone(policiesBuildInput);
+  requireS2Record(
+    emptyPolicyTranslation.policies,
+    'S2_BUILD_POLICIES_ABSENT',
+  ).translations = [{ language: 'ta' }];
+  const untitledPublicationTranslation = structuredClone(policiesBuildInput);
+  requireS2Record(
+    untitledPublicationTranslation.publication,
+    'S2_BUILD_PUBLICATION_ABSENT',
+  ).translations = [{ language: 'ta', description: 'Site tagline' }];
   const nonemptyPlacements = canonical('build-input');
   nonemptyPlacements.placements = [{}];
   families.set('empty-modules-placements', [
@@ -3701,6 +3730,27 @@ function addS2Corpus(outputs, schemas, canonicalDocuments) {
       },
     ]),
     s2Case('build-input-valid-policies', policiesBuildInput),
+    s2Case('build-input-valid-translations', translatedPoliciesBuildInput),
+    s2Case(
+      'build-input-rejects-empty-policy-translation',
+      emptyPolicyTranslation,
+      [
+        {
+          code: 'SCHEMA_UNION_INVALID',
+          instancePointer: '/policies/translations/0',
+        },
+      ],
+    ),
+    s2Case(
+      'build-input-rejects-untitled-publication-translation',
+      untitledPublicationTranslation,
+      [
+        {
+          code: 'SCHEMA_REQUIRED_FIELD_MISSING',
+          instancePointer: '/publication/translations/0/title',
+        },
+      ],
+    ),
     s2Case(
       'build-input-valid-follows-module',
       followsModule({ enabled: true }),

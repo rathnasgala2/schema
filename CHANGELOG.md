@@ -8,6 +8,31 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.82.0] - 2026-12-29
+
+Why a build failed, removing an author, and a translated site name, tagline,
+Terms and Privacy. Additive.
+
+### Added
+
+- `buildProblems` (1 to 5 `BuildProblem`: `code`, and optional `reasonCode`,
+  `path`, `line`) on both operation reads that carry `reasonDetails`, present
+  only when `reason` is `BUILD_FAILED` and the build named its problem.
+- `DELETE .../author-settings/{authorId}`, with the problem codes `LAST_AUTHOR`
+  and `AUTHOR_IN_USE` (`409`) and the problem member `postCount`.
+- `translations` (title and description per language) in
+  `publication.schema.json`, the build input's publication and the
+  `publicationProfile` member of `content-changes:plan`.
+- Translated site pages as sibling files `gala/theme-pages/about.<language>.md`,
+  `terms.<language>.md` and `privacy.<language>.md`: `translations` on the
+  policy settings read and write (`SitePolicyTranslation`) and on the build
+  input's `policies`.
+
+### Changed
+
+- Regenerated the OpenAPI bundle, the HTTP catalog, the app route and component
+  catalogs, the schema inventory, the licence inventory and the SBOM.
+
 ## [3.81.0] - 2026-12-27
 
 Site care through a connector, and a writer's question to the Galascribe team.
@@ -5555,7 +5580,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.81.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.82.0...HEAD
+[3.82.0]: https://github.com/rathnasgala2/schema/compare/v3.81.0...v3.82.0
 [3.81.0]: https://github.com/rathnasgala2/schema/compare/v3.80.0...v3.81.0
 [3.80.0]: https://github.com/rathnasgala2/schema/compare/v3.79.0...v3.80.0
 [3.79.0]: https://github.com/rathnasgala2/schema/compare/v3.78.0...v3.79.0

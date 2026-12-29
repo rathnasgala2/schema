@@ -1704,9 +1704,43 @@ export function createCompositionBuildSchemas(language) {
     {
       terms: ref('policyPageNormalized'),
       privacy: ref('policyPageNormalized'),
+      translations: {
+        ...arrayOf(ref('policiesTranslationNormalized'), 1, 32),
+        description:
+          'SCHEMA-3.82.0: Terms and Privacy from `gala/theme-pages/terms.<language>.md` and `privacy.<language>.md`, served at `/<language>/terms/` and `/<language>/privacy/`. One entry per language, never the default language. A translated About page is not here: it is a `content` record whose `sourcePath` is `gala/theme-pages/about.<language>.md`.',
+      },
     },
     ['terms', 'privacy'],
   );
+
+  const publicationTranslation = closedObject(
+    {
+      language: ref('bcp47'),
+      title: graphemeBound(ref('plainText'), 1, 200),
+      description: graphemeBound(ref('plainText'), 1, 500),
+    },
+    ['language', 'title', 'description'],
+  );
+
+  const policyPageTranslationNormalized = closedObject(
+    {
+      title: graphemeBound(ref('plainText'), 1, 80),
+      body: ref('renderableBody'),
+    },
+    ['body'],
+  );
+
+  const policiesTranslationNormalized = {
+    ...closedObject(
+      {
+        language: ref('bcp47'),
+        terms: ref('policyPageTranslationNormalized'),
+        privacy: ref('policyPageTranslationNormalized'),
+      },
+      ['language'],
+    ),
+    anyOf: [{ required: ['terms'] }, { required: ['privacy'] }],
+  };
 
   const publicationNormalized = closedObject(
     {
@@ -1716,6 +1750,11 @@ export function createCompositionBuildSchemas(language) {
       description: graphemeBound(ref('plainText'), 1, 500),
       canonicalBase: ref('urlHttps'),
       defaultLanguage: ref('bcp47'),
+      translations: {
+        ...arrayOf(ref('publicationTranslation'), 0, 32),
+        description:
+          "SCHEMA-3.82.0: the site's title and description in other languages, as `gala/publication.json` carries them. One entry per language, never `defaultLanguage`.",
+      },
       authorIds: arrayOf(ref('stableId'), 1, 32),
       contactAuthorId: ref('stableId'),
       socialLinks: arrayOf(ref('socialLink'), 0, 32),
@@ -3072,6 +3111,9 @@ export function createCompositionBuildSchemas(language) {
           createContentListenNormalizedDefinition(language),
         policyPageNormalized,
         policiesNormalized,
+        publicationTranslation,
+        policyPageTranslationNormalized,
+        policiesTranslationNormalized,
         authorNormalized,
         navigationLeaf,
         navigationItem,
