@@ -135,6 +135,8 @@ export const HTTP_PROBLEM_EXAMPLE_RULES =
       NEWSLETTER_FULL: { statuses: [409], retryable: false },
       NEWSLETTER_UNAVAILABLE: { statuses: [409], retryable: false },
       // SCHEMA-3.74.0: content checks.
+      // SCHEMA-3.83.0: one own-domain reminder per writer.
+      DOMAIN_REMINDER_NOT_DUE: { statuses: [409], retryable: false },
       STALE_CONTENT_CHECK: { statuses: [409], retryable: false },
       // SCHEMA-3.73.0: personal drafts.
       PERSONAL_DRAFT_LIMIT_REACHED: { statuses: [409], retryable: false },

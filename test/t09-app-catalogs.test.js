@@ -525,6 +525,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'getPlatformContentChecksByCheckIdPictureView',
     'getPlatformDemoSitesByPublicationId',
     'getPlatformDemoSitesPreflight',
+    // 3.83.0: the reminder job's key operations; no screen.
+    'getPlatformDomainReminders',
     'getPlatformHeldSites',
     'getPlatformOauthClients',
     'getPlatformUsage',
@@ -573,6 +575,7 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postPlatformContentChecksByCheckIdVerdict',
     'postPlatformContentChecksClaims',
     'postPlatformDemoSites',
+    'postPlatformDomainReminders',
     'postPlatformHeldSitesByPublicationIdTakeDown',
     'postPlatformOauthClients',
     'postPlatformOauthClientsByOauthClientIdRevoke',

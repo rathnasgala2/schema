@@ -8,6 +8,22 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.83.0] - 2026-12-29
+
+One own-domain reminder per writer. Additive.
+
+### Added
+
+- `GET` and `POST /v2/platform/domain-reminders` (`getPlatformDomainReminders`,
+  `postPlatformDomainReminders`; capability `platform.reminders.send`), for an
+  operator API key only.
+- The API key scope `reminders:send` in `PlatformApiKeyScope`. A key with it may
+  call those two operations and no other.
+- Schemas `DomainReminderCandidate` and the request and response schemas of the
+  two operations; problem code `DOMAIN_REMINDER_NOT_DUE` (`409`).
+- Regenerated the OpenAPI bundle, the HTTP catalog, the schema inventory, the
+  licence inventory and the SBOM.
+
 ## [3.82.0] - 2026-12-29
 
 Why a build failed, removing an author, and a translated site name, tagline,
@@ -5580,7 +5596,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.82.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.83.0...HEAD
+[3.83.0]: https://github.com/rathnasgala2/schema/compare/v3.82.0...v3.83.0
 [3.82.0]: https://github.com/rathnasgala2/schema/compare/v3.81.0...v3.82.0
 [3.81.0]: https://github.com/rathnasgala2/schema/compare/v3.80.0...v3.81.0
 [3.80.0]: https://github.com/rathnasgala2/schema/compare/v3.79.0...v3.80.0

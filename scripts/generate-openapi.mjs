@@ -146,6 +146,8 @@ export const API_KEY_SCOPES = Object.freeze([
   'moderation:check',
   // SCHEMA-3.81.0: a connector's comment moderation.
   'comments',
+  // SCHEMA-3.83.0: the one own-domain reminder per writer.
+  'reminders:send',
 ]);
 // Mechanical shape every capability key in this repository follows: two to four
 // lowercase dot-separated segments, no digits, no hyphens.

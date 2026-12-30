@@ -51,9 +51,11 @@ const EXPECTED = Object.freeze({
   [`post${P}RepositoryChangesByChangeIdConfirm`]: 'content:write',
   [`post${P}SitePublishUpdate`]: 'publish',
   getPlatformContentChecksByCheckIdPicture: 'moderation:check',
+  getPlatformDomainReminders: 'reminders:send',
   postPlatformContentChecksByCheckIdVerdict: 'moderation:check',
   postPlatformContentChecksClaims: 'moderation:check',
   postPlatformDemoSites: 'demo:setup',
+  postPlatformDomainReminders: 'reminders:send',
   [`put${P}AdsSettings`]: 'content:write',
   [`put${P}AnalyticsSettings`]: 'content:write',
   [`put${P}InteractionSettings`]: 'content:write',
@@ -97,6 +99,7 @@ test('the scope vocabulary is closed', () => {
       'publish',
       'moderation:check',
       'comments',
+      'reminders:send',
     ],
   );
 });

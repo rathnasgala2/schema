@@ -13399,6 +13399,99 @@ components:
         - items
         - hasMore
       type: object
+    DomainReminderCandidate:
+      additionalProperties: false
+      description:
+        SCHEMA-3.83.0, a writer who may get the one own-domain reminder now.
+      properties:
+        emailDomain:
+          description:
+            The part after `@` of the contact address when it is not a public
+            mail provider. Null otherwise.
+          maxLength: 253
+          minLength: 1
+          type:
+            - string
+            - 'null'
+        firstLiveAt:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+        login:
+          description: The person's GitHub login. Null when they have none.
+          maxLength: 255
+          minLength: 1
+          type:
+            - string
+            - 'null'
+        publicationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        siteName:
+          maxLength: 200
+          type: string
+        siteUrl:
+          description: The address readers use.
+          format: uri
+          maxLength: 2048
+          pattern: ^https://(?![^/?#]*@)
+          type: string
+      required:
+        - publicationId
+        - siteName
+        - siteUrl
+        - login
+        - firstLiveAt
+        - emailDomain
+      type: object
+    GetPlatformDomainRemindersResponse:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/DomainReminderCandidate'
+          maxItems: 50
+          type: array
+      required:
+        - items
+      type: object
+    PostPlatformDomainRemindersRequest:
+      additionalProperties: false
+      properties:
+        body:
+          description: Plain text, sent as given.
+          maxLength: 1500
+          minLength: 1
+          type: string
+        publicationId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        subject:
+          description: One line.
+          maxLength: 120
+          minLength: 1
+          pattern: ^[^\r\n]+$
+          type: string
+      required:
+        - publicationId
+        - subject
+        - body
+      type: object
+    PostPlatformDomainRemindersResponse:
+      additionalProperties: false
+      properties:
+        messageId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+        state:
+          enum:
+            - QUEUED
+          type: string
+      required:
+        - messageId
+        - state
+      type: object
     PlatformHeldSite:
       additionalProperties: false
       description:
@@ -18370,7 +18463,8 @@ components:
         operations through `x-gala-api-key-scope`; an operation without that
         extension is never callable with a key. SCHEMA-3.81.0 `comments` (the
         comment moderation queue and decision) is for a connector; an admin API
-        key is not offered it.
+        key is not offered it. SCHEMA-3.83.0 `reminders:send` (the two
+        own-domain reminder operations) is for an admin API key.
       enum:
         - read
         - demo:setup
@@ -18378,6 +18472,7 @@ components:
         - publish
         - moderation:check
         - comments
+        - reminders:send
       type: string
     ContentCheckKind:
       description: |-

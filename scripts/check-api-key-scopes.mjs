@@ -164,7 +164,9 @@ export function findApiKeyScopeViolations(operations) {
       // SCHEMA-3.75.0: and reads a picture check's bytes.
       !/^\/v2\/platform\/content-checks\/(?:claims|\{checkId\}\/(?:verdict|picture))$/u.test(
         operation.path,
-      )
+      ) &&
+      // SCHEMA-3.83.0: the reminder job lists who is due and queues one.
+      operation.path !== '/v2/platform/domain-reminders'
     ) {
       violations.push(`${identity}: platform configuration is key-callable`);
     }

@@ -6993,6 +6993,184 @@ paths:
         - NONE
       x-gala-success-category: query
       x-gala-tenant-scope: NONE
+  /v2/platform/domain-reminders:
+    get:
+      description: |
+        SCHEMA-3.83.0. Called by the owner's reminder job with an operator API key that holds the scope `reminders:send`; a browser session is refused. Lists at most 50 writers who may get the one own-domain reminder now, oldest `firstLiveAt` first: the site went live 5 to 8 days ago, it is active and hosted on GitHub Pages, it has no own domain and none in progress, and the person who created it agreed to email and never had this reminder. A person is listed once. `emailDomain` is the part after `@` of the contact address when it is not a public mail provider, and null otherwise; the address itself is never returned. An empty `items` list is a normal answer. A key with the scope `reminders:send` may call this operation and `postPlatformDomainReminders`, and no other.
+      operationId: getPlatformDomainReminders
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    items:
+                      - emailDomain: example.com
+                        firstLiveAt: 2026-10-04T12:00:00.000Z
+                        login: ada-writer
+                        publicationId: 018f0000-0000-7000-8000-000000000002
+                        siteName: Example Blog
+                        siteUrl: https://ada-writer.github.io/blog/
+              schema:
+                $ref: '#/components/schemas/GetPlatformDomainRemindersResponse'
+          description: list domain reminders succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+      security:
+        - adminApiKey: []
+      summary: list domain reminders
+      tags:
+        - platform
+      x-gala-api-key-scope: reminders:send
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.reminders.send
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: list domain reminders
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
+    post:
+      description: |
+        SCHEMA-3.83.0. Called by the owner's reminder job with an operator API key that holds the scope `reminders:send`; a browser session is refused. Queues one email, in the caller's words, to the person who created the site: `subject` is 1 to 120 characters with no line break, `body` is 1 to 1500 characters of plain text, and the platform adds a short footer. A person gets this reminder once, ever. `409 DOMAIN_REMINDER_NOT_DUE` when that person already had one or the site is no longer due. `404 RESOURCE_NOT_FOUND` for an unknown publication. `Idempotency-Key` is the command identity. A key with the scope `reminders:send` may call this operation and `getPlatformDomainReminders`, and no other.
+      operationId: postPlatformDomainReminders
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        content:
+          application/json:
+            examples:
+              nominal:
+                summary: Nominal valid request
+                value:
+                  body:
+                    Your site is live. You can serve it from your own domain.
+                  publicationId: 018f0000-0000-7000-8000-000000000002
+                  subject: Put your blog on your own domain
+            schema:
+              $ref: '#/components/schemas/PostPlatformDomainRemindersRequest'
+        required: true
+      responses:
+        '202':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    messageId: 018f0000-0000-7000-8000-000000000005
+                    state: QUEUED
+              schema:
+                $ref: '#/components/schemas/PostPlatformDomainRemindersResponse'
+          description: queue domain reminder succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/RequestInvalid'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          content:
+            application/problem+json:
+              examples:
+                COMMAND_REPLAY_CONFLICT:
+                  summary: COMMAND_REPLAY_CONFLICT
+                  value:
+                    code: COMMAND_REPLAY_CONFLICT
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: COMMAND_REPLAY_CONFLICT
+                    type: urn:gala:problem:command-replay-conflict
+                DOMAIN_REMINDER_NOT_DUE:
+                  summary: DOMAIN_REMINDER_NOT_DUE
+                  value:
+                    code: DOMAIN_REMINDER_NOT_DUE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: DOMAIN_REMINDER_NOT_DUE
+                    type: urn:gala:problem:domain-reminder-not-due
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: COMMAND_REPLAY_CONFLICT, DOMAIN_REMINDER_NOT_DUE
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+          x-gala-problem-codes:
+            - COMMAND_REPLAY_CONFLICT
+            - DOMAIN_REMINDER_NOT_DUE
+      security:
+        - adminApiKey: []
+      summary: queue domain reminder
+      tags:
+        - platform
+      x-gala-api-key-scope: reminders:send
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.reminders.send
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: queue domain reminder
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - COMMAND_REPLAY_CONFLICT
+        - DOMAIN_REMINDER_NOT_DUE
+        - REAUTH_REQUIRED
+        - REQUEST_FIELD_UNKNOWN
+        - RESOURCE_NOT_FOUND
+        - VALIDATION_FAILED
+      x-gala-replay-identity: idempotency-key
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: async
+      x-gala-tenant-scope: NONE
   /v2/platform/held-sites:
     get:
       description: |
