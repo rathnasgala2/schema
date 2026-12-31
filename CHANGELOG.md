@@ -8,6 +8,17 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.84.0] - 2026-12-30
+
+An interview or video ended because the plan allowed no AI says so. Additive.
+
+### Added
+
+- `PLAN_NOT_ALLOWED` in `InterviewFailure.code` (an Interview's `failure` and
+  its editor panel's) and in `VideoFailureCode`: for a day the organization's
+  plan allowed no AI model, so the work was never started and its unit was given
+  back. A client that switches over either list must handle the new value.
+
 ## [3.83.0] - 2026-12-29
 
 One own-domain reminder per writer. Additive.
@@ -5596,7 +5607,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.83.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.84.0...HEAD
+[3.84.0]: https://github.com/rathnasgala2/schema/compare/v3.83.0...v3.84.0
 [3.83.0]: https://github.com/rathnasgala2/schema/compare/v3.82.0...v3.83.0
 [3.82.0]: https://github.com/rathnasgala2/schema/compare/v3.81.0...v3.82.0
 [3.81.0]: https://github.com/rathnasgala2/schema/compare/v3.80.0...v3.81.0
