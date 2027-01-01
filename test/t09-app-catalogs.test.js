@@ -594,6 +594,8 @@ test('every operation a screen of the current UI calls is bound to a route, and 
     'postSelfIdentityLinks',
     'postSessionReauthentication',
     'postSitePosts',
+    // 3.86.0: also a site key's call.
+    'postSitePublishes',
     'postWorkloadsDeploymentReceipts',
     'postWorkloadsGithubReceiptExchanges',
     'postWorkloadsVideoRendersByVideoIdComplete',

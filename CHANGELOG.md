@@ -8,6 +8,18 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.86.0] - 2027-01-01
+
+A script that holds a site key can publish what was pushed to the repository
+with git. The change is additive.
+
+### Added
+
+- `postSitePublishes` (`POST /v2/site/publishes`): publishes the current head of
+  the default branch when the live site is behind it. It takes the site key, a
+  required `Idempotency-Key` and `headCommit`, and answers `202` with
+  `publishId` and `Location`. The key needs `PUBLISH` access.
+
 ## [3.85.0] - 2027-01-01
 
 A connected app's ability to start a blog needs proof of which words the person
@@ -5622,7 +5634,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.85.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.86.0...HEAD
+[3.86.0]: https://github.com/rathnasgala2/schema/compare/v3.85.0...v3.86.0
 [3.85.0]: https://github.com/rathnasgala2/schema/compare/v3.84.0...v3.85.0
 [3.84.0]: https://github.com/rathnasgala2/schema/compare/v3.83.0...v3.84.0
 [3.83.0]: https://github.com/rathnasgala2/schema/compare/v3.82.0...v3.83.0

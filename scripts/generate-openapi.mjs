@@ -874,6 +874,8 @@ function validateContractClosure(records, components) {
         // SCHEMA-3.77.0: a site key reads posts from GitHub and writes them.
         'getSitePosts',
         'postSitePosts',
+        // SCHEMA-3.86.0: publishing a pushed head re-reads it from GitHub.
+        'postSitePublishes',
       ].includes(operation.operationId) !==
       reachable.has('DEPENDENCY_UNAVAILABLE')
     ) {

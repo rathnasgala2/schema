@@ -26417,6 +26417,26 @@ components:
         - name
         - path
       type: object
+    PostSitePublishesRequest:
+      additionalProperties: false
+      properties:
+        headCommit:
+          $ref: ../schemas/deployment-intent.schema.json#/$defs/gitObjectId
+          description:
+            The full commit id of the default branch's head that you pushed.
+      required:
+        - headCommit
+      type: object
+    PostSitePublishesResponse:
+      additionalProperties: false
+      properties:
+        publishId:
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+          type: string
+      required:
+        - publishId
+      type: object
     GetSitePublishesByPublishIdResponse:
       additionalProperties: false
       properties:

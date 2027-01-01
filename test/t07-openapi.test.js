@@ -748,7 +748,9 @@ test('success categories enforce statuses and required response headers', async 
     });
     assert.equal(
       response.headers.Location !== undefined,
-      ['create', 'oauth-callback', 'oauth-redirect'].includes(category),
+      ['create', 'oauth-callback', 'oauth-redirect'].includes(category) ||
+        // SCHEMA-3.86.0: the site key's publish names where to read it.
+        row.operationId === 'postSitePublishes',
     );
     // SCHEMA-3.28.0: the overview read is a query that carries an ETag (it honours
     // If-None-Match with 304); every other ETag-bearing operation is an update.
