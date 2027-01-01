@@ -6851,6 +6851,10 @@ components:
                 format: uuid
                 pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
                 type: string
+              consentVersion:
+                description: "SCHEMA-3.85.0: the version of the consent wording this connection was approved under."
+                minimum: 1
+                type: integer
               lastUsedAt:
                 oneOf:
                   - description: "Canonical Gala instant: the UTC millisecond subset of RFC 3339, exactly `YYYY-MM-DDThh:mm:ss.sssZ`. Stated here rather than as a `pattern` because a generated `OffsetDateTime` cannot carry one (LOCAL-56)."
@@ -6870,6 +6874,7 @@ components:
               - scopes
               - connectedAt
               - lastUsedAt
+              - consentVersion
             type: object
           maxItems: 500
           type: array
@@ -36687,6 +36692,14 @@ paths:
             type: string
         - $ref: "#/components/parameters/IdempotencyKey"
         - $ref: "#/components/parameters/XCsrfToken"
+        - description: "SCHEMA-3.85.0: the version of the consent wording the page showed the person. The API records the lower of this and its current version, and records 2 when it is absent."
+          example: 2
+          in: query
+          name: consentVersion
+          required: false
+          schema:
+            minimum: 1
+            type: integer
       responses:
         "200":
           content:
@@ -111600,6 +111613,7 @@ paths:
                       - clientName: Claude
                         connectedAt: "2026-12-17T12:00:00.000Z"
                         connectionId: 018f0000-0000-7000-8000-000000000001
+                        consentVersion: 2
                         lastUsedAt: null
                         scopes:
                           - read

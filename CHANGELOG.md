@@ -8,6 +8,21 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.85.0] - 2027-01-01
+
+A connected app's ability to start a blog needs proof of which words the person
+approved. Both changes are additive.
+
+### Added
+
+- An optional `consentVersion` query parameter (1 or more) on
+  `postOauthAuthorizationRequestsByRequestIdApprove`: the version of the consent
+  wording the page showed the person. The API records the lower of this and its
+  current version, and records 2 when it is absent.
+- `consentVersion` (required, 1 or more) on each item of
+  `GET /v2/self/connected-apps`: the consent wording version the connection was
+  approved under.
+
 ## [3.84.0] - 2026-12-30
 
 An interview or video ended because the plan allowed no AI says so. Additive.
@@ -5607,7 +5622,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.84.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.85.0...HEAD
+[3.85.0]: https://github.com/rathnasgala2/schema/compare/v3.84.0...v3.85.0
 [3.84.0]: https://github.com/rathnasgala2/schema/compare/v3.83.0...v3.84.0
 [3.83.0]: https://github.com/rathnasgala2/schema/compare/v3.82.0...v3.83.0
 [3.82.0]: https://github.com/rathnasgala2/schema/compare/v3.81.0...v3.82.0
