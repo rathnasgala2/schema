@@ -24,8 +24,10 @@ with git. The change is additive.
 
 - The description of `postSitePosts` says that with `publish` true, while the
   live version is a restored one, a restore is under way or a publish is
-  scheduled, the answer is `403 AUTHORIZATION_DENIED` and the post is saved as a
-  draft.
+  scheduled, the answer is `403 AUTHORIZATION_DENIED`: the post is saved as a
+  draft, or, when the restore or schedule came while the publish was running, is
+  left on the main branch marked to publish. It also says this route does not
+  check that the head contains what is live.
 - The description of `getSitePublishesByPublishId` says which publish operations
   the status read answers for and which ids answer `404`.
 
