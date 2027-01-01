@@ -438,18 +438,21 @@ paths:
         is published. With `publish` true and no release date the answer is
         `PUBLISHING`. With `publish` true and a `releaseDate` in the future the
         answer is `SCHEDULED`. A key with `DRAFT` access that asks to publish
-        answers `403 AUTHORIZATION_DENIED` and nothing is saved. `releaseDate`
-        needs Staggered release switched on for the site. `Idempotency-Key` is
-        optional: without it, a repeat of a request whose content is still the
-        latest saved text of the post changes nothing; if the post changed
-        since, the request is saved again. Send the key as `Authorization:
-        Bearer gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`;
-        the key is kept and works again after an upgrade. Send
-        `multipart/form-data` in place of JSON to send pictures with the post. A
-        picture address on another website, or a picture file the site does not
-        have and the request did not send, is refused with `422
-        VALIDATION_FAILED` and nothing is saved, because such a post would stop
-        the whole site from publishing.'
+        answers `403 AUTHORIZATION_DENIED` and nothing is saved. With `publish`
+        true, when the live version is one a person restored, a restore is under
+        way, or a publish is scheduled for the site, the answer is `403
+        AUTHORIZATION_DENIED`, the post is saved as a draft and the live site is
+        unchanged. (SCHEMA-3.86.0) `releaseDate` needs Staggered release
+        switched on for the site. `Idempotency-Key` is optional: without it, a
+        repeat of a request whose content is still the latest saved text of the
+        post changes nothing; if the post changed since, the request is saved
+        again. Send the key as `Authorization: Bearer gsk_...`. A site on the
+        Free plan answers `409 PLAN_REQUIRED`; the key is kept and works again
+        after an upgrade. Send `multipart/form-data` in place of JSON to send
+        pictures with the post. A picture address on another website, or a
+        picture file the site does not have and the request did not send, is
+        refused with `422 VALIDATION_FAILED` and nothing is saved, because such
+        a post would stop the whole site from publishing.'
       operationId: postSitePosts
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -907,20 +910,24 @@ paths:
         ALREADY_LIVE` means the live site already has that content, so a script
         can treat it as success. `409 PUBLISH_IN_PROGRESS` means another publish
         is running; ask again later. `409 NOT_SET_UP` means the site was never
-        published or the repository needs Update now. `403 AUTHORIZATION_DENIED`
-        is the answer for a key without `PUBLISH` access, on a site that
-        requires review while commits nobody reviewed wait, and when the live
-        version is one a person restored (only a person replaces a restored
-        version, in the App). `429 RATE_LIMITED` and `503
+        published, is paused, or the repository needs Update now. `403
+        AUTHORIZATION_DENIED` is the answer when the key may only save drafts;
+        when the live version is one a person restored, or a restore is under
+        way; when a publish is scheduled for the site; when the branch's head
+        does not contain what is live (for example after a force-push); when the
+        site requires review and commits nobody reviewed wait; and when the
+        site's transfer to another owner is pending. A person publishes what is
+        held with Publish the update in Galascribe. `429 RATE_LIMITED` and `503
         DEPENDENCY_UNAVAILABLE` carry `Retry-After` when GitHub is busy or down.
         Read the answer's `publishId` at `GET /v2/site/publishes/{publishId}`. A
         new post in the pushed commits is announced to subscribers like any
         publish. Posts dated for later stay drafts. `Idempotency-Key` is
         required: a repeat with the same key and body returns the first result,
         and the same key with a different body is `409 COMMAND_REPLAY_CONFLICT`.
-        Send the key as `Authorization: Bearer gsk_...`. A site on the Free plan
-        answers `409 PLAN_REQUIRED`; the key is kept and works again after an
-        upgrade. (SCHEMA-3.86.0)"
+        Two identical requests sent at the same time both answer the one
+        publish. Send the key as `Authorization: Bearer gsk_...`. A site on the
+        Free plan answers `409 PLAN_REQUIRED`; the key is kept and works again
+        after an upgrade. (SCHEMA-3.86.0)"
       operationId: postSitePublishes
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -1270,11 +1277,14 @@ paths:
   /v2/site/publishes/{publishId}:
     get:
       description:
-        'Returns where a publish stands. `publishId` is the one saving a post
-        with `publish` returned. `publishId` also comes from `POST
-        /v2/site/publishes`. Send the key as `Authorization: Bearer gsk_...`. A
-        site on the Free plan answers `409 PLAN_REQUIRED`; the key is kept and
-        works again after an upgrade.'
+        "Returns where a publish stands. `publishId` is the one saving a post
+        with `publish` returned. It answers for any publish operation of the
+        key's site, whoever started it, including the one `POST
+        /v2/site/publishes` returned and the operation behind a scheduled
+        publish. A schedule id, a rollback, a custom-domain move, another site's
+        operation and an unknown id answer `404`. Send the key as
+        `Authorization: Bearer gsk_...`. A site on the Free plan answers `409
+        PLAN_REQUIRED`; the key is kept and works again after an upgrade."
       operationId: getSitePublishesByPublishId
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'

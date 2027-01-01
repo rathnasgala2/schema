@@ -20,6 +20,15 @@ with git. The change is additive.
   required `Idempotency-Key` and `headCommit`, and answers `202` with
   `publishId` and `Location`. The key needs `PUBLISH` access.
 
+### Changed
+
+- The description of `postSitePosts` says that with `publish` true, while the
+  live version is a restored one, a restore is under way or a publish is
+  scheduled, the answer is `403 AUTHORIZATION_DENIED` and the post is saved as a
+  draft.
+- The description of `getSitePublishesByPublishId` says which publish operations
+  the status read answers for and which ids answer `404`.
+
 ## [3.85.0] - 2027-01-01
 
 A connected app's ability to start a blog needs proof of which words the person
