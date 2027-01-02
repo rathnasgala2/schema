@@ -76,14 +76,49 @@ test('3.86.0 the problem set is closed', () => {
     'COMMAND_REPLAY_CONFLICT',
     'DEPENDENCY_UNAVAILABLE',
     'HEAD_MOVED',
+    'HEAD_NOT_FORWARD',
     'NOT_SET_UP',
     'PLAN_REQUIRED',
     'PUBLISH_IN_PROGRESS',
     'RATE_LIMITED',
     'REQUEST_FIELD_UNKNOWN',
+    'RESTORED_VERSION_LIVE',
+    'SCHEDULE_PENDING',
+    'TRANSFER_PENDING',
     'VALIDATION_FAILED',
   ]);
   for (const status of ['429', '503']) {
     assert.ok(operation.responses[status].headers['Retry-After'], status);
+  }
+});
+
+test('3.88.0 a site key learns why it does not publish', () => {
+  const posts = bundle.paths['/v2/site/posts'].post;
+  for (const [subject, codes] of /** @type {const} */ ([
+    [
+      operation,
+      [
+        'HEAD_NOT_FORWARD',
+        'RESTORED_VERSION_LIVE',
+        'SCHEDULE_PENDING',
+        'TRANSFER_PENDING',
+      ],
+    ],
+    [posts, ['RESTORED_VERSION_LIVE', 'SCHEDULE_PENDING']],
+  ])) {
+    assert.deepEqual(subject.responses['403']['x-gala-problem-codes'], [
+      'AUTHORIZATION_DENIED',
+    ]);
+    const conflict = subject.responses['409'];
+    for (const code of codes) {
+      assert.ok(conflict['x-gala-problem-codes'].includes(code), code);
+      assert.ok(subject['x-gala-reachable-problems'].includes(code), code);
+      const example =
+        conflict.content['application/problem+json'].examples[code].value;
+      assert.equal(example.code, code);
+      assert.equal(example.status, 409);
+      assert.equal(example.retryable, false);
+      assert.match(subject.description, new RegExp(`409\\s+${code}`, 'u'));
+    }
   }
 });

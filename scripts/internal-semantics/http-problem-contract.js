@@ -158,6 +158,10 @@ export const HTTP_PROBLEM_EXAMPLE_RULES =
       HEAD_MOVED: { statuses: [409], retryable: false },
       NOT_SET_UP: { statuses: [409], retryable: false },
       PUBLISH_IN_PROGRESS: { statuses: [409], retryable: false },
+      // SCHEMA-3.88.0: why a site key does not publish.
+      HEAD_NOT_FORWARD: { statuses: [409], retryable: false },
+      RESTORED_VERSION_LIVE: { statuses: [409], retryable: false },
+      SCHEDULE_PENDING: { statuses: [409], retryable: false },
       // SCHEMA-3.34.0: Interview.
       BUDGET_EXHAUSTED: { statuses: [503], retryable: false },
       INTERVIEW_STATE_CONFLICT: { statuses: [409], retryable: false },

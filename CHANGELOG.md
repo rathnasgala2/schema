@@ -8,6 +8,25 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.88.0] - 2027-01-01
+
+A script that holds a site key can tell "wait and send again" from "a person
+must act". The change is additive for responses, but two operations now answer
+new `409` codes where they answered `403 AUTHORIZATION_DENIED`.
+
+### Changed
+
+- `postSitePublishes` (`POST /v2/site/publishes`) declares four more `409`
+  codes: `RESTORED_VERSION_LIVE` (a person restored an earlier version, or a
+  restore is under way), `SCHEDULE_PENDING` (a scheduled publish has not run
+  yet), `HEAD_NOT_FORWARD` (`headCommit` does not continue from the commit the
+  live site was built from) and `TRANSFER_PENDING` (the transfer of the site to
+  another owner is pending).
+- `postSitePosts` (`POST /v2/site/posts`) declares `409 RESTORED_VERSION_LIVE`
+  and `409 SCHEDULE_PENDING`. The post is kept as a draft and is not published.
+- `403 AUTHORIZATION_DENIED` stays on both operations, for a key that may only
+  save drafts and for a site that requires review.
+
 ## [3.87.0] - 2027-01-01
 
 Operators can see the GitHub deliveries that failed, which the webhook event
@@ -5659,7 +5678,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.87.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.88.0...HEAD
+[3.88.0]: https://github.com/rathnasgala2/schema/compare/v3.87.0...v3.88.0
 [3.87.0]: https://github.com/rathnasgala2/schema/compare/v3.86.0...v3.87.0
 [3.86.0]: https://github.com/rathnasgala2/schema/compare/v3.85.0...v3.86.0
 [3.85.0]: https://github.com/rathnasgala2/schema/compare/v3.84.0...v3.85.0

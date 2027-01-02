@@ -439,27 +439,31 @@ paths:
         `PUBLISHING`. With `publish` true and a `releaseDate` in the future the
         answer is `SCHEDULED`. A key with `DRAFT` access that asks to publish
         answers `403 AUTHORIZATION_DENIED` and nothing is saved. With `publish`
-        true, when the live version is one a person restored, a restore is under
-        way, or a publish is scheduled for the site, the answer is `403
-        AUTHORIZATION_DENIED`: the post is saved as a draft and the live site is
-        unchanged, also when the post has a future `releaseDate` (its date does
-        not publish it until a person publishes the draft). If the restore or
-        the schedule was made while the publish was already running, the post is
-        on the site's main branch marked to publish: nothing went live, it goes
-        live with the next publish a person makes, and a person can put it back
-        to a draft in Galascribe. The answer's detail says which of the two
-        happened. This route does not check that the default branch's head
-        contains what is live. (SCHEMA-3.86.0) `releaseDate` needs Staggered
-        release switched on for the site. `Idempotency-Key` is optional: without
-        it, a repeat of a request whose content is still the latest saved text
-        of the post changes nothing; if the post changed since, the request is
-        saved again. Send the key as `Authorization: Bearer gsk_...`. A site on
-        the Free plan answers `409 PLAN_REQUIRED`; the key is kept and works
-        again after an upgrade. Send `multipart/form-data` in place of JSON to
-        send pictures with the post. A picture address on another website, or a
-        picture file the site does not have and the request did not send, is
-        refused with `422 VALIDATION_FAILED` and nothing is saved, because such
-        a post would stop the whole site from publishing."
+        true, `409 RESTORED_VERSION_LIVE` means a person restored an earlier
+        version of the site, or a restore is under way. A key does not replace
+        it. A person publishes the update in Galascribe. `409 SCHEDULE_PENDING`
+        means a person scheduled a publish that has not run yet. A key does not
+        publish ahead of it. Send the request again after the schedule ran, or a
+        person cancels the schedule. With either code the post is kept as a
+        draft and is not published, and the live site is unchanged, also when
+        the post has a future `releaseDate` (its date does not publish it until
+        a person publishes the draft). If the restore or the schedule was made
+        while the publish was already running, the post is on the site's main
+        branch marked to publish: nothing went live, it goes live with the next
+        publish a person makes, and a person can put it back to a draft in
+        Galascribe. The answer's detail says which of the two happened. This
+        route does not check that the default branch's head contains what is
+        live. (SCHEMA-3.88.0) `releaseDate` needs Staggered release switched on
+        for the site. `Idempotency-Key` is optional: without it, a repeat of a
+        request whose content is still the latest saved text of the post changes
+        nothing; if the post changed since, the request is saved again. Send the
+        key as `Authorization: Bearer gsk_...`. A site on the Free plan answers
+        `409 PLAN_REQUIRED`; the key is kept and works again after an upgrade.
+        Send `multipart/form-data` in place of JSON to send pictures with the
+        post. A picture address on another website, or a picture file the site
+        does not have and the request did not send, is refused with `422
+        VALIDATION_FAILED` and nothing is saved, because such a post would stop
+        the whole site from publishing."
       operationId: postSitePosts
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -699,6 +703,19 @@ paths:
                     status: 409
                     title: PLAN_REQUIRED
                     type: urn:gala:problem:plan-required
+                RESTORED_VERSION_LIVE:
+                  summary: RESTORED_VERSION_LIVE
+                  value:
+                    code: RESTORED_VERSION_LIVE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: RESTORED_VERSION_LIVE
+                    type: urn:gala:problem:restored-version-live
                 SCHEDULE_EXISTS:
                   summary: SCHEDULE_EXISTS
                   value:
@@ -712,6 +729,19 @@ paths:
                     status: 409
                     title: SCHEDULE_EXISTS
                     type: urn:gala:problem:schedule-exists
+                SCHEDULE_PENDING:
+                  summary: SCHEDULE_PENDING
+                  value:
+                    code: SCHEDULE_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: SCHEDULE_PENDING
+                    type: urn:gala:problem:schedule-pending
                 STAGGERED_RELEASE_DISABLED:
                   summary: STAGGERED_RELEASE_DISABLED
                   value:
@@ -742,8 +772,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
           description:
             CANONICAL_BASE_MISMATCH, COMMAND_REPLAY_CONFLICT,
-            INVALID_SOURCE_STATE, PLAN_REQUIRED, SCHEDULE_EXISTS,
-            STAGGERED_RELEASE_DISABLED, TRANSFER_PENDING
+            INVALID_SOURCE_STATE, PLAN_REQUIRED, RESTORED_VERSION_LIVE,
+            SCHEDULE_EXISTS, SCHEDULE_PENDING, STAGGERED_RELEASE_DISABLED,
+            TRANSFER_PENDING
           headers:
             Cache-Control:
               $ref: '#/components/headers/CacheControlNoStore'
@@ -754,7 +785,9 @@ paths:
             - COMMAND_REPLAY_CONFLICT
             - INVALID_SOURCE_STATE
             - PLAN_REQUIRED
+            - RESTORED_VERSION_LIVE
             - SCHEDULE_EXISTS
+            - SCHEDULE_PENDING
             - STAGGERED_RELEASE_DISABLED
             - TRANSFER_PENDING
         '422':
@@ -897,7 +930,9 @@ paths:
         - RATE_LIMITED
         - REQUEST_FIELD_UNKNOWN
         - RESOURCE_NOT_FOUND
+        - RESTORED_VERSION_LIVE
         - SCHEDULE_EXISTS
+        - SCHEDULE_PENDING
         - STAGGERED_RELEASE_DISABLED
         - TRANSFER_PENDING
         - VALIDATION_FAILED
@@ -919,27 +954,33 @@ paths:
         is running; ask again later. `409 NOT_SET_UP` means the site was never
         published, is paused, the repository needs Update now, or GitHub no
         longer lets Galascribe reach the repository (reconnect it in
-        Galascribe). `403 AUTHORIZATION_DENIED` is the answer when the key may
-        only save drafts; when the live version is one a person restored, or a
-        restore is under way; when a publish is scheduled for the site; when
-        GitHub shows the branch's head behind what is live or diverged from it
-        (for example after a force-push); when the site requires review and
-        commits nobody reviewed wait; and when the site's transfer to another
-        owner is pending. A person publishes what is held with Publish the
-        update in Galascribe. `503 DEPENDENCY_UNAVAILABLE` with `Retry-After`
-        means GitHub did not answer, or cannot compare the new commit with the
-        live one yet, which can happen just after a push: send the same request
-        again with the same `Idempotency-Key`. `429 RATE_LIMITED` carries
-        `Retry-After`, GitHub's own when the limit is GitHub's. Read the
-        answer's `publishId` at `GET /v2/site/publishes/{publishId}`. A new post
-        in the pushed commits is announced to subscribers like any publish.
-        Posts dated for later stay drafts. `Idempotency-Key` is required: a
-        repeat with the same key and body returns the first result, and the same
-        key with a different body is `409 COMMAND_REPLAY_CONFLICT`. Two
-        identical requests sent at the same time both answer the one publish.
-        Send the key as `Authorization: Bearer gsk_...`. A site on the Free plan
-        answers `409 PLAN_REQUIRED`; the key is kept and works again after an
-        upgrade. (SCHEMA-3.86.0)"
+        Galascribe). `409 RESTORED_VERSION_LIVE` means a person restored an
+        earlier version of the site, or a restore is under way. A key does not
+        replace it. A person publishes the update in Galascribe. `409
+        SCHEDULE_PENDING` means a person scheduled a publish that has not run
+        yet. A key does not publish ahead of it. Send the request again after
+        the schedule ran, or a person cancels the schedule. `409
+        HEAD_NOT_FORWARD` means `headCommit` does not continue from the commit
+        the live site was built from: history was rewritten or the branch went
+        back. A person publishes the update in Galascribe. `409
+        TRANSFER_PENDING` means the transfer of the site to another owner is
+        pending. `403 AUTHORIZATION_DENIED` is the answer when the key may only
+        save drafts, and when the site requires review and commits nobody
+        reviewed wait. A person publishes those commits with Publish the update
+        in Galascribe. (SCHEMA-3.88.0) `503 DEPENDENCY_UNAVAILABLE` with
+        `Retry-After` means GitHub did not answer, or cannot compare the new
+        commit with the live one yet, which can happen just after a push: send
+        the same request again with the same `Idempotency-Key`. `429
+        RATE_LIMITED` carries `Retry-After`, GitHub's own when the limit is
+        GitHub's. Read the answer's `publishId` at `GET
+        /v2/site/publishes/{publishId}`. A new post in the pushed commits is
+        announced to subscribers like any publish. Posts dated for later stay
+        drafts. `Idempotency-Key` is required: a repeat with the same key and
+        body returns the first result, and the same key with a different body is
+        `409 COMMAND_REPLAY_CONFLICT`. Two identical requests sent at the same
+        time both answer the one publish. Send the key as `Authorization: Bearer
+        gsk_...`. A site on the Free plan answers `409 PLAN_REQUIRED`; the key
+        is kept and works again after an upgrade. (SCHEMA-3.86.0)"
       operationId: postSitePublishes
       parameters:
         - $ref: '#/components/parameters/XCorrelationId'
@@ -1113,6 +1154,19 @@ paths:
                     status: 409
                     title: HEAD_MOVED
                     type: urn:gala:problem:head-moved
+                HEAD_NOT_FORWARD:
+                  summary: HEAD_NOT_FORWARD
+                  value:
+                    code: HEAD_NOT_FORWARD
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: HEAD_NOT_FORWARD
+                    type: urn:gala:problem:head-not-forward
                 NOT_SET_UP:
                   summary: NOT_SET_UP
                   value:
@@ -1152,11 +1206,51 @@ paths:
                     status: 409
                     title: PUBLISH_IN_PROGRESS
                     type: urn:gala:problem:publish-in-progress
+                RESTORED_VERSION_LIVE:
+                  summary: RESTORED_VERSION_LIVE
+                  value:
+                    code: RESTORED_VERSION_LIVE
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: RESTORED_VERSION_LIVE
+                    type: urn:gala:problem:restored-version-live
+                SCHEDULE_PENDING:
+                  summary: SCHEDULE_PENDING
+                  value:
+                    code: SCHEDULE_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: SCHEDULE_PENDING
+                    type: urn:gala:problem:schedule-pending
+                TRANSFER_PENDING:
+                  summary: TRANSFER_PENDING
+                  value:
+                    code: TRANSFER_PENDING
+                    correlationId: 018f0000-0000-7000-8000-000000000001
+                    detail: See the operation contract.
+                    errors: []
+                    retryable: false
+                    schemaId: urn:gala:schema:problem:2.0.0
+                    schemaVersion: 2.0.0
+                    status: 409
+                    title: TRANSFER_PENDING
+                    type: urn:gala:problem:transfer-pending
               schema:
                 $ref: '#/components/schemas/Problem'
           description:
-            ALREADY_LIVE, COMMAND_REPLAY_CONFLICT, HEAD_MOVED, NOT_SET_UP,
-            PLAN_REQUIRED, PUBLISH_IN_PROGRESS
+            ALREADY_LIVE, COMMAND_REPLAY_CONFLICT, HEAD_MOVED, HEAD_NOT_FORWARD,
+            NOT_SET_UP, PLAN_REQUIRED, PUBLISH_IN_PROGRESS,
+            RESTORED_VERSION_LIVE, SCHEDULE_PENDING, TRANSFER_PENDING
           headers:
             Cache-Control:
               $ref: '#/components/headers/CacheControlNoStore'
@@ -1166,9 +1260,13 @@ paths:
             - ALREADY_LIVE
             - COMMAND_REPLAY_CONFLICT
             - HEAD_MOVED
+            - HEAD_NOT_FORWARD
             - NOT_SET_UP
             - PLAN_REQUIRED
             - PUBLISH_IN_PROGRESS
+            - RESTORED_VERSION_LIVE
+            - SCHEDULE_PENDING
+            - TRANSFER_PENDING
         '422':
           content:
             application/problem+json:
@@ -1275,11 +1373,15 @@ paths:
         - COMMAND_REPLAY_CONFLICT
         - DEPENDENCY_UNAVAILABLE
         - HEAD_MOVED
+        - HEAD_NOT_FORWARD
         - NOT_SET_UP
         - PLAN_REQUIRED
         - PUBLISH_IN_PROGRESS
         - RATE_LIMITED
         - REQUEST_FIELD_UNKNOWN
+        - RESTORED_VERSION_LIVE
+        - SCHEDULE_PENDING
+        - TRANSFER_PENDING
         - VALIDATION_FAILED
       x-gala-replay-identity: idempotency-key
       x-gala-state-guards:
