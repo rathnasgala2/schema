@@ -17795,6 +17795,77 @@ components:
       type: object
     GetPlatformWebhookEventsByEventIdResponse:
       $ref: '#/components/schemas/PlatformWebhookEvent'
+    GetPlatformWebhookDeliveryFailuresResponse:
+      additionalProperties: false
+      description: >-
+        SCHEMA-3.87.0: the GitHub App deliveries GitHub recorded as failed that
+        were first seen in the last 24 hours. `total` = `waiting` +
+        `redelivered` + `redeliveryFailed` + `notRetryable` = the sum of the
+        `byStatus` counts.
+      properties:
+        byStatus:
+          description:
+            The failed deliveries by the status GitHub recorded, ordered by
+            `statusCode` ascending. Empty when `total` is 0.
+          items:
+            $ref: '#/components/schemas/PlatformWebhookDeliveryStatusCount'
+          maxItems: 50
+          type: array
+        notRetryable:
+          description:
+            A refusal the same delivery would meet again (`NOT_RETRYABLE`);
+            recorded, never redelivered.
+          minimum: 0
+          type: integer
+        redelivered:
+          description: Redelivered and accepted (`REDELIVERED`).
+          minimum: 0
+          type: integer
+        redeliveryFailed:
+          description:
+            A redelivery was asked for and it failed, or was given up
+            (`REDELIVERY_FAILED`).
+          minimum: 0
+          type: integer
+        since:
+          $ref: ../schemas/problem.schema.json#/$defs/rfc3339
+          description: The start of the window, 24 hours before the read.
+        total:
+          description: Failed deliveries first seen in the window.
+          minimum: 0
+          type: integer
+        waiting:
+          description: Recorded and not yet settled (`PENDING` or `REQUESTED`).
+          minimum: 0
+          type: integer
+      required:
+        - since
+        - total
+        - byStatus
+        - waiting
+        - redelivered
+        - redeliveryFailed
+        - notRetryable
+      type: object
+    PlatformWebhookDeliveryStatusCount:
+      additionalProperties: false
+      description:
+        'SCHEMA-3.87.0: how many failed deliveries GitHub recorded with one
+        status.'
+      properties:
+        count:
+          minimum: 1
+          type: integer
+        statusCode:
+          description:
+            The HTTP status GitHub recorded. 0 means GitHub got no HTTP answer.
+          maximum: 599
+          minimum: 0
+          type: integer
+      required:
+        - statusCode
+        - count
+      type: object
     GetOrganizationsByOrganizationIdOwnerTransfersResponse:
       additionalProperties: false
       allOf:

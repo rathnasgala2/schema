@@ -8,6 +8,20 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [3.87.0] - 2027-01-01
+
+Operators can see the GitHub deliveries that failed, which the webhook event
+list cannot show. The change is additive.
+
+### Added
+
+- `getPlatformWebhookDeliveryFailures`
+  (`GET /v2/platform/webhook-delivery-failures`, capability
+  `platform.webhooks.view`): the GitHub App deliveries GitHub recorded as failed
+  in the last 24 hours, by status code and by what became of them (`waiting`,
+  `redelivered`, `redeliveryFailed`, `notRetryable`). It takes no query
+  parameters.
+
 ## [3.86.0] - 2027-01-01
 
 A script that holds a site key can publish what was pushed to the repository
@@ -5645,7 +5659,8 @@ with independently verifiable dates.
   `types/internal/http-problem-contract.d.ts` declaration, and a stale
   `openapi.yaml` digest in `docs/catalogs/schema-inventory.json`.
 
-[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.86.0...HEAD
+[Unreleased]: https://github.com/rathnasgala2/schema/compare/v3.87.0...HEAD
+[3.87.0]: https://github.com/rathnasgala2/schema/compare/v3.86.0...v3.87.0
 [3.86.0]: https://github.com/rathnasgala2/schema/compare/v3.85.0...v3.86.0
 [3.85.0]: https://github.com/rathnasgala2/schema/compare/v3.84.0...v3.85.0
 [3.84.0]: https://github.com/rathnasgala2/schema/compare/v3.83.0...v3.84.0

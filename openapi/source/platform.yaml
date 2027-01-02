@@ -4866,6 +4866,88 @@ paths:
         - NONE
       x-gala-success-category: query
       x-gala-tenant-scope: NONE
+  /v2/platform/webhook-delivery-failures:
+    get:
+      description: |
+        SCHEMA-3.87.0. Operators only, with recent authentication. Counts the
+        GitHub App deliveries GitHub recorded as failed in the last 24 hours
+        and says what became of them. A refused delivery never reaches the
+        webhook inbox, so the webhook event list does not show it. The window is
+        fixed and there are no query parameters. `total` equals `waiting` plus
+        `redelivered` plus `redeliveryFailed` plus `notRetryable`, and equals
+        the sum of the `byStatus` counts.
+      operationId: getPlatformWebhookDeliveryFailures
+      parameters:
+        - $ref: '#/components/parameters/XCorrelationId'
+      responses:
+        '200':
+          content:
+            application/json:
+              examples:
+                nominal:
+                  summary: Nominal successful response
+                  value:
+                    byStatus:
+                      - count: 1
+                        statusCode: 0
+                      - count: 2
+                        statusCode: 429
+                      - count: 4
+                        statusCode: 503
+                    notRetryable: 1
+                    redelivered: 4
+                    redeliveryFailed: 1
+                    since: 2026-10-09T12:00:00.000Z
+                    total: 7
+                    waiting: 1
+                empty:
+                  summary: No delivery failed in the window
+                  value:
+                    byStatus: []
+                    notRetryable: 0
+                    redelivered: 0
+                    redeliveryFailed: 0
+                    since: 2026-10-09T12:00:00.000Z
+                    total: 0
+                    waiting: 0
+              schema:
+                $ref: '#/components/schemas/GetPlatformWebhookDeliveryFailuresResponse'
+          description: read platform webhook delivery failures succeeded
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControlNoStore'
+            X-Correlation-Id:
+              $ref: '#/components/headers/XCorrelationId'
+        '400':
+          $ref: '#/components/responses/ValidationFailed'
+        '401':
+          $ref: '#/components/responses/PlatformAuthenticationRequired'
+        '403':
+          $ref: '#/components/responses/AuthorizationDenied'
+      security:
+        - browserSession: []
+      summary: read platform webhook delivery failures
+      tags:
+        - platform
+      x-gala-activation-gate: MVP
+      x-gala-activation-guards:
+        - NONE
+      x-gala-capability-key: platform.webhooks.view
+      x-gala-concurrency: none
+      x-gala-conditional-capabilities: []
+      x-gala-example-profile: NOMINAL_SUCCESS_AND_EACH_REACHABLE_PROBLEM
+      x-gala-nullability: required-and-nullable-are-explicit
+      x-gala-purpose: read platform webhook delivery failures
+      x-gala-reachable-problems:
+        - AUTHENTICATION_REQUIRED
+        - AUTHORIZATION_DENIED
+        - REAUTH_REQUIRED
+        - VALIDATION_FAILED
+      x-gala-replay-identity: safe-query
+      x-gala-state-guards:
+        - NONE
+      x-gala-success-category: query
+      x-gala-tenant-scope: NONE
   /v2/platform/audit-events:
     get:
       description: |

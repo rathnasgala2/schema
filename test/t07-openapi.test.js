@@ -2725,6 +2725,7 @@ test('SCHEMA-3.7.0: platform console exposes only implemented projections', asyn
     ['putPlatformPlansByPlanKey', 'platform.plans.manage'],
     ['getPlatformWebhookEvents', 'platform.webhooks.view'],
     ['getPlatformWebhookEventsByEventId', 'platform.webhooks.view'],
+    ['getPlatformWebhookDeliveryFailures', 'platform.webhooks.view'],
   ]);
   for (const [operationId, capability] of capabilities) {
     const row = Object.values(bundle.paths)
